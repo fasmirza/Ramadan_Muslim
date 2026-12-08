@@ -1,0 +1,10 @@
+plugins {
+    // @capacitor/geolocation and @capacitor/local-notifications 9.x pin a JDK 21 toolchain
+    // (jvmToolchain(21)). This lets Gradle download one into ~/.gradle/jdks when the machine
+    // has none (Android Studio 2026.2 bundles JDK 25, not 21).
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+include ':app'
+
+apply from: 'capacitor.settings.gradle'
