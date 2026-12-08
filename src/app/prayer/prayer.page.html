@@ -1,85 +1,50 @@
-
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Prayer Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>{{ 'Prayer' | translate }}</ion-title>
-  </ion-toolbar>
-</ion-header>
-<!-- Header Section Page -->
-
-<!-- Content Section -->
-<ion-content>
-  <div class="ion-text-center">
-    <div>
-      <h5 style="color:white">{{gregorian}}</h5>
-      <h3>{{newIslamicDate}}</h3>
-      <!--<h6>{{timeAndDate}}</h6>-->
+<ion-content class="app-page">
+  <section class="app-hero hero">
+    <div class="title-row">
+      <h1>Prayer times</h1>
+      <ion-icon name="options-outline" (click)="openSettings()"></ion-icon>
     </div>
-  </div>
-  <div class="phone-input ion-padding">
-    <ion-list *ngFor="let item of prayerTimeList?.times">
-      <ion-item lines="none">
-        <ion-label> 
-          <h3 style="font-weight: bold;">{{ 'Salat' | translate }} <span style="padding-left: 100px; font-weight: bold;"></span></h3>
-        </ion-label>
-        <h6>{{ 'Time' | translate }}</h6>
-      </ion-item>
-      <ion-item [class]="showFajr ? 'salatAble' : 'salatDisabled'">
-        <ion-label> 
-          <h3 style="font-weight: bold;">Fajr <span style="padding-left: 100px; font-weight: bold;"></span></h3>
-        </ion-label>
-        <ion-text>{{item.fajr}}</ion-text>
-      </ion-item>
-      <ion-item [class]="showDhur ? 'salatAble' : 'salatDisabled'">
-        <ion-label>
-          <h3 style="font-weight: bold;">Dhuhr <span style="padding-left: 80px; font-weight: bold;"></span></h3>
-        </ion-label>
-        <ion-text>{{item.zuhr}}</ion-text>
-      </ion-item> 
-      <ion-item [class]="showAsr ? 'salatAble' : 'salatDisabled'">
-        <ion-label>
-          <h3 style="font-weight: bold;">Asr <span style="padding-left: 100px; font-weight: bold;"></span></h3>
-        </ion-label>
-        <ion-text>{{item.asr}}</ion-text>
-      </ion-item> 
-      <ion-item [class]="showMogrib ? 'salatAble' : 'salatDisabled'">
-        <ion-label>
-          <h3 style="font-weight: bold;">Moghrib <span style="padding-left: 70px; font-weight: bold;"></span></h3>
-        </ion-label>
-        <ion-text>{{item.maghrib}}</ion-text>
-      </ion-item>
-      <ion-item [class]="showIsha ? 'salatAble' : 'salatDisabled'">
-        <ion-label>
-          <h3 style="font-weight: bold;">Isha <span style="padding-left: 100px; font-weight: bold;"></span></h3>
-        </ion-label>
-        <ion-text>{{item.isha}}</ion-text>
-      </ion-item>
-    </ion-list>
-  </div>
-  <div class="ion-text-center">
-    <div>
-      <h5 class="next">{{ 'Next Prayer' | translate }}</h5>
-      <section *ngFor="let item of prayerTimeList?.times">
-        <h3 *ngIf="showFajr">Fajr: {{item.fajr}}</h3>
-        <h3 *ngIf="showDhur">Dhuhr: {{item.zuhr}}</h3>
-        <h3 *ngIf="showAsr">Asr: {{item.asr}}</h3>
-        <h3 *ngIf="showMogrib">Moghrib: {{item.maghrib}}</h3>
-        <h3 *ngIf="showIsha">Isha: {{item.isha}}</h3>
-      </section>
+    <div class="loc"><ion-icon name="location"></ion-icon> {{ locationName }}</div>
+    <div class="countdown">{{ nextName }} in <b>{{ nextCountdown }}</b></div>
+
+    <div class="day-nav">
+      <button (click)="shiftDay(-1)"><ion-icon name="chevron-back"></ion-icon></button>
+      <div class="day-text" (click)="shiftDay(0)">
+        <div class="en">{{ englishDate }}</div>
+        <div class="ar" dir="rtl">{{ hijriArabic }}</div>
+        <div class="bn">{{ banglaDate }}</div>
+        <div class="bn small">{{ hijriBangla }}</div>
+        <div class="today-link" *ngIf="!isToday">Back to today</div>
+      </div>
+      <button (click)="shiftDay(1)"><ion-icon name="chevron-forward"></ion-icon></button>
     </div>
-  </div>
+  </section>
 
+  <section class="app-card list">
+    <div class="prayer-row" *ngFor="let r of rows" [class.active]="r.active" [class.next]="r.next" [class.sunrise]="r.key === 'sunrise'">
+      <div class="names">
+        <div class="name">{{ r.name }} <span class="bn">{{ r.nameBn }}</span></div>
+        <div class="ar">{{ r.nameAr }}</div>
+      </div>
+      <div class="times">
+        <div class="time">{{ r.time }}</div>
+        <div class="ends" *ngIf="r.ends">until {{ r.ends }}</div>
+      </div>
+      <button class="bell" *ngIf="r.key !== 'sunrise'" (click)="toggleAzan(r, $event)">
+        <ion-icon [name]="r.azanOn ? 'notifications' : 'notifications-off-outline'"></ion-icon>
+      </button>
+      <div class="bell" *ngIf="r.key === 'sunrise'"></div>
+    </div>
+  </section>
 
- 
+  <section class="app-card prohibited">
+    <div class="app-card-title"><ion-icon name="ban-outline"></ion-icon> Prohibited times (makruh)</div>
+    <div class="row" *ngFor="let p of prohibited" [class.active]="p.active">
+      <span>{{ p.label }}</span><span>{{ p.range }}</span>
+    </div>
+    <p class="note">No salah during these three windows: while the sun rises, at its zenith, and while it sets.
+      Times are approximate (sunrise and sunset +15 min, zawal 6 min before Dhuhr).</p>
+  </section>
+
+  <p class="method app-muted">{{ methodLabel }} · tap <ion-icon name="options-outline"></ion-icon> to change</p>
 </ion-content>

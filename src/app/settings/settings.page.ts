@@ -15,6 +15,12 @@ import { ColorThemePage } from '../color-theme/color-theme.page';
 import { Share } from '@capacitor/share';
 import { RestApiProvider } from '../services/rest_api.provider';
 import { Storage } from '@ionic/storage-angular';
+import { ToastController } from '@ionic/angular';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { DatesService } from '../services/dates.service';
+import { HADITH_LANGS, HadithLang, HadithService } from '../services/hadith.service';
+import { AZAN_SOUNDS, NotificationService, NotificationSettings } from '../services/notification.service';
+import { CALCULATION_METHODS, PRAYER_KEYS, PRAYER_NAMES, PrayerTimesService } from '../services/prayer-times.service';
 import { isPlatform } from '@ionic/angular';
 import { environment } from 'src/environments/environment';
 import {
@@ -39,22 +45,105 @@ export class SettingsPage implements OnInit {
   public reciterId: any;
   public recitalImage: any;
   public themenote: any;
-  public color = "#009900";
-  public name = "Pear";
+  public color = "#0E7C61";
+  public name = "Emerald";
   public languageName = "English"
+
+  methods = CALCULATION_METHODS;
+  prayerKeys = PRAYER_KEYS;
+  prayerNames = PRAYER_NAMES;
+  sounds = AZAN_SOUNDS;
+  hadithLangs = HADITH_LANGS;
+  notif: NotificationSettings;
+  notifPermission = true;
+  exactAllowed = true;
+  locating = false;
+  hijriAdjust = 0;
+  hijriPreview = '';
+  hadithLang: HadithLang;
 
   constructor(
     public platform: Platform,
     public router: Router,
     public storage: Storage,
     public modalCtrl: ModalController,
-    public restApiProvider: RestApiProvider) {}
+    public restApiProvider: RestApiProvider,
+    public prayer: PrayerTimesService,
+    public notifications: NotificationService,
+    public dates: DatesService,
+    public hadith: HadithService,
+    private toast: ToastController) {
+      this.notif = this.notifications.settings;
+      this.hijriAdjust = this.dates.hijriAdjust;
+      this.hijriPreview = this.dates.hijriEnglish();
+      this.hadithLang = this.hadith.language;
+    }
+
+  async checkNotificationState() {
+    try {
+      this.notifPermission = (await LocalNotifications.checkPermissions()).display === 'granted';
+      this.exactAllowed = await this.notifications.exactAlarmsAllowed();
+    } catch (e) {
+      // web preview
+    }
+  }
+
+  async askPermission() {
+    this.notifPermission = await this.notifications.requestPermission();
+    await this.notifications.reschedule();
+    this.checkNotificationState();
+  }
+
+  async openExact() {
+    await this.notifications.openExactAlarmSetting();
+  }
+
+  async refreshLocation() {
+    this.locating = true;
+    await this.prayer.refreshLocation();
+    this.locating = false;
+    this.reschedule();
+  }
+
+  reschedule() {
+    this.notifications.reschedule();
+  }
+
+  saveNotif() {
+    this.notifications.saveSettings(this.notif);
+  }
+
+  setHadithTime(ev: any) {
+    if (ev.target.value) {
+      this.notif.hadith.time = ev.target.value;
+      this.saveNotif();
+    }
+  }
+
+  setHadithLang(lang: HadithLang) {
+    this.hadithLang = lang;
+    this.hadith.language = lang;
+    this.reschedule();
+  }
+
+  setHijriAdjust(days: number) {
+    this.hijriAdjust = days;
+    this.dates.hijriAdjust = days;
+    this.hijriPreview = this.dates.hijriEnglish();
+    this.reschedule();
+  }
+
+  async testNotification() {
+    const ok = await this.notifications.testAzan(this.notif.azan.fajr.sound);
+    const t = await this.toast.create({
+      message: ok ? 'Azan notification in 5 seconds…' : 'Notifications are not allowed',
+      duration: 2000,
+    });
+    t.present();
+  }
 
     ionViewDidEnter(){
-      setTimeout(()=> {
-        //this.bannerAds();
-        this.showInterstitial();
-      }, 4000)
+      this.checkNotificationState();
     }
 
 

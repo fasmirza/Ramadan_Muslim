@@ -1,39 +1,23 @@
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Hadith Details Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
 <ion-header>
   <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-back-button></ion-back-button>
-    </ion-buttons>
-    <ion-title>{{title}}</ion-title>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/hadiths"></ion-back-button></ion-buttons>
+    <ion-title>{{ book?.name }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-searchbar placeholder="Search chapters" (ionInput)="search($event)"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
-<!-- Header Section End -->
 
-<!-- Content Section -->
-<ion-content>
-  <ion-list>
-    <ion-item *ngFor="let item of bookList?.books; let i = index" (click)="goBooksDetails(item.id, item.name)">
-      <ion-label>
-        <h2 class="ion-text-wrap"><b>{{item.id}}. {{item.name}} - {{item.arabic_name}}</b></h2>
-        <p>{{ 'Hadiths' | translate }}: {{item.hadiths}}</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
-  <div class="ion-text-center dummySection" *ngFor="let item of dummyData" style="padding-top: 50px;">
-    <div class="dummySpinnerSection ion-padding">
-      <ion-spinner name="crescent" color="primary" class="spinners"></ion-spinner>
-    </div>
-   </div>
+<ion-content class="app-page">
+  <div class="center" *ngIf="loading"><ion-spinner name="crescent" color="primary"></ion-spinner></div>
+  <div class="center" *ngIf="error">
+    <p>Could not load chapters. Check your internet connection.</p>
+    <ion-button (click)="load()">Retry</ion-button>
+  </div>
+  <div class="app-card section" *ngFor="let s of filtered" (click)="open(s)">
+    <span class="num">{{ s.number }}</span>
+    <span class="name">{{ s.name }}</span>
+    <ion-icon name="chevron-forward"></ion-icon>
+  </div>
+  <div style="height: 20px"></div>
 </ion-content>
-<!-- Content Section End -->

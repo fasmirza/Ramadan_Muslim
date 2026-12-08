@@ -20,6 +20,10 @@ const routes: Routes = [
         loadChildren: () => import('../prayer/prayer.module').then(m => m.PrayerPageModule)
       },
       {
+        path: 'ramadan',
+        loadChildren: () => import('../ramadan/ramadan.module').then(m => m.RamadanPageModule)
+      },
+      {
         path: 'settings',
         loadChildren: () => import('../settings/settings.module').then(m => m.SettingsPageModule)
       },

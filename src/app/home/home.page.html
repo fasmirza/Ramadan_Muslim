@@ -1,118 +1,114 @@
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Home Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
-<ion-header>
-  <ion-toolbar color="primary">
-      <ion-title>
-        بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
-      </ion-title>
-  </ion-toolbar>
-</ion-header>
-<!-- Header Section End -->
-
-<!-- Content Section -->
-<ion-content [scrollEvents]="true" [fullscreen]="true">
-  <!-- Pull to refresh -->
+<ion-content [fullscreen]="true" class="home app-page">
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content refreshingSpinner="crescent"></ion-refresher-content>
   </ion-refresher>
 
-  <div class="banner">
-      <div class="banner_img">
-          <img src="assets/bgs.png"> 
+  <!-- Hero: location, three dates, next prayer countdown -->
+  <section class="hero app-hero">
+    <div class="hero-top">
+      <button class="location" (click)="updateLocation()">
+        <ion-icon name="location"></ion-icon>
+        <span>{{ locationName }}</span>
+        <ion-spinner *ngIf="locating" name="dots"></ion-spinner>
+      </button>
+      <ion-icon class="hero-settings" name="settings-outline" (click)="go('/tabs/settings')"></ion-icon>
+    </div>
+
+    <div class="dates">
+      <div class="date-en">{{ englishDate }}</div>
+      <div class="date-ar" dir="rtl">{{ hijriArabic }}</div>
+      <div class="date-bn">{{ banglaDate }} · {{ banglaSeason }}</div>
+      <div class="date-bn small">{{ hijriBangla }} · {{ hijriEnglish }}</div>
+    </div>
+
+    <div class="next">
+      <div class="next-label">Next prayer</div>
+      <div class="next-name">{{ nextName }} <span class="ar">{{ nextNameAr }}</span></div>
+      <div class="next-countdown">{{ nextCountdown }}</div>
+      <div class="next-at">at {{ nextTime }}</div>
+      <div class="now" *ngIf="currentName">Now: <b>{{ currentName }}</b> · ends {{ currentEnds }}</div>
+    </div>
+  </section>
+
+  <!-- Today's prayer times -->
+  <section class="app-card times" (click)="go('/tabs/prayer')">
+    <div class="chip" *ngFor="let c of chips" [class.active]="c.active" [class.next]="c.next" [class.muted]="c.key === 'sunrise'">
+      <div class="chip-name">{{ c.name }}</div>
+      <div class="chip-time">{{ c.time }}</div>
+    </div>
+  </section>
+
+  <!-- Prohibited times -->
+  <section class="app-card prohibited" [class.alert]="prohibitedNow">
+    <div class="app-card-title">
+      <ion-icon name="ban-outline"></ion-icon>
+      Prohibited times for salah
+    </div>
+    <div class="alert-line" *ngIf="prohibitedNow">
+      Prohibited now ({{ prohibitedNow.label }}) — ends in <b>{{ prohibitedLeft }}</b>
+    </div>
+    <div class="row" *ngFor="let p of prohibited" [class.active]="p.active">
+      <span>{{ p.label }}</span>
+      <span>{{ p.range }}</span>
+    </div>
+  </section>
+
+  <!-- Ramadan / fasting -->
+  <section class="app-card ramadan" (click)="go('/tabs/ramadan')">
+    <div class="app-card-title">
+      <ion-icon name="moon"></ion-icon>
+      <ng-container *ngIf="isRamadan">Ramadan · Day {{ ramadanDay }}</ng-container>
+      <ng-container *ngIf="!isRamadan">Ramadan in {{ daysToRamadan }} days <small>(~{{ ramadanStarts }})</small></ng-container>
+    </div>
+    <div class="fast-grid">
+      <div>
+        <div class="label">Sehri ends</div>
+        <div class="value">{{ sehriEnds }}</div>
       </div>
-      <div class="banner_details ion-text-center">
-        <h3>{{gregorian}}</h3>
-        <h1 style="font-size: 20px;">{{newIslamicDate}}</h1>
-        <p style="font-size: 14px;"><b>{{anyAdress}}</b></p>
+      <div class="center">
+        <div class="label">{{ fastingLabel }}</div>
+        <div class="value big">{{ fastingCountdown }}</div>
       </div>
-  </div>
-  <div class="strike ion-padding">
-   <span>{{ 'EXPLORE' | translate }}</span>
-  </div>
-  <ion-row margin-top margin-bottom>
-    <ion-col size="4" (click)="open()">
-      <ion-card class="cardSection">
-        <img src="assets/quran.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Quran' | translate }}</span> 
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="goQibla()">
-      <ion-card class="cardSection">
-        <img src="assets/qibla.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Qibla' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="goMosque()">
-      <ion-card class="cardSection">
-        <img src="assets/mosque.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Mosque' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="goDua()">
-      <ion-card class="cardSection">
-        <img src="assets/pray.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Dua' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="ViewAllah()">
-      <ion-card class="cardSection">
-        <img src="assets/allah.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Names of Allah' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="ViewHadith()">
-      <ion-card class="cardSection">
-        <img src="assets/books.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Hadith' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="goSalat()">
-      <ion-card class="cardSection">
-        <img src="assets/time.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Prayer Time' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="goTashbah()">
-      <ion-card class="cardSection">
-        <img src="assets/tasbih.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Tasbih' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-    <ion-col size="4" (click)="goCalendar()">
-      <ion-card class="cardSection">
-        <img src="assets/islamic.png">
-        <ion-card-content>
-          <span class="contentText">{{ 'Hijrah' | translate }}</span>
-        </ion-card-content>
-      </ion-card>
-    </ion-col>
-  </ion-row>
-  
+      <div>
+        <div class="label">Iftar</div>
+        <div class="value">{{ iftarTime }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hadith of the day -->
+  <section class="app-card hadith">
+    <div class="app-card-title">
+      <ion-icon name="book-outline"></ion-icon>
+      Hadith of the day
+      <span class="spacer"></span>
+      <ion-icon name="share-social-outline" *ngIf="hadith" (click)="shareHadith()"></ion-icon>
+    </div>
+    <div class="langs">
+      <button *ngFor="let l of hadithLangs" [class.on]="l.key === hadithLang" (click)="setHadithLang(l.key)">{{ l.label }}</button>
+    </div>
+    <div *ngIf="hadithLoading && !hadith" class="muted-text"><ion-spinner name="dots"></ion-spinner></div>
+    <div *ngIf="hadithError" class="muted-text">Could not load today's hadith. Pull down to retry.</div>
+    <ng-container *ngIf="hadith">
+      <p class="hadith-text" [class.clamp]="!hadithExpanded" [attr.dir]="hadithLang === 'ara' ? 'rtl' : null" (click)="hadithExpanded = !hadithExpanded">{{ hadith.text }}</p>
+      <div class="hadith-ref">
+        <span>{{ bookName(hadith.book) }} · {{ hadith.number }}</span>
+        <button class="link" (click)="hadithExpanded = !hadithExpanded">{{ hadithExpanded ? 'Show less' : 'Read more' }}</button>
+      </div>
+    </ng-container>
+  </section>
+
+  <!-- Tools -->
+  <section class="tools">
+    <div class="tool" (click)="openQuran()"><img src="assets/quran.png"><span>Quran</span></div>
+    <div class="tool" (click)="go('/hadiths')"><img src="assets/books.png"><span>Hadith</span></div>
+    <div class="tool" (click)="go('/qibla')"><img src="assets/qibla.png"><span>Qibla</span></div>
+    <div class="tool" (click)="go('/tabs/prayer')"><img src="assets/time.png"><span>Prayer times</span></div>
+    <div class="tool" (click)="go('/tabs/ramadan')"><img src="assets/islamic.png"><span>Ramadan</span></div>
+    <div class="tool" (click)="go('/duas')"><img src="assets/pray.png"><span>Duas</span></div>
+    <div class="tool" (click)="go('/tasbah')"><img src="assets/tasbih.png"><span>Tasbih</span></div>
+    <div class="tool" (click)="go('/allah')"><img src="assets/allah.png"><span>99 Names</span></div>
+    <div class="tool" (click)="go('/mosque')"><img src="assets/mosque.png"><span>Mosques</span></div>
+    <div class="tool" (click)="go('/hijra')"><img src="assets/ic_hadiths.png"><span>Hijri calendar</span></div>
+  </section>
 </ion-content>
-<!-- Content Section End -->

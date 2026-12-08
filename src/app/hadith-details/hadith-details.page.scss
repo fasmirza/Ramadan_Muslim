@@ -1,3 +1,10 @@
-ion-spinner{
-    transform: scale(2);
-  }
+.center { text-align: center; padding: 40px 20px; }
+.section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  .num { color: var(--ion-color-primary); font-weight: 700; min-width: 28px; }
+  .name { flex: 1; font-size: 15px; font-weight: 600; }
+  ion-icon { color: var(--app-text-muted); }
+}

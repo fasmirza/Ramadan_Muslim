@@ -1,94 +1,28 @@
-/*
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
-*/
-
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { RestApiProvider } from '../services/rest_api.provider';
-import { RootBookObject } from '../models/hadith';
-import { isPlatform } from '@ionic/angular';
-import { environment } from 'src/environments/environment';
-import {
-   AdMob, 
-   AdOptions, 
-   BannerAdOptions, 
-   BannerAdPosition, 
-   BannerAdSize } from '@capacitor-community/admob';
+import { HADITH_BOOKS, HADITH_LANGS, HadithLang, HadithService } from '../services/hadith.service';
 
+/** Hadith collections (books). */
 @Component({
   selector: 'app-hadiths',
   templateUrl: './hadiths.page.html',
   styleUrls: ['./hadiths.page.scss'],
 })
-export class HadithsPage implements OnInit {
+export class HadithsPage {
+  books = HADITH_BOOKS;
+  langs = HADITH_LANGS;
+  lang: HadithLang;
 
-  //public languageList: HadithModel;
-  public lang = 'en';
-  public bookList: RootBookObject;
-  public dummyData = Array(1);
-  public collectionList: any = [];
-
-  constructor(public restApiProvider: RestApiProvider, public router: Router) { }
-
-  ngOnInit() {
-    // get hadiths books
-    this.restApiProvider.hadithCollections().subscribe((response:Array<any>) => {
-      console.log('COLLECTIONS', response);
-      this.collectionList = response;
-      this.dummyData = [];
-    })
+  constructor(public hadith: HadithService, public router: Router) {
+    this.lang = hadith.language;
   }
 
-  // get hadiths details
-  viewHadith(name, title){
-    this.router.navigate(['/hadith-details', {
-      title: title,
-      name: name
-    }])
+  setLang(lang: HadithLang) {
+    this.lang = lang;
+    this.hadith.language = lang;
   }
 
-  ionViewDidEnter(){
-      setTimeout(()=> {
-        this.bannerAds();
-        this.showInterstitial();
-      }, 4000)
-    }
-
-   
-     ionViewWillLeave(){
-       this.hideBanner()
-     }
-
-    async bannerAds(){
-      const adId = isPlatform('ios') ? 'ios-ad-id' : `${environment.api.bannerAdId}`;
-      const options: BannerAdOptions = {
-        adId, 
-        adSize: BannerAdSize.ADAPTIVE_BANNER,
-        position: BannerAdPosition.BOTTOM_CENTER,
-        margin: 0,
-        //isTesting: true,
-      }
-       await AdMob.showBanner(options);
-    }
-
-    async hideBanner(){
-     await AdMob.hideBanner();
-    }
-
-    async showInterstitial(){
-      const adId = isPlatform('ios') ? 'ios-ad-id' : `${environment.api.bannerAdId}`;
-      const options: AdOptions = {
-        adId, 
-        //isTesting: true,
-      }
-       await AdMob.prepareInterstitial(options);
-       await AdMob.showInterstitial();
-    }
-
+  open(bookKey: string) {
+    this.router.navigate(['/hadith-details', { name: bookKey }]);
+  }
 }

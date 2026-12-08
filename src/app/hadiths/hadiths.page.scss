@@ -1,3 +1,31 @@
-ion-spinner{
-    transform: scale(2);
+.langs {
+  display: flex;
+  gap: 8px;
+  padding: 14px 14px 0;
+  button {
+    border: 1px solid rgba(127, 127, 127, 0.3);
+    background: var(--app-card-bg);
+    color: var(--ion-text-color);
+    border-radius: 16px;
+    padding: 5px 14px;
+    font-size: 14px;
+    &.on { background: var(--ion-color-primary); border-color: var(--ion-color-primary); color: #fff; }
   }
+}
+.book {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  .num {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--ion-color-primary) 14%, transparent);
+    color: var(--ion-color-primary); font-weight: 700;
+  }
+  .names { flex: 1; }
+  .en { font-weight: 700; font-size: 15px; }
+  .bn { font-size: 13px; color: var(--app-text-muted); }
+  .note { font-size: 11px; color: var(--app-text-muted); font-style: italic; }
+  .ar { font-size: 17px; color: var(--ion-color-primary); }
+}
+.credit { font-size: 11px; text-align: center; padding: 16px; }

@@ -1,0 +1,274 @@
+import { Injectable } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications, LocalNotificationSchema } from '@capacitor/local-notifications';
+import { DatesService } from './dates.service';
+import { HADITH_BOOKS, HadithService } from './hadith.service';
+import { PRAYER_KEYS, PRAYER_NAMES, PrayerKey, PrayerTimesService } from './prayer-times.service';
+
+export type AzanSound = 'azan1' | 'azan2' | 'default' | 'silent';
+
+export const AZAN_SOUNDS: { key: AzanSound; label: string }[] = [
+  { key: 'azan1', label: 'Azan 1' },
+  { key: 'azan2', label: 'Azan 2' },
+  { key: 'default', label: 'Phone notification tone' },
+  { key: 'silent', label: 'Silent (notification only)' },
+];
+
+export interface NotificationSettings {
+  azan: Record<PrayerKey, { enabled: boolean; sound: AzanSound }>;
+  hadith: { enabled: boolean; time: string };
+  /** Ramadan only: a Sehri reminder before Fajr and an Iftar alert at Maghrib. */
+  sehri: { enabled: boolean; minutesBefore: number };
+  iftar: { enabled: boolean };
+}
+
+const SETTINGS_KEY = 'notificationSettings';
+/** How many days ahead to schedule. Re-scheduled every time the app opens. */
+const DAYS_AHEAD = 10;
+
+// Notification id ranges, so each kind can be told apart and replaced.
+const AZAN_ID = 100000;
+const HADITH_ID = 200000;
+const RAMADAN_ID = 300000;
+
+/**
+ * Azan, daily-hadith and Ramadan notifications, scheduled on the device with
+ * @capacitor/local-notifications (no server needed). Android only keeps alarms that are
+ * scheduled, so this re-schedules the next {@link DAYS_AHEAD} days whenever the app opens.
+ */
+@Injectable({ providedIn: 'root' })
+export class NotificationService {
+  private scheduling: Promise<void> | null = null;
+  private rerun = false;
+
+  constructor(
+    private prayer: PrayerTimesService,
+    private dates: DatesService,
+    private hadith: HadithService,
+  ) {}
+
+  get settings(): NotificationSettings {
+    const defaults: NotificationSettings = {
+      azan: {
+        fajr: { enabled: true, sound: 'azan1' },
+        dhuhr: { enabled: true, sound: 'azan1' },
+        asr: { enabled: true, sound: 'azan1' },
+        maghrib: { enabled: true, sound: 'azan1' },
+        isha: { enabled: true, sound: 'azan1' },
+      },
+      hadith: { enabled: true, time: '08:00' },
+      sehri: { enabled: true, minutesBefore: 30 },
+      iftar: { enabled: true },
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (saved) {
+        return {
+          ...defaults,
+          ...saved,
+          azan: { ...defaults.azan, ...(saved.azan || {}) },
+        };
+      }
+    } catch (e) {}
+    return defaults;
+  }
+
+  saveSettings(settings: NotificationSettings) {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    return this.reschedule();
+  }
+
+  /** Asks for notification permission. Returns true when granted. */
+  async requestPermission(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) {
+      return false;
+    }
+    let status = await LocalNotifications.checkPermissions();
+    if (status.display !== 'granted') {
+      status = await LocalNotifications.requestPermissions();
+    }
+    return status.display === 'granted';
+  }
+
+  /** Whether Android lets us fire at the exact minute (Android 12+ asks the user). */
+  async exactAlarmsAllowed(): Promise<boolean> {
+    if (Capacitor.getPlatform() !== 'android') {
+      return true;
+    }
+    const res = await LocalNotifications.checkExactNotificationSetting();
+    return res.exact_alarm === 'granted';
+  }
+
+  /** Opens Android's "Alarms & reminders" page for this app. */
+  async openExactAlarmSetting() {
+    await LocalNotifications.changeExactNotificationSetting();
+  }
+
+  /** Fires one azan notification in 5 seconds so the user can hear the chosen sound. */
+  async testAzan(sound: AzanSound) {
+    if (!(await this.requestPermission())) {
+      return false;
+    }
+    await this.createChannels();
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: 999999,
+        title: 'Test azan · الفجر',
+        body: 'This is how the azan notification will look and sound.',
+        channelId: `azan-${sound}`,
+        schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true },
+        isExactNotification: await this.exactAlarmsAllowed(),
+      }],
+    });
+    return true;
+  }
+
+  /**
+   * Cancels and re-creates every pending notification from the current settings, location
+   * and calculation method. Calls made while one is running are merged into one more run.
+   */
+  reschedule(): Promise<void> {
+    if (this.scheduling) {
+      this.rerun = true;
+      return this.scheduling;
+    }
+    this.scheduling = this.doSchedule()
+      .catch(e => console.error('Scheduling notifications failed', e))
+      .finally(() => {
+        this.scheduling = null;
+        if (this.rerun) {
+          this.rerun = false;
+          this.reschedule();
+        }
+      });
+    return this.scheduling;
+  }
+
+  private async doSchedule() {
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+    const perm = await LocalNotifications.checkPermissions();
+    if (perm.display !== 'granted') {
+      return;
+    }
+    await this.createChannels();
+
+    const pending = await LocalNotifications.getPending();
+    if (pending.notifications.length) {
+      await LocalNotifications.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+    }
+
+    const settings = this.settings;
+    const now = new Date();
+    const list: LocalNotificationSchema[] = [];
+    // Asking for an exact alarm without the permission makes the plugin open Android's
+    // "Alarms & reminders" screen on every schedule; Settings offers that button instead.
+    const exact = await this.exactAlarmsAllowed();
+
+    for (let day = 0; day < DAYS_AHEAD; day++) {
+      const date = this.prayer.addDays(now, day);
+      const times = this.prayer.timesFor(date);
+      const isFriday = date.getDay() === 5;
+
+      PRAYER_KEYS.forEach((key, i) => {
+        const cfg = settings.azan[key];
+        if (!cfg.enabled || times[key] <= now) {
+          return;
+        }
+        const name = key === 'dhuhr' && isFriday ? "Jumu'ah" : PRAYER_NAMES[key].en;
+        list.push({
+          id: AZAN_ID + day * 10 + i,
+          title: `${name} ${PRAYER_NAMES[key].ar}`,
+          body: `It's time for ${name} prayer (${this.prayer.formatTime(times[key])}) · ${this.prayer.location.name}`,
+          channelId: `azan-${cfg.sound}`,
+          schedule: { at: times[key], allowWhileIdle: true },
+          extra: { route: '/tabs/prayer' },
+        });
+      });
+
+      if (this.dates.isRamadan(date)) {
+        if (settings.sehri.enabled) {
+          const at = new Date(times.fajr.getTime() - settings.sehri.minutesBefore * 60000);
+          if (at > now) {
+            list.push({
+              id: RAMADAN_ID + day * 10,
+              title: 'Sehri ends soon',
+              body: `Sehri ends at ${this.prayer.formatTime(times.fajr)} — ${settings.sehri.minutesBefore} minutes left.`,
+              channelId: 'ramadan',
+              schedule: { at, allowWhileIdle: true },
+              extra: { route: '/tabs/ramadan' },
+            });
+          }
+        }
+        if (settings.iftar.enabled && times.maghrib > now) {
+          list.push({
+            id: RAMADAN_ID + day * 10 + 1,
+            title: "Iftar time · اللَّهُمَّ لَكَ صُمْتُ",
+            body: `It's time to break your fast (${this.prayer.formatTime(times.maghrib)}).`,
+            channelId: 'ramadan',
+            schedule: { at: times.maghrib, allowWhileIdle: true },
+            extra: { route: '/tabs/ramadan' },
+          });
+        }
+      }
+    }
+
+    if (settings.hadith.enabled) {
+      list.push(...(await this.hadithNotifications(now, settings.hadith.time)));
+    }
+
+    list.forEach(n => (n.isExactNotification = exact && n.channelId !== 'daily-hadith'));
+    if (list.length) {
+      await LocalNotifications.schedule({ notifications: list });
+    }
+    console.log(`Scheduled ${list.length} notifications`);
+  }
+
+  /** One "Hadith of the day" per day; days whose hadith can't be downloaded are skipped. */
+  private async hadithNotifications(now: Date, time: string): Promise<LocalNotificationSchema[]> {
+    const [h, m] = time.split(':').map(n => parseInt(n, 10));
+    const result: LocalNotificationSchema[] = [];
+    for (let day = 0; day < DAYS_AHEAD; day++) {
+      const date = this.prayer.addDays(now, day);
+      const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m);
+      if (at <= now) {
+        continue;
+      }
+      try {
+        const hadith = await this.hadith.dailyHadith(date);
+        if (!hadith) {
+          continue;
+        }
+        const book = HADITH_BOOKS.find(b => b.key === hadith.book);
+        const text = hadith.text.replace(/\s+/g, ' ');
+        result.push({
+          id: HADITH_ID + day,
+          title: `Hadith of the day · ${book?.name || hadith.book} ${hadith.number}`,
+          body: text.length > 120 ? text.slice(0, 117) + '…' : text,
+          largeBody: text,
+          channelId: 'daily-hadith',
+          schedule: { at, allowWhileIdle: true },
+          extra: { route: '/tabs/home' },
+        });
+      } catch (e) {
+        console.warn('Could not download the hadith for', at.toDateString(), e);
+        break; // probably offline; the next app start fills the gap
+      }
+    }
+    return result;
+  }
+
+  private async createChannels() {
+    if (Capacitor.getPlatform() !== 'android') {
+      return;
+    }
+    // A channel's sound can't be changed after creation, so each sound has its own channel.
+    await LocalNotifications.createChannel({ id: 'azan-azan1', name: 'Azan (Azan 1)', importance: 5, sound: 'azan1.mp3', vibration: true, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'azan-azan2', name: 'Azan (Azan 2)', importance: 5, sound: 'azan2.mp3', vibration: true, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'azan-default', name: 'Azan (phone tone)', importance: 4, vibration: true, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'azan-silent', name: 'Azan (silent)', importance: 2, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'ramadan', name: 'Sehri & Iftar', importance: 4, vibration: true, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'daily-hadith', name: 'Hadith of the day', importance: 3, visibility: 1 });
+  }
+}

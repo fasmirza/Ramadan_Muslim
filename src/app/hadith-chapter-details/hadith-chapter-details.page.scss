@@ -1,3 +1,29 @@
-ion-spinner{
-    transform: scale(2);
+.bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px 0;
+  .spacer { flex: 1; }
+  button {
+    border: 1px solid rgba(127, 127, 127, 0.3);
+    background: var(--app-card-bg);
+    color: var(--ion-text-color);
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: 13px;
+    &.on { background: var(--ion-color-primary); border-color: var(--ion-color-primary); color: #fff; }
   }
+}
+.fallback { font-size: 12px; padding: 6px 16px 0; margin: 0; }
+.center { text-align: center; padding: 40px 20px; }
+.h {
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .num { font-weight: 700; color: var(--ion-color-primary); }
+    ion-icon { font-size: 20px; color: var(--app-text-muted); }
+  }
+  .arabic { font-size: 20px; line-height: 2; text-align: right; margin: 8px 0; }
+  .text { font-size: 15px; line-height: 1.65; margin: 8px 0; white-space: pre-line; }
+  .grade { font-size: 12px; color: var(--app-text-muted); margin: 0; }
+}

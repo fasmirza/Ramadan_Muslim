@@ -1,5 +1,8 @@
 export var colorThemes = [
     {
+    name: "Emerald",
+    color: "#0E7C61"
+    }, {
     name: "Cherry",
     color: "#ce4e57"
     }, {

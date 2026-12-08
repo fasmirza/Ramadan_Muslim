@@ -343,3 +343,84 @@ li {
     border-radius: 10px;
     --border-radius: 10px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Redesign (Dec 2026): shared look for the dashboard-style pages
+ * (home, prayer, ramadan, hadith). Colours derive from --ion-color-primary, so the
+ * Settings colour picker still restyles everything.
+ * ------------------------------------------------------------------------- */
+:root {
+  --app-hero-from: var(--ion-color-primary);
+  --app-hero-to: color-mix(in srgb, var(--ion-color-primary) 55%, #031b14);
+  --app-card-bg: #ffffff;
+  --app-page-bg: #f2f5f4;
+  --app-text-muted: #6b7a76;
+  --app-gold: #e3b54a;
+  --app-danger: #d64545;
+  --ion-color-primary-shade: color-mix(in srgb, var(--ion-color-primary) 85%, black);
+  --ion-color-primary-tint: color-mix(in srgb, var(--ion-color-primary) 85%, white);
+}
+
+body[color-theme="dark"] {
+  --app-card-bg: #17201d;
+  --app-page-bg: #0d1412;
+  --app-text-muted: #93a39e;
+}
+
+.app-page {
+  --background: var(--app-page-bg);
+}
+
+ion-tab-bar {
+  --background: var(--app-card-bg);
+  --color: var(--app-text-muted);
+  --color-selected: var(--ion-color-primary);
+  border-top: none;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+  height: 62px;
+  ion-tab-button { --ripple-color: var(--ion-color-primary); }
+  ion-label { font-size: 11px; font-weight: 600; }
+}
+
+.app-hero {
+  background: linear-gradient(140deg, var(--app-hero-from), var(--app-hero-to));
+  color: #fff;
+  padding: calc(env(safe-area-inset-top) + 16px) 18px 22px;
+  border-radius: 0 0 26px 26px;
+  position: relative;
+  overflow: hidden;
+  &::after {
+    /* soft crescent glow */
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -70px;
+    top: -60px;
+    border-radius: 50%;
+    box-shadow: -26px 22px 0 0 rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+}
+
+.app-card {
+  background: var(--app-card-bg);
+  border-radius: 18px;
+  margin: 14px 14px 0;
+  padding: 14px 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  color: var(--ion-text-color);
+}
+
+.app-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 10px;
+  ion-icon { color: var(--ion-color-primary); font-size: 18px; }
+  .spacer { flex: 1; }
+}
+
+.app-muted { color: var(--app-text-muted); }

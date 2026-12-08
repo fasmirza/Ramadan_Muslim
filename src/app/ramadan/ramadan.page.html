@@ -1,0 +1,42 @@
+<ion-content class="app-page">
+  <section class="app-hero hero">
+    <h1>{{ headline }}</h1>
+    <div class="sub">{{ subline }}</div>
+    <div class="loc"><ion-icon name="location"></ion-icon> {{ locationName }}</div>
+
+    <div class="ring">
+      <div class="label">{{ label }}</div>
+      <div class="count">{{ countdownText }}</div>
+      <div class="bar"><div class="fill" [style.width.%]="progress * 100"></div></div>
+    </div>
+
+    <div class="today">
+      <div><div class="k">Sehri ends</div><div class="v">{{ todaySehri }}</div></div>
+      <div><div class="k">Iftar</div><div class="v">{{ todayIftar }}</div></div>
+    </div>
+  </section>
+
+  <section class="app-card table">
+    <div class="app-card-title"><ion-icon name="calendar-outline"></ion-icon> Ramadan {{ hijriYear }} timetable</div>
+    <div class="head">
+      <span>Roza</span><span>Date</span><span>Sehri</span><span>Iftar</span>
+    </div>
+    <div class="day" *ngFor="let d of days" [class.today]="d.today" [class.past]="d.past">
+      <span class="roza">{{ d.roza }}</span>
+      <span class="date">{{ d.weekday }}, {{ d.date }}<small>{{ d.dateBn }}</small></span>
+      <span>{{ d.sehri }}</span>
+      <span>{{ d.iftar }}</span>
+    </div>
+    <p class="note">Sehri ends at Fajr; Iftar is at Maghrib. Dates follow the Hijri adjustment in Settings
+      — confirm the start of Ramadan with your local moon-sighting announcement.</p>
+  </section>
+
+  <section class="app-card dua" *ngFor="let d of duas">
+    <div class="app-card-title"><ion-icon name="hand-left-outline"></ion-icon> {{ d.title }}</div>
+    <p class="arabic" dir="rtl">{{ d.arabic }}</p>
+    <p class="bn">{{ d.bangla }}</p>
+    <p class="en">{{ d.english }}</p>
+    <p class="src">{{ d.source }}</p>
+  </section>
+  <div style="height: 24px"></div>
+</ion-content>
