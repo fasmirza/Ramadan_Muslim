@@ -1,0 +1,345 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "~@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "~@ionic/angular/css/normalize.css";
+@import "~@ionic/angular/css/structure.css";
+@import "~@ionic/angular/css/typography.css";
+@import '~@ionic/angular/css/display.css';
+
+/* Optional CSS utils that can be commented out */
+@import "~@ionic/angular/css/padding.css";
+@import "~@ionic/angular/css/float-elements.css";
+@import "~@ionic/angular/css/text-alignment.css";
+@import "~@ionic/angular/css/text-transformation.css";
+@import "~@ionic/angular/css/flex-utils.css";
+
+@import 'swiper/css/bundle';
+
+.swiper-pagination-bullet {
+    background-color: var(--ion-color-medium) !important;
+}
+
+.custom-popover .popover-content {
+    width: 70%;
+    top: 8vh !important;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Italic.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Italic.woff') format('woff');
+    font-weight: normal;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Regular.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Regular.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-BoldItalic.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-BoldItalic.woff') format('woff');
+    font-weight: bold;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Bold.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Bold.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-MediumItalic.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-MediumItalic.woff') format('woff');
+    font-weight: 500;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Medium.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Medium.woff') format('woff');
+    font-weight: 500;
+    font-style: normal;
+}
+
+*,
+body,
+html,
+p,
+span,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+li {
+    --ion-font-family: 'Google Sans';
+    font-family: 'Google Sans';
+    //letter-spacing: .05rem; 
+}
+
+.zmdi {
+    font-family: 'Material-Design-Iconic-Font' !important;
+}
+
+*{
+    font-family: 'Google Sans';
+}
+
+.faqs {
+    font-weight: 'Noor-e-Hidayat';
+}
+
+
+
+*[scrollX=true] {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -ms-overflow-style: none;
+  
+    &::-webkit-scrollbar {
+        display: none;
+    }
+  
+    .scrollXX {
+        flex: 0 0 auto;
+        //--background: #666565; //rgb(163, 160, 160);
+        //background-color: #666565;
+        //background: #666565; // rgb(163, 160, 160);
+        color: white;
+        --color: white;
+    }
+    .scrollXY {
+      flex: 0 0 auto;
+      //--background: #b9b7b7; //rgb(163, 160, 160);
+        //background-color: #b9b7b7;
+        //background: #b9b7b7;// rgb(163, 160, 160);
+        //color: black;
+        //--color: black;
+    }
+  }
+
+
+.half-modal .modal-wrapper {
+    height: 80%;
+    top: 20%;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+    position: absolute;
+    display: block;
+}
+
+.half-modal-color .modal-wrapper {
+    height: 60%;
+    top: 40%;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+    position: absolute;
+    display: block;
+}
+
+.dialog-modal .modal-wrapper {
+    width: 70%;
+    height: 50%;
+    border-radius: 15px;
+  }
+
+.alert-wrapper {
+    //--primary: #009900;
+    --white: #fff;
+    --text-black: #000;
+    --bg-color: #f2f2f2;
+
+    border-radius: 13px !important;
+    min-width: calc(100% - 58px) !important;
+    max-height: 484px !important;
+    height: auto;
+
+    .alert-head {
+        //background: var(--bg-color);
+        padding: 20px 27px 16px 27px;
+
+        h2 {
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-size: 1rem;
+            color: var(--text-black);
+            font-weight: 600;
+        }
+    }
+
+    .alert-radio-group {
+        max-height: 291px !important;
+
+        .alert-radio-button {
+            .alert-button-inner {
+                .alert-radio-label {
+                    font-size: 1.2rem;
+                    color: var(--text-black);
+                }
+            }
+        }
+    }
+
+    .alert-button-group {
+        padding: 0;
+        display: flex;
+        align-items: center;
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 1.5px;
+            height: 100%;
+            background-color: var(--white);
+            z-index: 9999;
+            margin: 0 auto;
+        }
+
+        .alert-button {
+            color: var(--white);
+            background: var(--ion-color-primary);
+            height: 43px;
+            text-align: center;
+            margin: 0;
+            width: 50%;
+
+            .alert-button-inner {
+                width: 100%;
+                display: block;
+                height: fit-content;
+                font-size: .95rem;
+                text-transform: none;
+            }
+        }
+    }
+}
+
+
+
+//searchbar
+.seachbar_header {
+    animation: linear;
+    animation-name: expend;
+    animation-duration: 200ms;
+    ion-searchbar.searchbar.searchbar_position {
+      padding: 0;
+      position: absolute;
+      top: 0;
+      z-index: 22;
+      height: 100%;
+  
+      .searchbar-input-container {
+        float: left;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        input {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          border-radius: 0;
+          box-shadow: none;
+          padding-left: 8px;
+        }
+        .searchbar-search-icon {
+          display: none;
+        }
+      }
+    }
+  }
+
+
+  // Post card list
+.post-list-card {
+    margin-top: var(--ion-margin, 16px);
+    margin-left: 0px;
+    margin-right: 0px;
+    margin-bottom: 0px;
+    border-radius: 0px;
+
+    &:last-child {
+        margin-bottom: var(--ion-margin, 32px);
+    }
+
+    ion-item {
+        --inner-padding-end: 0px;
+    }
+
+    .post-list-content {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .action-item {
+        .action-button {
+            margin-right: var(--ion-margin, 16px) !important;
+        }
+    }
+}
+
+.product-zoom-modal {
+    --width: 100%;
+    //--height: 50vh;
+    background: rgba(255,255,255,0.9);
+}
+/* End Modal css */
+/* Global modal transparent*/
+.sc-ion-modal-md-h {
+    --background: none;
+}
+.sc-ion-modal-ios-h {
+    --background: none;
+}
+
+
+
+.popover_setting {
+    --ion-backdrop-opacity: 0.1; 
+	--box-shadow: 80px;
+    .popover-arrow {
+        display: none;
+    }
+    
+    .popover-content {
+		--border-radius: 20px;
+        //left: 10px !important;
+        width: calc(100% - 50px);
+    }
+}
+
+.myModal{
+    border-radius: 10px;
+    --border-radius: 10px;
+}

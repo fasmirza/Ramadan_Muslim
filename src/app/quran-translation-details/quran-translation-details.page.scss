@@ -1,0 +1,48 @@
+ion-list {
+    margin: 0 auto;
+    width: calc(100% - 16px);
+    background: none;
+    padding: 0;
+    border-radius: 0 0 8px 8px;
+
+    ion-item {
+        --inner-padding-end: 0px;
+        --inner-min-height: unset !important;
+        --padding-start: 0;
+        --background: var(--transparent);
+        margin: 0 auto;
+        padding: 0;
+        background: var(--white);
+        padding: 15px 21px 15px 21px;
+
+        .item_inner {
+            width: 100%;
+
+            p {
+                //margin: 0;
+                font-size: 1.1rem;
+            }
+
+            h2 {
+                margin: 0;
+            }
+        }
+    }
+}
+
+.back-to-top-btn {
+    //background: #000000;
+    position: fixed;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 65px;
+    z-index: 999;
+}

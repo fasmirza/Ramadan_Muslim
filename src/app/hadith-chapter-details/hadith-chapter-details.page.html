@@ -1,0 +1,50 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Hadith Chapter Details Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+  <ion-buttons slot="start">
+    <ion-back-button></ion-back-button>
+  </ion-buttons>
+    <ion-title>{{title}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <ion-accordion-group>
+    <ion-accordion *ngFor="let item of chapterDetails?.hadiths; let i = index">
+      <ion-item slot="header">
+        <ion-label class="name">
+          <h2>{{ 'Chapter' | translate }} {{item.chapter}}</h2>
+          <h4 class="ion-text-wrap">{{item.chapter_title}}</h4>
+          <p class="ion-text-wrap" [innerHtml]="item.text"></p>
+        </ion-label>
+      </ion-item>
+      <ion-list slot="content">
+        <ion-item>
+          <ion-label>
+            <h1 style="padding-bottom: 10px;" class="ion-text-wrap">{{item.arabic_chapter_title}}</h1>
+            <h2 style="padding-bottom: 10px;" class="ion-text-wrap" [innerHtml]="item.arabic_text"></h2>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-accordion>
+  </ion-accordion-group>
+  <div class="ion-text-center dummySection" *ngFor="let item of dummyData" style="padding-top: 50px;">
+    <div class="dummySpinnerSection ion-padding">
+      <ion-spinner name="crescent" color="primary" class="spinners"></ion-spinner>
+    </div>
+   </div>
+</ion-content>
+<!-- Content Section End -->

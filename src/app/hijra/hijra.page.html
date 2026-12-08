@@ -1,0 +1,38 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Hijra Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      {{calendarData?.data.hijri.day}} {{calendarData?.data.hijri.month.en}} {{calendarData?.data.hijri.year}} {{calendarData?.data.hijri.designation.abbreviated}}
+      <br>
+      {{calendarData?.data.gregorian.weekday.en}}, {{calendarData?.data.gregorian.day}} {{calendarData?.data.gregorian.month.en}}, {{calendarData?.data.gregorian.year}}
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content class="ion-padding">
+  <ion-datetime size="cover" max="2100" [(ngModel)]="date" (click)="pickDate()"></ion-datetime>
+
+  <ion-list>
+    <ion-list-header>{{ 'Events' | translate }}</ion-list-header>
+    <ion-item *ngFor="let item of calendarData?.data.hijri.holidays">
+      {{item}}
+    </ion-item>
+  </ion-list>
+</ion-content>
+<!-- Content Section -->

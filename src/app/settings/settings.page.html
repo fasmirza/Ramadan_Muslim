@@ -1,0 +1,99 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Reciter Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+      <ion-title>
+          {{ 'Settings' | translate }}
+      </ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+<ion-content fullscreen = "true">
+    <ion-list lines="none">
+        <ion-item color="light" lines="none">{{ 'App Settings' | translate }}</ion-item>
+      </ion-list>
+       <ion-item lines="none">
+           <ion-icon name="moon" slot="start"></ion-icon>
+           {{ 'Dark Mode' | translate }}
+           <ion-toggle slot="end" [(ngModel)]="themenote" (ionChange)="updateDarkMode($event)"></ion-toggle>
+       </ion-item>
+       <ion-item lines="none" (click)="pickColor()">
+           <ion-icon name="color-palette" slot="start"></ion-icon>
+           {{ 'Color theme' | translate }} : {{name}}
+           <div slot="end" [ngStyle] = "{'background-color': color, 'height': '30px', 'width': '30px', 'border-radius': '100%'}"></div>
+       </ion-item>
+       <!--<ion-item lines="none" (click)="appLanguage()">
+        <ion-icon name="language" slot="start"></ion-icon>
+            {{ 'App Language' | translate }}
+       </ion-item>-->
+       <ion-list lines="none">
+        <ion-item color="light" lines="none">{{ 'Prayer Settings' | translate }}</ion-item>
+    </ion-list>
+ 
+    <ion-item lines="none">
+        <ion-label style="text-transform: none">{{ 'Time-Format' | translate }}</ion-label>
+        <ion-select [(ngModel)]="timeformat" (ionChange)="changeTime($event)">
+          <ion-select-option value="0">24-hour</ion-select-option>
+          <ion-select-option value="1">12-hour (2:00pm)</ion-select-option>
+          <ion-select-option value="2">12-hour (02:00)</ion-select-option>
+        </ion-select>
+    </ion-item>
+    <ion-item lines="none">
+        <ion-label style="text-transform: none">{{ 'Juristic' | translate }}</ion-label>
+        <ion-select [(ngModel)]="juristic" (ionChange)="changeJuristic($event)">
+          <ion-select-option value="0">Shafi</ion-select-option>
+          <ion-select-option value="1">Maliki, Hanbali, Hanafi </ion-select-option>
+        </ion-select>
+    </ion-item>
+    <ion-list lines="none">
+        <ion-item color="light" lines="none">{{ 'Quran Settings' | translate }}</ion-item>
+    </ion-list>
+    <ion-item (click)="goLanguage()" lines="none">
+        <ion-label style="text-transform: none;">{{ 'Quran Language' | translate }}:</ion-label>
+        {{languageName}}
+    </ion-item>
+    <ion-item (click)="goReciter()" lines="none">
+        <ion-label style="text-transform: none;">{{ 'Reciter' | translate }}:</ion-label>
+        {{ReciterName}}
+    </ion-item>
+    <ion-list lines="none">
+        <ion-item color="light" lines="none">Others</ion-item>
+    </ion-list>
+    <!--<ion-item lines="none" (click)="goContact()">
+        <ion-icon name="mail" slot="start"></ion-icon>
+        {{ 'Contact us | Feedback | Terms' | translate }}
+    </ion-item>-->
+    <!--<ion-item lines="none" (click)="goSupport()">
+        <ion-icon name="cash" slot="start"></ion-icon>
+        Support us
+    </ion-item>-->
+    <!--<ion-item lines="none" (click)="rateUs()">
+        <ion-icon name="star" slot="start"></ion-icon>
+        Rate App
+    </ion-item>-->
+    <ion-item lines="none" (click)="share()">
+        <ion-icon name="share-social" slot="start"></ion-icon>
+        {{ 'Share App' | translate }}
+    </ion-item>
+    <ion-item lines="none" (click)="goSupport()">
+        <ion-icon name="list" slot="start"></ion-icon>
+        Privacy Policy
+    </ion-item>
+    <ion-item lines="none">
+        <ion-label>
+         <h4>{{ 'Developed by' | translate }} Craftsoftware System</h4>
+        </ion-label>
+    </ion-item>
+    
+</ion-content>
+<!-- Content Section End -->

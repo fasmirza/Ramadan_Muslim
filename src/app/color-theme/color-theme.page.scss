@@ -1,0 +1,14 @@
+.color {
+    //display: inline-block;
+    width: 30px;
+    height: 30px;
+    border-radius: 100%;
+    margin: 10px;
+   cursor: pointer;
+   transition: 0.3s;
+
+}
+
+.color:hover {
+border: 10px solid #ffffff;
+}

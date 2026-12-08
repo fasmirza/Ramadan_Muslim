@@ -1,0 +1,68 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Tashbah Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+   </ion-buttons>
+    <ion-title>
+      {{ 'Tasbih' | translate }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="clear()">{{ 'Clear' | translate }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar> 
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <div class="ion-text-center">
+    <div class="ion-padding">
+    </div>
+    <ion-card style="border-radius: 12px;">
+      <div class="ion-text-center ion-padding">
+        <h1 style="font-size: 100px; font-weight: bold;"><b>{{display}}</b></h1>
+      </div>
+    </ion-card>
+  </div>
+
+  <div class="custom_slider">
+    <div class="slide_box" *ngFor="let item of duaList; let i = index">
+      <ion-card (click)="selectDua(i)" [class.active]="duaSelect == i">
+        <ion-card-content>
+            <ion-text>{{item}}</ion-text>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!--<ion-grid class="select-amount ion-no-padding">
+    <ion-row>
+        <ion-col class="ion-text-center" size="4" *ngFor="let item of duaList; let i = index">
+            <ion-card (click)="selectDua(i)" [class.active]="duaSelect == i">
+                <ion-card-content>
+                    <ion-text>{{item}}</ion-text>
+                </ion-card-content>
+            </ion-card>
+        </ion-col>
+    </ion-row>
+  </ion-grid>-->
+</ion-content>
+<!-- Content Section End -->
+
+<ion-footer class="ion-no-border">
+  <div class="GoOffline animate__animated animate__zoomIn" (click)="countButton()">
+    <h2 class="ion-text-center" style="color: white;">{{ 'Count' | translate }}</h2>
+  </div>
+</ion-footer>

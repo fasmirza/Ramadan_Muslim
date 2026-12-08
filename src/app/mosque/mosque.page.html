@@ -1,0 +1,45 @@
+
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Mosque Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary"> 
+      <ion-buttons slot="start">
+          <ion-back-button></ion-back-button>
+      </ion-buttons>
+      <ion-title>{{ 'Mosques' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content fullscreen>
+ <div #map id="map"></div>
+ <ion-list style="padding-top: 20px;">
+  <ion-item *ngFor="let item of placesList" (click)="launchNav(item)">
+    <ion-thumbnail slot="start">
+      <img src="{{item.photo}}"/>
+    </ion-thumbnail>
+    <ion-label>
+      <h5 class="ion-text-wrap"><b>{{item.name}}</b></h5>
+      <p>{{ 'distance' | translate }}: {{item.distance}}m</p>
+      <p style="color: gray;">{{item.vicinity}}</p>
+    </ion-label>
+  </ion-item>
+ </ion-list>
+ <div class="ion-text-center" style="padding-top: 50px" *ngFor="let item of dummyData">
+  <img src="assets/mosque.png"/>
+  <h6><b>{{ 'Loading' | translate }}...</b></h6>
+  <p>{{ 'Make sure you enable your device geolocation' | translate }}</p>
+ </div>
+</ion-content>
+<!-- Content Section End -->

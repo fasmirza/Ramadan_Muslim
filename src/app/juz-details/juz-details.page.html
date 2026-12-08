@@ -1,0 +1,48 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Juz Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header #header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+   </ion-buttons>
+    <ion-title>
+      {{ 'Juzz' | translate }} {{juxIndex}} 
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content fullscreen="true" [appHideHeader]="header" [scrollEvents]="true" 
+(ionScroll)="getScrollPos($event)"> 
+
+  <ion-list [dir]="direction" *ngIf="dataList">
+    <ion-item *ngFor="let item of dataList?.juzs">
+        <h5 class="ion-text-wrap"><span style="font-weight: bold; color: red;">{{item.verse}} v {{item.chapter}}.</span> {{item.text}}</h5>
+    </ion-item>
+  </ion-list>
+  <div class="ion-text-center dummySection" *ngFor="let item of dummyData">
+    <div class="dummySpinnerSection ion-padding">
+      <ion-spinner name="crescent" color="primary" class="spinners"></ion-spinner>
+    </div>
+   </div>
+
+  <ion-fab vertical="bottom" horizontal="center" slot="fixed" *ngIf="backToTop">
+    <ion-fab-button  (click)="gotToTop()">
+      <ion-icon name="chevron-up-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+</ion-content>
+<!-- Content Section End -->
+

@@ -1,0 +1,289 @@
+.ios,
+.md {
+    --primary: var(--ion-color-primary);
+    --white: #fff;
+    --text-black: #000;
+    --text-light: #b3b3b3;
+    --text-dark: #252424;
+    --bg-color: #f2f2f2;
+    --transparent: rgba(0, 0, 0, 0);
+}
+
+
+
+ion-header {
+    z-index: 99999;
+
+    &::after {
+        display: none !important;
+    }
+
+    ion-toolbar {
+        --background: var(--transparent);
+        display: flex;
+        align-items: center;
+        min-height: 50px !important;
+        height: auto;
+        overflow: visible !important;
+        --border-width: 0 !important;
+        position: absolute;
+        top: 0;
+
+        ion-buttons {
+            position: relative !important;
+            margin: 0;
+            --padding-end: 0 !important;
+            --padding-start: 0 !important;
+
+            ion-back-button {
+                --color: var(--white) !important;
+                --icon-font-size: 1.35rem !important;
+                --padding-end: 0 !important;
+                --padding-start: 0 !important;
+                display: block;
+                --ripple-color: var(--transparent) !important;
+            }
+
+            ion-back-button {
+                .button-native {
+                    padding: 0 !important;
+                }
+            }
+
+            &.ios {
+                padding: 0 10px !important;
+            }
+
+        }
+
+        ion-title {
+            color: var(--white);
+            padding: 0 0px !important;
+            font-size: 1.1rem;
+            font-weight: 500;
+            display: block;
+            overflow: visible !important;
+            line-height: 50px;
+            letter-spacing: 0;
+            position: absolute;
+            left: 0;
+            top: 5px;
+            text-align: center;
+            width: 100%;
+
+            .title_inner {
+                display: flex;
+                align-items: center;
+                position: relative;
+                height: 50px;
+                padding-right: 15px;
+
+
+                span {
+                    &.cart_icon {
+                        margin-left: auto;
+                        position: relative;
+                        min-width: 27px;
+
+                        ion-badge {
+                            background: var(--primary);
+                            --background: var(--transparent);
+                            --color: var(--white);
+                            --padding-bottom: 0;
+                            --padding-end: 0;
+                            --padding-start: 0;
+                            --padding-top: 0;
+                            border-radius: 50%;
+                            width: 15px;
+                            height: 15px;
+                            line-height: 15px;
+                            display: block;
+                            font-size: 0.55rem !important;
+                            position: absolute;
+                            top: 9px;
+                            right: 0;
+                            font-weight: 500;
+                        }
+
+                        ion-icon {
+                            position: relative;
+                            top: 5px;
+                            font-size: 1.3rem;
+                        }
+                    }
+                }
+            }
+        }
+
+    }
+}
+
+ion-content {
+    --background: #f1f0f0;
+}
+
+.banner {
+    position: relative;
+    height: 275px;
+    overflow: hidden;
+    ;
+    width: 100%;
+
+    .banner_img {
+        width: 100%;
+        height: 275px;
+
+        img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            bottom: 0;
+            left: -50% !important;
+            right: -50% !important;
+            margin: auto;
+        }
+    }
+
+    .banner_details {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        margin: auto 0;
+        color: var(--white);
+        width: 100%;
+        height: 101px;
+        padding: 0 25px;
+
+        h3 {
+            margin: 0;
+            font-size: .85rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            //margin-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0;
+            position: relative;
+            font-size: 0.9rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding-top: 3px;
+            letter-spacing: 0.5px;
+
+            &::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 4px;
+                width: 30px;
+                //background: var(--primary);
+            }
+        }
+
+        h4 {
+            margin: 0;
+            font-size: .95rem;
+            font-weight: 400;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .icons{
+            left: 5px;
+            bottom: 5px;
+            padding-left: 10px;
+        }
+    }
+}
+
+ion-col {
+    animation: popIn 0.2s calc(var(--animation-order) * 70ms) both ease-in;
+}
+
+.cardSection{
+    background:#fff;
+    animation: popIn 0.2s calc(var(--animation-order) * 70ms) both ease-in;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 10px;
+    align-items: center;
+    margin:0;
+
+    img{
+        width: 50%;
+        margin-top: 16px;
+    }
+
+    ion-card-content{
+        padding: 10px 5px;
+    }
+  }
+  .contentText{
+    font-size: 12px;
+    font-weight: bold;
+    color: #4e4343;
+  }
+
+ 
+  .strike {
+    display: block;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .strike>span {
+    position: relative;
+    display: inline-block;
+    font-weight: bold;
+  }
+  .strike>span:before,
+  .strike>span:after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 50px;
+    height: 3px;
+    background: var(--ion-color-primary);
+  }
+  .strike>span:before {
+    right: 100%;
+    margin-right: 15px;
+  }
+  .strike>span:after {
+    left: 100%;
+    margin-left: 15px;
+  }
+
+  ion-button {
+     // --background: white;
+      color: white
+  }
+
+
+.iconDetails {
+    margin:0 2%;
+    float:left;
+    height:40px;
+    width:40px;
+}
+.container2 {
+    width:100%;
+    height:auto;
+    padding:1%;
+}
+.text {
+    float:left;
+}
+.text h4, .text p {
+    width:100%;
+    float:left;
+    font-size:5em;
+}
+.text p span {
+    color:#666;
+}

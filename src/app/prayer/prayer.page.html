@@ -1,0 +1,85 @@
+
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Prayer Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ 'Prayer' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section Page -->
+
+<!-- Content Section -->
+<ion-content>
+  <div class="ion-text-center">
+    <div>
+      <h5 style="color:white">{{gregorian}}</h5>
+      <h3>{{newIslamicDate}}</h3>
+      <!--<h6>{{timeAndDate}}</h6>-->
+    </div>
+  </div>
+  <div class="phone-input ion-padding">
+    <ion-list *ngFor="let item of prayerTimeList?.times">
+      <ion-item lines="none">
+        <ion-label> 
+          <h3 style="font-weight: bold;">{{ 'Salat' | translate }} <span style="padding-left: 100px; font-weight: bold;"></span></h3>
+        </ion-label>
+        <h6>{{ 'Time' | translate }}</h6>
+      </ion-item>
+      <ion-item [class]="showFajr ? 'salatAble' : 'salatDisabled'">
+        <ion-label> 
+          <h3 style="font-weight: bold;">Fajr <span style="padding-left: 100px; font-weight: bold;"></span></h3>
+        </ion-label>
+        <ion-text>{{item.fajr}}</ion-text>
+      </ion-item>
+      <ion-item [class]="showDhur ? 'salatAble' : 'salatDisabled'">
+        <ion-label>
+          <h3 style="font-weight: bold;">Dhuhr <span style="padding-left: 80px; font-weight: bold;"></span></h3>
+        </ion-label>
+        <ion-text>{{item.zuhr}}</ion-text>
+      </ion-item> 
+      <ion-item [class]="showAsr ? 'salatAble' : 'salatDisabled'">
+        <ion-label>
+          <h3 style="font-weight: bold;">Asr <span style="padding-left: 100px; font-weight: bold;"></span></h3>
+        </ion-label>
+        <ion-text>{{item.asr}}</ion-text>
+      </ion-item> 
+      <ion-item [class]="showMogrib ? 'salatAble' : 'salatDisabled'">
+        <ion-label>
+          <h3 style="font-weight: bold;">Moghrib <span style="padding-left: 70px; font-weight: bold;"></span></h3>
+        </ion-label>
+        <ion-text>{{item.maghrib}}</ion-text>
+      </ion-item>
+      <ion-item [class]="showIsha ? 'salatAble' : 'salatDisabled'">
+        <ion-label>
+          <h3 style="font-weight: bold;">Isha <span style="padding-left: 100px; font-weight: bold;"></span></h3>
+        </ion-label>
+        <ion-text>{{item.isha}}</ion-text>
+      </ion-item>
+    </ion-list>
+  </div>
+  <div class="ion-text-center">
+    <div>
+      <h5 class="next">{{ 'Next Prayer' | translate }}</h5>
+      <section *ngFor="let item of prayerTimeList?.times">
+        <h3 *ngIf="showFajr">Fajr: {{item.fajr}}</h3>
+        <h3 *ngIf="showDhur">Dhuhr: {{item.zuhr}}</h3>
+        <h3 *ngIf="showAsr">Asr: {{item.asr}}</h3>
+        <h3 *ngIf="showMogrib">Moghrib: {{item.maghrib}}</h3>
+        <h3 *ngIf="showIsha">Isha: {{item.isha}}</h3>
+      </section>
+    </div>
+  </div>
+
+
+ 
+</ion-content>

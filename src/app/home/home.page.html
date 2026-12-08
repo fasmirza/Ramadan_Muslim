@@ -1,0 +1,118 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Home Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+      <ion-title>
+        بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
+      </ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content [scrollEvents]="true" [fullscreen]="true">
+  <!-- Pull to refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="banner">
+      <div class="banner_img">
+          <img src="assets/bgs.png"> 
+      </div>
+      <div class="banner_details ion-text-center">
+        <h3>{{gregorian}}</h3>
+        <h1 style="font-size: 20px;">{{newIslamicDate}}</h1>
+        <p style="font-size: 14px;"><b>{{anyAdress}}</b></p>
+      </div>
+  </div>
+  <div class="strike ion-padding">
+   <span>{{ 'EXPLORE' | translate }}</span>
+  </div>
+  <ion-row margin-top margin-bottom>
+    <ion-col size="4" (click)="open()">
+      <ion-card class="cardSection">
+        <img src="assets/quran.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Quran' | translate }}</span> 
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="goQibla()">
+      <ion-card class="cardSection">
+        <img src="assets/qibla.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Qibla' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="goMosque()">
+      <ion-card class="cardSection">
+        <img src="assets/mosque.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Mosque' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="goDua()">
+      <ion-card class="cardSection">
+        <img src="assets/pray.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Dua' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="ViewAllah()">
+      <ion-card class="cardSection">
+        <img src="assets/allah.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Names of Allah' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="ViewHadith()">
+      <ion-card class="cardSection">
+        <img src="assets/books.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Hadith' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="goSalat()">
+      <ion-card class="cardSection">
+        <img src="assets/time.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Prayer Time' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="goTashbah()">
+      <ion-card class="cardSection">
+        <img src="assets/tasbih.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Tasbih' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+    <ion-col size="4" (click)="goCalendar()">
+      <ion-card class="cardSection">
+        <img src="assets/islamic.png">
+        <ion-card-content>
+          <span class="contentText">{{ 'Hijrah' | translate }}</span>
+        </ion-card-content>
+      </ion-card>
+    </ion-col>
+  </ion-row>
+  
+</ion-content>
+<!-- Content Section End -->
