@@ -27,3 +27,15 @@ allprojects {
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
+
+// Keep Android Studio from indexing the web project's dependencies and build output.
+apply plugin: 'idea'
+idea {
+    module {
+        excludeDirs += [
+            file('muslim-companion/node_modules'),
+            file('muslim-companion/www'),
+            file('muslim-companion/.angular'),
+        ]
+    }
+}
