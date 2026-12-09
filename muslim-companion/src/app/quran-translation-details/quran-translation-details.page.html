@@ -1,0 +1,78 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Quran Translation Details page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header #header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+   </ion-buttons>
+    <ion-title>
+      {{name}} 
+    </ion-title>
+    <ion-buttons slot="end" *ngIf="searchPage">
+      <ion-button fill="clear" (click)="closeSearch()">
+        <ion-icon name="close-circle"></ion-icon>
+      </ion-button>
+   </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+   <ion-grid>
+    <ion-row>
+      <ion-col size="6">
+        <ion-button color="primary" expand="block">{{revelation}}</ion-button>
+      </ion-col>
+      <ion-col size="6">
+        <ion-button color="primary" expand="block">{{Ayah}} {{ 'Ayah' | translate }}</ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  <ion-item>
+    <ion-icon name="search" slot="start"></ion-icon>
+    <ion-label style="text-transform: none">Search Verses</ion-label>
+    <ion-select [(ngModel)]="filterVerse" (ionChange)="searchVerse($event)">
+      <ion-select-option *ngFor="let item of dataList?.chapter" value="{{item.verse}}">{{item.verse}}</ion-select-option>
+    </ion-select>
+  </ion-item>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content fullscreen="true" [appHideHeader]="header" [scrollEvents]="true" 
+(ionScroll)="getScrollPos($event)"> 
+
+  <ion-list [dir]="direction" *ngIf="dataList">
+    <ion-item *ngFor="let item of dataList?.chapter">
+      <h6 class="ion-text-wrap"><span style="font-weight: bold;">{{item.verse}}.</span> {{item.text}}</h6>
+    </ion-item>
+  </ion-list>
+
+  <ion-list [dir]="direction" *ngIf="searchPage">
+    <ion-item>
+      <h6 class="ion-text-wrap"><span style="font-weight: bold; color: red;">{{searchPage?.chapter}} : {{searchPage?.verse}}. </span> {{searchPage?.text}}</h6>
+    </ion-item>
+  </ion-list>
+
+   <div class="ion-text-center dummySection" *ngFor="let item of dummyData">
+    <div class="dummySpinnerSection ion-padding">
+      <ion-spinner name="crescent" color="primary" class="spinners"></ion-spinner>
+    </div>
+   </div>
+
+  <ion-fab vertical="bottom" horizontal="center" slot="fixed" *ngIf="backToTop">
+    <ion-fab-button  (click)="gotToTop()">
+      <ion-icon name="chevron-up-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+</ion-content>
+<!-- Content Section End -->

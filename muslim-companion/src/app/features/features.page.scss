@@ -1,0 +1,36 @@
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--app-tint), var(--app-card-bg));
+  .track-title { font-size: 18px; font-weight: 700; color: var(--app-ink); }
+  .track-sub { font-size: 14px; color: var(--app-text-muted); margin-top: 4px; }
+  .ring {
+    --p: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ion-color-primary) calc(var(--p) * 1%), var(--app-tint-strong) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    ion-icon {
+      font-size: 22px;
+      color: var(--app-ink);
+      background: var(--app-card-bg);
+      border-radius: 50%;
+      padding: 10px;
+    }
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 20px;
+  column-gap: 8px;
+  &.four { grid-template-columns: repeat(4, 1fr); }
+}
+
+.app-icon-tile .circle.small { width: 60px; height: 60px; font-size: 26px; }

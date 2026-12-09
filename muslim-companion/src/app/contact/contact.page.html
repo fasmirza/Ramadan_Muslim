@@ -1,0 +1,55 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Page: Contact theme Page
+  Created : 20-April-2022
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'Contact' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+<ion-content>
+  <ion-list>
+    <ion-item (click)="openEmail()">
+      <ion-icon name="mail" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Email' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item (click)="openFacebook()">
+      <ion-icon name="logo-facebook" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Facebook' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item (click)="openWebsite()">
+      <ion-icon name="globe" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Website' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item (click)="openInstagram()">
+      <ion-icon name="logo-instagram" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Instagram' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item (click)="openMedium()">
+      <ion-icon name="logo-medium" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Medium' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

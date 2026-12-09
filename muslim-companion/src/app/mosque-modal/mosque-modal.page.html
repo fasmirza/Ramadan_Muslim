@@ -1,0 +1,44 @@
+
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Mosque Modal Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{name}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <img src="{{photo}}" width="100%" height="300px"/>
+  <ion-list>
+    <ion-item>
+      <ion-icon name="home" slot="start"></ion-icon>
+      {{name}}
+    </ion-item>
+    <ion-item>
+      <ion-icon name="location" slot="start"></ion-icon>
+      {{address}}
+    </ion-item>
+    <ion-item>
+      <ion-icon name="disc" slot="start"></ion-icon>
+      {{distance}}m
+    </ion-item>
+    <ion-item>
+      <ion-button expand="full" (click)="navigate()">
+        {{ 'Navigation' | translate }}
+      </ion-button>
+    </ion-item>
+  </ion-list>
+</ion-content>
+<!-- Content Section End -->

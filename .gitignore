@@ -100,5 +100,11 @@ app/src/main/assets/capacitor.config.json
 app/src/main/assets/capacitor.plugins.json
 app/src/main/res/xml/config.xml
 
-# Web project (its own git repository)
-/muslim-companion/
+# Web project (Ionic/Angular): generated files; see also muslim-companion/.gitignore
+/muslim-companion/node_modules/
+/muslim-companion/www/
+/muslim-companion/.angular/
+
+# Misc
+.DS_Store
+.kotlin/

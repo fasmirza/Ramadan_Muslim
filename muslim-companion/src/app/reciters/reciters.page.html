@@ -1,0 +1,50 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Reciter Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'Reciters' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <ion-grid class="ion-no-padding">
+    <ion-row> 
+      <ion-col size="12">
+        <ion-list lines="full">
+          <ion-radio-group [(ngModel)]="reciter">
+            <ion-item  
+            *ngFor="let item of quranRecitersLists">
+              <ion-avatar slot="start">
+                <img [src]="item.image">
+              </ion-avatar>
+              <ion-label>
+                <h5 class="text-size-xs text-color-accent font-bold">
+                  {{item.name}}</h5>
+              </ion-label>
+              <ion-radio slot="end" [value]="item.id"></ion-radio>
+            </ion-item>
+          </ion-radio-group>
+        </ion-list>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+<!-- Content Section End -->
+<ion-footer>
+  <ion-button expand="block" (click)="saveReciter()">{{ 'Save' | translate }}</ion-button>
+</ion-footer>

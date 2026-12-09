@@ -1,0 +1,299 @@
+
+
+
+
+ion-footer {
+    min-height: 160px;
+    position: absolute;
+    bottom: 0;
+
+    .GoOnline {
+        margin: 0 auto;
+        margin: 0 auto;
+        width: fit-content;
+        display: flex;
+        align-items: center;
+        position: relative;
+        border-radius: 50%;
+        min-width: 95px;
+        height: 95px;
+        top: 29px;
+        transition: all .3s;
+        overflow: hidden;
+        --animate-duration: .4s !important;
+
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            margin: auto;
+            width: 100%;
+            height: 100%;
+            background: var(--ion-color-primary);
+            opacity: .5;
+            border-radius: 50%;
+            transition: all .3s;
+        }
+
+        &::after {
+            width: calc(100% - 15px);
+            height: calc(100% - 15px);
+            opacity: 1;
+        }
+
+       
+
+        h2 {
+            position: relative;
+            z-index: 99;
+            display: block;
+            margin: auto;
+            width: fit-content;
+            color: var(--white);
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: .5px;
+            transition: all .3s;
+        }
+    }
+
+    .GoOffline {
+        margin: 0 auto;
+        margin: 0 auto;
+        width: fit-content;
+        display: flex;
+        align-items: center;
+        position: relative;
+        border-radius: 50%;
+        min-width: 95px;
+        height: 95px;
+        top: 29px;
+        transition: all .3s;
+        overflow: hidden;
+        --animate-duration: .4s !important;
+
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            margin: auto;
+            width: 100%;
+            height: 100%;
+            background: var(--ion-color-primary);
+            opacity: .5;
+            border-radius: 50%;
+            transition: all .3s;
+        }
+
+        &::after {
+            width: calc(100% - 15px);
+            height: calc(100% - 15px);
+            opacity: 1;
+        }
+
+       
+
+        h2 {
+            position: relative;
+            z-index: 99;
+            display: block;
+            margin: auto;
+            width: fit-content;
+            color: var(--white);
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: .5px;
+            transition: all .3s;
+        }
+    }
+
+    .online_offile_option {
+        background: var(--white);
+        border-radius: 10px 10px 0 0;
+        width: calc(100% - 30px);
+        margin: 0 auto;
+        padding: 6px 0;
+        height: 116px;
+        position: relative;
+        bottom: -50px;
+        left: 0;
+        right: 0;
+        overflow: hidden;
+        transition: all 0.2s;
+        --animate-duration: .4s;
+
+
+        ion-icon {
+            position: absolute;
+            right: 21px;
+            top: 19px;
+            font-size: 1.7rem;
+            text-align: center;
+            transition: all .2s;
+        }
+
+        .text_box {
+            width: 100%;
+            height: 110px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h2 {
+            margin: 0 auto;
+            width: 100%;
+            color: white;
+            padding: 13px 22px;
+            position: relative;
+
+
+            small {
+                display: block;
+                font-size: 1.2rem;
+
+            }
+
+            span {
+                display: block;
+                position: relative;
+                min-width: 80px;
+                height: 10px;
+
+                &::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    right: 0;
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 50%;
+                }
+
+            }
+
+            &.offline {
+                //                top: 6px;
+
+                span {
+                    &::after {
+                        background: var(--red_color);
+                    }
+                }
+            }
+
+            &.online {
+                //                bottom: 6px;
+
+                span {
+                    &::after {
+                        background: var(--green_color);
+                    }
+                }
+            }
+        }
+    }
+
+    .button.btn {
+        position: relative;
+        width: 100%;
+        transition: all 0.5s;
+        --animate-duration: .45s !important;
+    }
+
+
+    &.active {
+        .GoOnline {
+
+            &::after,
+            &::before {
+                display: none;
+            }
+
+            h2 {
+                display: none;
+            }
+
+        }
+
+        .online_offile_option {
+            bottom: 0;
+
+            ion-icon {
+                transform: rotate(180deg);
+            }
+        }
+
+
+    }
+}
+
+
+.balance {
+    font-size: 2em;
+    border-bottom: 3px solid red;
+    input {
+      width: 40%;
+      background: transparent;
+      outline: none;
+      border: none;
+      text-align: center;
+      color: red;
+    }
+  }
+  
+  .money{
+    background: orange;
+    --background: orange;
+    color: white;
+  }
+
+
+  .active {
+    border: 1px solid  var(--ion-color-primary);
+    background:  var(--ion-color-primary) !important;
+    --background:  var(--ion-color-primary) !important;
+    color: white !important;
+
+    ion-text {
+        //color: var(--ion-color-primary) !important;
+        color: white !important;
+        font-size: 14px;
+        font-weight: bold;
+    }
+}
+
+ion-text{
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+.custom_slider {
+    display: flex;
+    overflow: scroll;
+    margin-bottom: 10px;
+&::-webkit-scrollbar {
+  display: none;
+}
+
+
+   /* .slide_box {
+       // border-radius: 10px;
+        margin-right: 16px;
+        //box-shadow: 0px 3px 6px rgba(0,0,0,0.3);
+        width: 140px;
+        min-width: 140px;
+        margin-bottom: 10px;
+
+     
+
+    }*/
+}

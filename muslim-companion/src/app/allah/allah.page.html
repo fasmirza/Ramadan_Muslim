@@ -1,0 +1,39 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Page: Allah Page
+  Created : 20-April-2022
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ '99 Names of Allah' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <ion-list>
+    <ion-item lines="full" *ngFor="let item of allahList">
+      <ion-label class="name">
+        <h2 style="text-transform: uppercase;">{{item.transliteration}}</h2>
+        <p>{{item.en.meaning}}</p>
+      </ion-label>
+      <ion-text slot="end" class="ara_text">{{item.name}}</ion-text>
+    </ion-item>
+  </ion-list>
+  <div class="ion-text-center" style="padding-top: 50px" *ngFor="let item of dummyArray">
+    <img src="assets/allah.png"/>
+    <h6><b>{{ 'Loading' | translate }}...</b></h6>
+  </div>
+</ion-content>
+<!-- Content Section End -->

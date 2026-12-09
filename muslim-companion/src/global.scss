@@ -1,0 +1,483 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "~@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "~@ionic/angular/css/normalize.css";
+@import "~@ionic/angular/css/structure.css";
+@import "~@ionic/angular/css/typography.css";
+@import '~@ionic/angular/css/display.css';
+
+/* Optional CSS utils that can be commented out */
+@import "~@ionic/angular/css/padding.css";
+@import "~@ionic/angular/css/float-elements.css";
+@import "~@ionic/angular/css/text-alignment.css";
+@import "~@ionic/angular/css/text-transformation.css";
+@import "~@ionic/angular/css/flex-utils.css";
+
+@import 'swiper/css/bundle';
+
+.swiper-pagination-bullet {
+    background-color: var(--ion-color-medium) !important;
+}
+
+.custom-popover .popover-content {
+    width: 70%;
+    top: 8vh !important;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Italic.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Italic.woff') format('woff');
+    font-weight: normal;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Regular.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Regular.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-BoldItalic.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-BoldItalic.woff') format('woff');
+    font-weight: bold;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Bold.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Bold.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-MediumItalic.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-MediumItalic.woff') format('woff');
+    font-weight: 500;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Google Sans';
+    src: url('/assets/font/GoogleSans-Medium.woff2') format('woff2'),
+        url('/assets/font/GoogleSans-Medium.woff') format('woff');
+    font-weight: 500;
+    font-style: normal;
+}
+
+*,
+body,
+html,
+p,
+span,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+li {
+    --ion-font-family: 'Google Sans';
+    font-family: 'Google Sans';
+    //letter-spacing: .05rem; 
+}
+
+.zmdi {
+    font-family: 'Material-Design-Iconic-Font' !important;
+}
+
+*{
+    font-family: 'Google Sans';
+}
+
+.faqs {
+    font-weight: 'Noor-e-Hidayat';
+}
+
+
+
+*[scrollX=true] {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -ms-overflow-style: none;
+  
+    &::-webkit-scrollbar {
+        display: none;
+    }
+  
+    .scrollXX {
+        flex: 0 0 auto;
+        //--background: #666565; //rgb(163, 160, 160);
+        //background-color: #666565;
+        //background: #666565; // rgb(163, 160, 160);
+        color: white;
+        --color: white;
+    }
+    .scrollXY {
+      flex: 0 0 auto;
+      //--background: #b9b7b7; //rgb(163, 160, 160);
+        //background-color: #b9b7b7;
+        //background: #b9b7b7;// rgb(163, 160, 160);
+        //color: black;
+        //--color: black;
+    }
+  }
+
+
+.half-modal .modal-wrapper {
+    height: 80%;
+    top: 20%;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+    position: absolute;
+    display: block;
+}
+
+.half-modal-color .modal-wrapper {
+    height: 60%;
+    top: 40%;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+    position: absolute;
+    display: block;
+}
+
+.dialog-modal .modal-wrapper {
+    width: 70%;
+    height: 50%;
+    border-radius: 15px;
+  }
+
+.alert-wrapper {
+    //--primary: #009900;
+    --white: #fff;
+    --text-black: #000;
+    --bg-color: #f2f2f2;
+
+    border-radius: 13px !important;
+    min-width: calc(100% - 58px) !important;
+    max-height: 484px !important;
+    height: auto;
+
+    .alert-head {
+        //background: var(--bg-color);
+        padding: 20px 27px 16px 27px;
+
+        h2 {
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-size: 1rem;
+            color: var(--text-black);
+            font-weight: 600;
+        }
+    }
+
+    .alert-radio-group {
+        max-height: 291px !important;
+
+        .alert-radio-button {
+            .alert-button-inner {
+                .alert-radio-label {
+                    font-size: 1.2rem;
+                    color: var(--text-black);
+                }
+            }
+        }
+    }
+
+    .alert-button-group {
+        padding: 0;
+        display: flex;
+        align-items: center;
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 1.5px;
+            height: 100%;
+            background-color: var(--white);
+            z-index: 9999;
+            margin: 0 auto;
+        }
+
+        .alert-button {
+            color: var(--white);
+            background: var(--ion-color-primary);
+            height: 43px;
+            text-align: center;
+            margin: 0;
+            width: 50%;
+
+            .alert-button-inner {
+                width: 100%;
+                display: block;
+                height: fit-content;
+                font-size: .95rem;
+                text-transform: none;
+            }
+        }
+    }
+}
+
+
+
+//searchbar
+.seachbar_header {
+    animation: linear;
+    animation-name: expend;
+    animation-duration: 200ms;
+    ion-searchbar.searchbar.searchbar_position {
+      padding: 0;
+      position: absolute;
+      top: 0;
+      z-index: 22;
+      height: 100%;
+  
+      .searchbar-input-container {
+        float: left;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        input {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          border-radius: 0;
+          box-shadow: none;
+          padding-left: 8px;
+        }
+        .searchbar-search-icon {
+          display: none;
+        }
+      }
+    }
+  }
+
+
+  // Post card list
+.post-list-card {
+    margin-top: var(--ion-margin, 16px);
+    margin-left: 0px;
+    margin-right: 0px;
+    margin-bottom: 0px;
+    border-radius: 0px;
+
+    &:last-child {
+        margin-bottom: var(--ion-margin, 32px);
+    }
+
+    ion-item {
+        --inner-padding-end: 0px;
+    }
+
+    .post-list-content {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .action-item {
+        .action-button {
+            margin-right: var(--ion-margin, 16px) !important;
+        }
+    }
+}
+
+.product-zoom-modal {
+    --width: 100%;
+    //--height: 50vh;
+    background: rgba(255,255,255,0.9);
+}
+/* End Modal css */
+/* Global modal transparent*/
+.sc-ion-modal-md-h {
+    --background: none;
+}
+.sc-ion-modal-ios-h {
+    --background: none;
+}
+
+
+
+.popover_setting {
+    --ion-backdrop-opacity: 0.1; 
+	--box-shadow: 80px;
+    .popover-arrow {
+        display: none;
+    }
+    
+    .popover-content {
+		--border-radius: 20px;
+        //left: 10px !important;
+        width: calc(100% - 50px);
+    }
+}
+
+.myModal{
+    border-radius: 10px;
+    --border-radius: 10px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Redesign (Dec 2026): shared look for the dashboard-style pages
+ * (home, prayer, ramadan, hadith). Colours derive from --ion-color-primary, so the
+ * Settings colour picker still restyles everything.
+ * ------------------------------------------------------------------------- */
+:root {
+  /* Calm "ocean" palette (Dec 2026 restyle). Primary is set at runtime from Settings →
+     colour theme; everything else derives from it so a different pick still looks right. */
+  --ion-color-primary-rgb: 58, 124, 165;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: color-mix(in srgb, var(--ion-color-primary) 82%, black);
+  --ion-color-primary-tint: color-mix(in srgb, var(--ion-color-primary) 85%, white);
+  --app-hero-from: color-mix(in srgb, var(--ion-color-primary) 35%, #0b1d2c);
+  --app-hero-to: color-mix(in srgb, var(--ion-color-primary) 80%, #0b1d2c);
+  --app-ink: color-mix(in srgb, var(--ion-color-primary) 45%, #10202c);
+  --app-tint: color-mix(in srgb, var(--ion-color-primary) 13%, white);
+  --app-tint-strong: color-mix(in srgb, var(--ion-color-primary) 22%, white);
+  --app-card-bg: #ffffff;
+  --app-page-bg: #f3f6f9;
+  --app-line: rgba(16, 32, 44, 0.08);
+  --app-text-muted: #6d7f8c;
+  --app-gold: #f2b65e;
+  --app-danger: #d0595b;
+}
+
+body[color-theme="dark"] {
+  --app-ink: color-mix(in srgb, var(--ion-color-primary) 35%, #e8f0f5);
+  --app-tint: color-mix(in srgb, var(--ion-color-primary) 22%, #142029);
+  --app-tint-strong: color-mix(in srgb, var(--ion-color-primary) 34%, #142029);
+  --app-card-bg: #152029;
+  --app-page-bg: #0c141a;
+  --app-line: rgba(255, 255, 255, 0.08);
+  --app-text-muted: #94a6b3;
+}
+
+.app-page {
+  --background: var(--app-page-bg);
+}
+
+ion-tab-bar {
+  --background: var(--app-card-bg);
+  --color: var(--app-text-muted);
+  --color-selected: var(--app-ink);
+  border-top: 1px solid var(--app-line);
+  height: 66px;
+  ion-tab-button {
+    --ripple-color: var(--ion-color-primary);
+    ion-icon {
+      font-size: 22px;
+      padding: 4px 18px;
+      border-radius: 16px;
+      transition: background 0.2s;
+    }
+    &.tab-selected ion-icon { background: var(--app-tint-strong); }
+  }
+  ion-label { font-size: 11.5px; font-weight: 600; margin-top: 3px; }
+}
+
+/* Page title bar used by the tab pages (centered, no colour block). */
+.app-titlebar {
+  --background: var(--app-card-bg);
+  --color: var(--app-ink);
+  --border-width: 0;
+  border-bottom: 1px solid var(--app-line);
+  ion-title { text-align: center; font-size: 22px; font-weight: 700; }
+  ion-button, ion-back-button { --color: var(--app-ink); }
+}
+
+/* Round tinted icon tile with a label, used by the Features and Dua grids. */
+.app-icon-tile {
+  text-align: center;
+  cursor: pointer;
+  .circle {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--app-tint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-ink);
+    font-size: 34px;
+    position: relative;
+  }
+  .label { display: block; margin-top: 8px; font-size: 13px; color: var(--ion-text-color); line-height: 1.3; }
+}
+
+.app-section-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--app-ink);
+  margin: 0 0 16px;
+}
+
+.app-hero {
+  background: linear-gradient(140deg, var(--app-hero-from), var(--app-hero-to));
+  color: #fff;
+  padding: calc(env(safe-area-inset-top) + 16px) 18px 22px;
+  border-radius: 0 0 26px 26px;
+  position: relative;
+  overflow: hidden;
+  &::after {
+    /* soft crescent glow */
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -70px;
+    top: -60px;
+    border-radius: 50%;
+    box-shadow: -26px 22px 0 0 rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+}
+
+.app-card {
+  background: var(--app-card-bg);
+  border-radius: 18px;
+  margin: 14px 14px 0;
+  padding: 14px 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  color: var(--ion-text-color);
+}
+
+.app-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 10px;
+  ion-icon { color: var(--ion-color-primary); font-size: 18px; }
+  .spacer { flex: 1; }
+}
+
+.app-muted { color: var(--app-text-muted); }

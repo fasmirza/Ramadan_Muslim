@@ -1,0 +1,43 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Language Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'App Language' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- End Header Section -->
+
+<!-- ======= Content Section ======= -->
+<ion-content class="bg_color">
+  <div class="main_menu_div">
+    <ion-list>
+      <ion-radio-group [(ngModel)]="defaultLanguageCode">
+        <ion-item lines="full" *ngFor="let language of languages" (click)="onLanguageClick(language)">
+          <ion-label>{{language.name}}</ion-label>
+          <ion-radio class="end" value="{{language.code}}"></ion-radio>
+      </ion-item>
+      </ion-radio-group>
+    </ion-list>
+  </div> 
+</ion-content>
+<!-- Content Section End -->
+
+<!-- ======= Footer Section ======= -->
+<ion-footer class="ion-no-border animate__animated animate__fadeInUp">
+  <ion-button size="large" shape="full" class="btn" (click)="languageConfirm()">
+      {{'Save' | translate}}
+  </ion-button>
+</ion-footer>

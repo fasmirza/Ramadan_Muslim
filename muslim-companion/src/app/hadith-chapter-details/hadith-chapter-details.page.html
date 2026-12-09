@@ -1,0 +1,36 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/hadiths"></ion-back-button></ion-buttons>
+    <ion-title>{{ section }}. {{ title }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <div class="bar">
+    <button *ngFor="let l of langs" [class.on]="l.key === lang" (click)="setLang(l.key)">{{ l.label }}</button>
+    <span class="spacer"></span>
+    <button *ngIf="lang !== 'ara'" [class.on]="showArabic" (click)="showArabic = !showArabic">عربي</button>
+  </div>
+  <p class="fallback app-muted" *ngIf="usingEnglishFallback">This collection has no Bangla translation; showing English.</p>
+
+  <div class="center" *ngIf="loading"><ion-spinner name="crescent" color="primary"></ion-spinner></div>
+  <div class="center" *ngIf="error">
+    <p>Could not load hadiths. Check your internet connection.</p>
+    <ion-button (click)="load()">Retry</ion-button>
+  </div>
+
+  <div class="app-card h" *ngFor="let h of hadiths | slice:0:shown">
+    <div class="top">
+      <span class="num">#{{ h.number }}</span>
+      <ion-icon name="share-social-outline" (click)="share(h)"></ion-icon>
+    </div>
+    <p class="arabic" dir="rtl" *ngIf="showArabic && h.arabic && lang !== 'ara'">{{ h.arabic }}</p>
+    <p class="text" [attr.dir]="lang === 'ara' ? 'rtl' : null" [class.arabic]="lang === 'ara'">{{ h.text }}</p>
+    <p class="grade" *ngIf="gradeText(h)">{{ gradeText(h) }}</p>
+  </div>
+
+  <ion-infinite-scroll *ngIf="shown < hadiths.length" (ionInfinite)="more($event)">
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+  <div style="height: 20px"></div>
+</ion-content>

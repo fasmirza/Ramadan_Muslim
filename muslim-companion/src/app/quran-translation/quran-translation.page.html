@@ -1,0 +1,53 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Quran Translation Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header class="ion-no-border" id="tab_header">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'Translation' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear"  style="text-transform: none;">
+        {{languageName}}
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar color="light">
+    <ion-searchbar [(ngModel)]="term" class="searchbar_position" placeholder="{{ 'Search Surah' | translate }}.." mode="md" ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content fullscreen>
+  <ion-list style="padding-top: 20px;">
+    <ion-item *ngFor="let item of quranAudioList | filter:term">
+      <ion-label (click)="goSurah(item.name, item.surah, item.revelation, item.Ayah)">
+        <h2><b>{{item.surah}}. {{item.name}}</b></h2>
+        <p>({{item.Ayah}}) | {{item.revelation}}</p>
+      </ion-label>
+      <ion-buttons slot="end" *ngIf="languageName === 'English'">
+        <ion-button fill="clear" (click)="viewInfo(item.surah)">
+          <ion-icon name="ellipsis-vertical" color="primary"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-item>
+  </ion-list>
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="goLang()">
+      <ion-icon name="language"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+</ion-content>
+<!-- Content Section End -->

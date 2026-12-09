@@ -1,0 +1,166 @@
+.ios,
+.md {
+    --primary: #009900;
+    --white: #fff;
+    --text-black: #000;
+    --bg-color: #f2f2f2;
+    --transparent: rgba(0, 0, 0, 0);
+    --text-black: #000;
+    --text-light: #818181;
+    --text-dark: #353535;
+}
+
+
+ion-header {
+    z-index: 999;
+
+    &::after {
+        display: none !important;
+    }
+
+
+    ion-toolbar {
+        --background: var(--white);
+        display: flex;
+        align-items: center;
+        min-height: 50px !important;
+        height: auto;
+        overflow: visible !important;
+        --border-width: 0 !important;
+
+        ion-buttons {
+            position: relative !important;
+            margin: 0;
+            --padding-end: 0 !important;
+            --padding-start: 0 !important;
+
+            ion-back-button {
+                --color: var(--text-black) !important;
+                --icon-font-size: 1.6rem !important;
+                --padding-end: 0 !important;
+                --padding-start: 0 !important;
+                display: block;
+                --ripple-color: var(--transparent) !important;
+            }
+
+            ion-back-button {
+                .button-native {
+                    padding: 0 !important;
+                }
+            }
+
+            &.ios {
+                padding: 0 10px !important;
+            }
+
+        }
+
+        ion-title {
+            color: white;
+            padding: 0 0 !important;
+            padding-left: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: normal;
+            display: block;
+            overflow: visible !important;
+            line-height: 50px;
+            position: relative !important;
+
+            .title_inner {
+                padding-left: 15px;
+                padding-right: 15px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+
+                .profile_img {
+                    min-width: 43px;
+                    width: 43px;
+                    height: 43px;
+                    border-radius: 50%;
+                    margin-left: auto;
+                    position: relative;
+                    overflow: hidden;
+
+                    img {
+                        position: absolute;
+                        width: 100% !important;
+                        height: 100% !important;
+                        top: 0;
+                        bottom: 0;
+                        left: -50% !important;
+                        right: -50% !important;
+                        margin: auto;
+                    }
+                }
+            }
+        }
+
+    }
+}
+
+#miniPlayer {
+  box-shadow: 0px -4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 10px 10px 0 0;
+  transition: 0.5s;
+  ion-progress-bar {
+      z-index: 10;
+  }
+}
+
+#fullPlayer {
+  transition: 0.5s;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  background: #fff;
+  z-index: 20;
+  bottom: -1000px;
+  //Current Song Image 
+  .container{
+  position: relative;
+  #currImg {
+      margin-top: 150px;
+      width: 150px;
+      height: 150px;
+      border-radius: 100%;
+  }
+
+  .btnss {
+      position: absolute;
+      top: 90%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      -ms-transform: translate(-50%, -50%);
+  
+    }
+}
+  p {
+      color: #8c8c8c;
+      margin: 0;
+  }   
+  ion-text {
+      font-size: medium;
+  }
+}
+
+
+
+#tab_header {
+    transition: all linear 0.3s;
+  }
+
+ 
+
+  .list-divider {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    background: #ebeaea;
+    margin-top: 20px;
+ }
+ .normal-font {
+     font-size: 1rem;
+ }

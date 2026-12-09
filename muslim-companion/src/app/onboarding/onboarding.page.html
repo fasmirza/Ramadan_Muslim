@@ -1,0 +1,54 @@
+
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page:  Onbording Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<ion-content [fullscreen]="true">
+
+  <swiper [config]="slideOpts">
+    <ng-template swiperSlide>
+      <div  class="ion-text-center">
+        <img src="assets/slider1.png" width="300px" height="300px"/>
+        <div class="slider-text ion-text-center">
+          <h2 class="font-bold">{{ 'Quran Recitation' | translate }}</h2>
+          <p>
+            {{ 'Recitate Audio, Arabic and English Quran' | translate }}
+          </p>
+          <ion-button shape="round" color="primary" (click)="goHome()">{{ 'SKIP' | translate }}</ion-button>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template swiperSlide>
+      <div  class="ion-text-center">
+        <img src="assets/slider2.png" width="300px" height="300px"/>
+        <div class="slider-text ion-text-center">
+          <h2 class="font-bold">{{ 'Nearby Mosques' | translate }}</h2>
+          <p>
+            {{ 'Get nearby mosques and navigation' | translate }}
+          </p>
+          <ion-button shape="round" color="primary" (click)="goHome()">{{ 'SKIP' | translate }}</ion-button>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template swiperSlide>
+      <div  class="ion-text-center">
+        <img src="assets/slider3.png" width="300px" height="300px"/>
+        <div class="slider-text ion-text-center">
+          <h2 class="font-bold">{{ 'Prayer Time' | translate }}</h2>
+          <p>
+            {{ 'Get Prayer time and Adhan call' | translate }}
+          </p>
+          <ion-button shape="round" fill="clear" color="primary" (click)="goHome()">{{ 'Get Started' | translate }}</ion-button>
+        </div>
+      </div>
+    </ng-template>
+  </swiper>
+
+</ion-content>

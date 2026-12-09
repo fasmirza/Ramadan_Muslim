@@ -1,0 +1,35 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Juz Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+  </ion-buttons>
+    <ion-title>{{ 'Juzz' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <ion-grid>
+    <ion-row>
+      <ion-col size="4" *ngFor='let in of juzzList(31) | slice:1; let i = index' (click)="viewJuzz(i + 1)">
+        <ion-card class="ion-text-center juzz">
+           <h3><b>{{i + 1}}</b></h3> 
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+<!-- Content Section End -->

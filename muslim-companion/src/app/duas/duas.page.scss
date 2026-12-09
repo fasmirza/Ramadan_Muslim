@@ -1,0 +1,48 @@
+.search-bar {
+  --background: var(--app-card-bg);
+  ion-searchbar { --background: var(--app-page-bg); --border-radius: 14px; --box-shadow: none; }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  row-gap: 26px;
+  padding: 8px 0;
+}
+
+.app-icon-tile {
+  .circle.big { width: 104px; height: 104px; font-size: 44px; }
+  .label { font-size: 15px; font-weight: 600; }
+  .badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background: var(--app-gold);
+    color: #3b2a07;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.dua {
+  .dua-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: var(--app-ink);
+    ion-icon { color: var(--app-text-muted); }
+  }
+  .arabic { font-size: 22px; line-height: 1.9; margin: 10px 0 4px; }
+  .translit { font-style: italic; color: var(--app-text-muted); font-size: 14px; }
+  .meaning { font-size: 15px; line-height: 1.6; }
+  .ref { font-size: 12px; color: var(--app-text-muted); }
+}
+
+.empty { text-align: center; color: var(--app-text-muted); }

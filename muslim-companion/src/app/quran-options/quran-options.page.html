@@ -1,0 +1,39 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Quran Option Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<ion-content>
+  <ion-list>
+    <ion-item lines="none" (click)="audioQuran()">
+      <ion-icon name="mic" slot="start"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Quran Audio' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item lines="none" (click)="translaationQuran()">
+      <ion-icon name="language" slot="start"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Quran Translation' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item lines="none" (click)="juzQuran()">
+      <ion-icon name="list" slot="start"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Juzz' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item lines="none" (click)="close()">
+      <ion-icon name="close" slot="start"></ion-icon>
+      <ion-label>
+        <h2>{{ 'Close' | translate }}</h2>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

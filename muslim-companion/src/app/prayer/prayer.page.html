@@ -1,0 +1,50 @@
+<ion-content class="app-page">
+  <section class="app-hero hero">
+    <div class="title-row">
+      <h1>Prayer times</h1>
+      <ion-icon name="options-outline" (click)="openSettings()"></ion-icon>
+    </div>
+    <div class="loc"><ion-icon name="location"></ion-icon> {{ locationName }}</div>
+    <div class="countdown">{{ nextName }} in <b>{{ nextCountdown }}</b></div>
+
+    <div class="day-nav">
+      <button (click)="shiftDay(-1)"><ion-icon name="chevron-back"></ion-icon></button>
+      <div class="day-text" (click)="shiftDay(0)">
+        <div class="en">{{ englishDate }}</div>
+        <div class="ar" dir="rtl">{{ hijriArabic }}</div>
+        <div class="bn">{{ banglaDate }}</div>
+        <div class="bn small">{{ hijriBangla }}</div>
+        <div class="today-link" *ngIf="!isToday">Back to today</div>
+      </div>
+      <button (click)="shiftDay(1)"><ion-icon name="chevron-forward"></ion-icon></button>
+    </div>
+  </section>
+
+  <section class="app-card list">
+    <div class="prayer-row" *ngFor="let r of rows" [class.active]="r.active" [class.next]="r.next" [class.sunrise]="r.key === 'sunrise'">
+      <div class="names">
+        <div class="name">{{ r.name }} <span class="bn">{{ r.nameBn }}</span></div>
+        <div class="ar">{{ r.nameAr }}</div>
+      </div>
+      <div class="times">
+        <div class="time">{{ r.time }}</div>
+        <div class="ends" *ngIf="r.ends">until {{ r.ends }}</div>
+      </div>
+      <button class="bell" *ngIf="r.key !== 'sunrise'" (click)="toggleAzan(r, $event)">
+        <ion-icon [name]="r.azanOn ? 'notifications' : 'notifications-off-outline'"></ion-icon>
+      </button>
+      <div class="bell" *ngIf="r.key === 'sunrise'"></div>
+    </div>
+  </section>
+
+  <section class="app-card prohibited">
+    <div class="app-card-title"><ion-icon name="ban-outline"></ion-icon> Prohibited times (makruh)</div>
+    <div class="row" *ngFor="let p of prohibited" [class.active]="p.active">
+      <span>{{ p.label }}</span><span>{{ p.range }}</span>
+    </div>
+    <p class="note">No salah during these three windows: while the sun rises, at its zenith, and while it sets.
+      Times are approximate (sunrise and sunset +15 min, zawal 6 min before Dhuhr).</p>
+  </section>
+
+  <p class="method app-muted">{{ methodLabel }} · tap <ion-icon name="options-outline"></ion-icon> to change</p>
+</ion-content>

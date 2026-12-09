@@ -1,0 +1,30 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Page: Color Theme Page
+  Created : 20-April-2022
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>{{ 'Color Theme' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <ion-list lines="none">
+    <ion-item lines="none" *ngFor="let colorTheme of colorThemes" (click)="setTheme(colorTheme.color, colorTheme.name)">
+      <div slot="start" class="color" [style.background]="colorTheme.color"></div>
+      {{colorTheme.name}}
+      <ion-icon name="checkmark" *ngIf="colorTheme.name === name" slot="end"></ion-icon>
+    </ion-item>
+  </ion-list>
+</ion-content>
+<!-- Content Section End -->

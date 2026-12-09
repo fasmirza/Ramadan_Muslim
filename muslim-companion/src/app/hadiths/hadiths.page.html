@@ -1,0 +1,22 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/home"></ion-back-button></ion-buttons>
+    <ion-title>Hadith</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <div class="langs">
+    <button *ngFor="let l of langs" [class.on]="l.key === lang" (click)="setLang(l.key)">{{ l.label }}</button>
+  </div>
+  <div class="app-card book" *ngFor="let b of books; let i = index" (click)="open(b.key)">
+    <div class="num">{{ i + 1 }}</div>
+    <div class="names">
+      <div class="en">{{ b.name }}</div>
+      <div class="bn">{{ b.nameBn }}</div>
+      <div class="note" *ngIf="lang === 'ben' && !b.hasBangla">English only — no Bangla translation</div>
+    </div>
+    <div class="ar" dir="rtl">{{ b.nameAr }}</div>
+  </div>
+  <p class="credit app-muted">Texts: hadith-api by fawazahmed0 (free, public domain)</p>
+</ion-content>

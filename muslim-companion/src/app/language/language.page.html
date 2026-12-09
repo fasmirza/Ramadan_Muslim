@@ -1,0 +1,48 @@
+<!--
+  Authors : Craft Software System
+  Website : https://craftsofts.com/
+  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
+  Created : 20-April-2022
+  Page: Language Page
+  This App Template Source code is licensed as per the
+  terms found in the Website https://craftsofts/license
+  Copyright © 2021-present Craft Software System.
+-->
+
+<!-- Header Section -->
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'Quran Language' | translate }}</ion-title>
+  </ion-toolbar>
+    <ion-toolbar color="light">
+      <ion-searchbar [(ngModel)]="term" class="searchbar_position" placeholder="{{ 'Search Language' | translate }}.." mode="md" ></ion-searchbar>
+    </ion-toolbar>
+</ion-header>
+<!-- Header Section End -->
+
+<!-- Content Section -->
+<ion-content>
+  <ion-grid class="ion-no-padding">
+    <ion-row>
+      <ion-col size="12">
+        <ion-list lines="full">
+            <ion-item  
+            *ngFor="let item of languageList | filter:term" (click)="setLangauge(item.id, item.name, item.language, item.link, item.direction)">
+             <img src="{{'/assets/flagss/'+item.code+'.png'}}" style="width: 30px;" slot="start" alt="">
+              <ion-label>
+                <h2 class="text-size-xs text-color-accent font-bold"><b>
+                  {{item.language}}</b></h2>
+                <h3 class="text-size-sm text-color-accent font-regular">
+                  {{item.author}}</h3>
+              </ion-label>
+              <ion-icon name="checkmark-circle" *ngIf="item.id === languageInt" slot="end" color="primary"></ion-icon>
+            </ion-item>
+        </ion-list>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+<!-- Content Section End -->

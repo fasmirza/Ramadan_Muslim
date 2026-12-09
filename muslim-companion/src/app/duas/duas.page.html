@@ -1,0 +1,43 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-buttons slot="start" *ngIf="selected || term">
+      <ion-button (click)="back()"><ion-icon slot="icon-only" name="arrow-back"></ion-icon></ion-button>
+    </ion-buttons>
+    <ion-title>{{ (selected ? selected.label : 'Duas') | translate }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar class="search-bar">
+    <ion-searchbar [(ngModel)]="term" mode="md" placeholder="{{ 'Search dua' | translate }}"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <!-- Category grid -->
+  <section class="app-card" *ngIf="!selected && !term">
+    <div class="grid">
+      <div class="app-icon-tile" *ngFor="let c of categories" (click)="pick(c)">
+        <div class="circle big">
+          <ion-icon [name]="c.icon"></ion-icon>
+          <span class="badge" *ngIf="count(c)">{{ lang.num(count(c)) }}</span>
+        </div>
+        <span class="label">{{ c.label | translate }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dua list -->
+  <ng-container *ngIf="selected || term">
+    <section class="app-card dua" *ngFor="let d of shown" (click)="open[d.name] = !open[d.name]">
+      <div class="dua-head">
+        <span>{{ d.name }}</span>
+        <ion-icon [name]="open[d.name] ? 'chevron-up' : 'chevron-down'"></ion-icon>
+      </div>
+      <p class="arabic" dir="rtl">{{ d.dua }}</p>
+      <ng-container *ngIf="open[d.name]">
+        <p class="translit">{{ d.transliteration }}</p>
+        <p class="meaning">{{ d.translation }}</p>
+        <p class="ref">{{ d.refereance }}</p>
+      </ng-container>
+    </section>
+    <p class="empty" *ngIf="!shown.length">{{ 'No dua found' | translate }}</p>
+  </ng-container>
+</ion-content>
