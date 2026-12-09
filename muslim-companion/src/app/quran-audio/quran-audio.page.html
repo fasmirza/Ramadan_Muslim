@@ -1,134 +1,62 @@
-
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Quran Audio Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
-<ion-header class="ion-no-border" id="tab_header">
-  <ion-toolbar color="primary">
-    <ion-title>
-      <div class="title_inner">
-          {{ 'Quran Audio' | translate }}
-          <div class="center_img profile_img end" (click)="showReciters()">
-              <img src="{{recitalImage}}" class="crop_img">
-          </div>
-      </div>
-   </ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/quran"></ion-back-button></ion-buttons>
+    <ion-title>{{ 'Quran Audio' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
-<!-- Header Section End -->
 
-<!-- Content Section -->
-<ion-content fullscreen>
-  <ion-list style="padding-top: 20px;">
-    <ion-item *ngFor="let item of quranAudioList | filter:term" (click)="playSurah(item.name, item.url)">
-      <ion-label>
-        <h2><b>{{item.surah}}. {{item.name}}</b></h2>
-        <p class="ion-text-wrap" style="color: gray; font-size: 11px;">{{ 'Recital' | translate }}: {{ReciterName}}</p>
-      </ion-label>
-      <ion-icon name="play" color="primary"></ion-icon>
-    </ion-item>
-  </ion-list>
+<ion-content class="app-page">
+  <button class="reciter" (click)="chooseReciter()">
+    <span class="mic"><ion-icon name="mic"></ion-icon></span>
+    <span class="who">
+      <small>{{ 'Reciter' | translate }}</small>
+      <b>{{ recitation.reciter.name }}</b>
+    </span>
+    <span class="change">{{ 'Change' | translate }}</span>
+  </button>
 
-  <div class="ion-text-center" id="fullPlayer">
-    <div class="container">
-      <img src="{{currImage}}" alt="" id="currImg">
-      <ion-button class="btnss" fill="clear" (click)="minimize()">
-        <ion-icon name="chevron-down-circle" style="font-size: 30px;"></ion-icon>
-      </ion-button>
+  <ion-searchbar [(ngModel)]="term" mode="md" class="search" placeholder="{{ 'Search Surah' | translate }}"></ion-searchbar>
+
+  <div class="list-card">
+    <div class="srow" *ngFor="let s of surahs" [class.on]="s.n === recitation.surah" (click)="tap(s)">
+      <span class="num">{{ lang.num(s.n) }}</span>
+      <div class="info">
+        <div class="name">{{ s.name }}</div>
+        <div class="meta">{{ meaning(s) }} · {{ lang.num(s.verses) }} {{ 'ayahs' | translate }}</div>
+      </div>
+      <span class="ar" dir="rtl">{{ s.ar }}</span>
+      <ion-icon class="play" [name]="icon(s)"></ion-icon>
     </div>
-    <h2>{{currSurah}}</h2>
-    <p>{{currRecital}}</p>
-    <ion-item lines="none">
-      <ion-range #range (touchmove)="touchMove()" (touchend)="touchEnd()" (touchstart)="touchStart()"
-        max="{{maxRangeValue}}" [(ngModel)]="currRangeTime">
-        <ion-label slot="start">
-          <ion-text>
-            <b>
-              {{currSecsText}}
-            </b>
-          </ion-text>
-        </ion-label>
-        <ion-label slot="end">
-          <ion-text>
-            <b>
-              {{durationText}}
-            </b>
-          </ion-text>
-        </ion-label>
-      </ion-range>
-    </ion-item>
-
-    <!-- Play Previous Button -->
-    <ion-button fill="clear" mode="ios" (click)="playPrev()">
-      <ion-icon name="play-skip-back" style="font-size: 30px;"></ion-icon>
-    </ion-button>
-    <!-- Play Button -->
-    <ion-button fill="clear" mode="ios" *ngIf="!isPlaying" (click)="play()">
-      <ion-icon name="play" style="font-size: 40px;"></ion-icon>
-    </ion-button>
-    <!-- Pause Button -->
-    <ion-button fill="clear" mode="ios" *ngIf="isPlaying" (click)="pause()">
-      <ion-icon name="pause" style="font-size: 40px;"></ion-icon>
-    </ion-button>
-    <!-- Play Next Button -->
-    <ion-button fill="clear" mode="ios" (click)="playNext()">
-      <ion-icon name="play-skip-forward" style="font-size: 30px;"></ion-icon>
-    </ion-button>
-
-    <div class="ion-text-center" *ngIf="!currSurahAyah">
-      <ion-spinner color="primary"></ion-spinner>
-    </div>
-
-    <ion-list-header>
-      {{ 'Next Surah' | translate }}
-    </ion-list-header>
-    <ion-item lines="none" *ngIf="upNextImg && currSurahAyah">
-      <ion-thumbnail slot="start">
-        <img src="{{upNextImg}}" />
-      </ion-thumbnail>
-      <ion-label>
-        <h2>
-          {{upNextSurah}}
-        </h2>
-        <p>
-          {{upNextRecital}}
-        </p>
-      </ion-label>
-    </ion-item>
+    <p class="empty" *ngIf="!surahs.length">{{ 'No surah found' | translate }}</p>
   </div>
 </ion-content>
-<ion-footer *ngIf="toggleMini">
-  <ion-toolbar id="miniPlayer">
-    <ion-item>
-      <ion-thumbnail slot="start" (click)="maximize()">
-        <img src="{{currImage}}" />
-      </ion-thumbnail>
-      <ion-label (click)="maximize()">
-        <h2>{{currSurah}}</h2>
-        <p>{{currRecital}}</p>
-      </ion-label>
-      <!-- Play Button -->
-      <ion-button (click)="play()" mode="ios" fill="clear" *ngIf="!isPlaying">
-        <ion-icon name="play" style="font-size: x-large;"></ion-icon>
-      </ion-button>
-      <!-- Pause Button -->
-      <ion-button (click)="pause()" mode="ios" fill="clear" *ngIf="isPlaying">
-        <ion-icon name="pause" style="font-size: x-large;"></ion-icon>
-      </ion-button>
-      <!-- Cancel Surah Button -->
-      <ion-button (click)="cancel()" mode="ios" fill="clear">
-        <ion-icon name="close" style="font-size: x-large;"></ion-icon>
-      </ion-button>
-    </ion-item>
-    <!-- Surah Progress Bar -->
-    <ion-progress-bar value="{{progress}}"></ion-progress-bar>
-  </ion-toolbar>
+
+<ion-footer class="ion-no-border" *ngIf="current as s">
+  <div class="player">
+    <div class="top">
+      <div class="info">
+        <div class="name">{{ s.name }} <span class="ar" dir="rtl">{{ s.ar }}</span></div>
+        <div class="meta">{{ recitation.reciter.name }}</div>
+      </div>
+      <button class="close" (click)="recitation.stop()"><ion-icon name="close"></ion-icon></button>
+    </div>
+
+    <!-- Time and transport controls run left to right in every language. -->
+    <div dir="ltr">
+      <input type="range" min="0" step="1" [max]="recitation.duration || 1" [value]="dragging ?? recitation.position"
+        [disabled]="!recitation.duration" (input)="drag($event)" (change)="drop()">
+      <div class="times">
+        <span>{{ time(dragging ?? recitation.position) }}</span>
+        <span>{{ time(recitation.duration) }}</span>
+      </div>
+      <div class="controls">
+        <button (click)="recitation.previous()"><ion-icon name="play-skip-back"></ion-icon></button>
+        <button class="main" (click)="recitation.toggle()">
+          <ion-spinner *ngIf="recitation.loading" name="crescent"></ion-spinner>
+          <ion-icon *ngIf="!recitation.loading" [name]="recitation.playing ? 'pause' : 'play'"></ion-icon>
+        </button>
+        <button (click)="recitation.next()"><ion-icon name="play-skip-forward"></ion-icon></button>
+      </div>
+    </div>
+  </div>
 </ion-footer>

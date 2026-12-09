@@ -1,0 +1,36 @@
+.search { padding: 12px 10px 0; --border-radius: 14px; --box-shadow: none; }
+
+h2 { margin: 18px 20px 0; font-size: 16px; font-weight: 700; color: var(--app-ink); }
+
+.list-card {
+  background: var(--app-card-bg);
+  border-radius: 22px;
+  margin: 10px 14px 14px;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--app-line);
+  &:last-child { border-bottom: none; }
+  &.on { background: var(--app-tint); }
+  img, .initial { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+  .initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--app-ink);
+    background: var(--app-tint-strong);
+  }
+  .info { flex: 1; min-width: 0; }
+  .name { font-size: 16px; font-weight: 600; color: var(--ion-text-color); }
+  .meta { font-size: 13px; color: var(--app-text-muted); margin-top: 2px; }
+  ion-icon { flex-shrink: 0; font-size: 24px; color: var(--ion-color-primary); }
+}
+
+.empty { text-align: center; color: var(--app-text-muted); }

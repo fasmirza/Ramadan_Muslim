@@ -1,16 +1,17 @@
-/*
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
-*/
-
 import { Component, OnInit } from '@angular/core';
-import { NavController, ToastController } from '@ionic/angular';
-import { quranRecitersLists } from '../services/datas/reciters';
+import { NavController } from '@ionic/angular';
+import { POPULAR_RECITERS } from '../services/datas/popular-reciters';
+import { RecitationService, Reciter } from '../services/recitation.service';
+
+/** Photos bundled with the app, by reciter id. */
+const PHOTOS: Record<number, string> = {
+  4: 'assets/qari_shatri.jpg',
+  30: 'assets/qari_ghamidi.jpg',
+  31: 'assets/qari_saud_shuraim.jpg',
+  53: 'assets/qari_basit.jpg',
+  54: 'assets/qari_sudais.jpg',
+  123: 'assets/qari_mishary.jpg',
+};
 
 @Component({
   selector: 'app-reciters',
@@ -18,44 +19,47 @@ import { quranRecitersLists } from '../services/datas/reciters';
   styleUrls: ['./reciters.page.scss'],
 })
 export class RecitersPage implements OnInit {
+  term = '';
 
-  public reciter: any;
-  public quranRecitersLists: Array<any> = quranRecitersLists;
-
-  constructor(public navCtrl: NavController,
-    public toastCtrl: ToastController) { }
+  constructor(
+    private nav: NavController,
+    public recitation: RecitationService,
+  ) {}
 
   ngOnInit() {
-    if (localStorage.getItem("reciterId")) {
-      this.reciter = localStorage.getItem("reciterId");
-    } else {
-      this.reciter = 1;
+    this.recitation.loadReciters();
+  }
+
+  /** Popular ones first, then everyone else by name; one flat list while searching. */
+  get groups(): { title: string; list: Reciter[] }[] {
+    const all = this.recitation.reciters;
+    const t = this.term.trim().toLowerCase();
+    if (t) {
+      return [{ title: '', list: all.filter(r => r.name.toLowerCase().includes(t)) }];
     }
-  }
-  
-  // select reciter and store locally
-  saveReciter(){
-    console.log('next', this.reciter);
-    const data = this.quranRecitersLists.filter(x => x.id === this.reciter);
-    const item = data[0];
-    //console.log(data);
-    console.log(item.id, item.image, item.name, item.relative_path)
-    localStorage.setItem('reciterName', item.name);
-    localStorage.setItem('reciterImage', item.image);
-    localStorage.setItem('relativepath', item.relative_path);
-    let id = item.id.toString();
-    localStorage.setItem('reciterId', id)
-    this.createToaster("Setting save", "2000");
-    this.navCtrl.pop();
+    const popular = POPULAR_RECITERS.map(p => all.find(r => r.id === p.id) || p);
+    const ids = new Set(popular.map(r => r.id));
+    const others = all.filter(r => !ids.has(r.id));
+    return [
+      { title: 'Popular reciters', list: popular },
+      ...(others.length ? [{ title: 'More reciters', list: others }] : []),
+    ];
   }
 
-  // toast controller
-  async createToaster(message, duration) {
-    let toast = await this.toastCtrl.create({
-      message: message,
-      duration: duration
-    });
-    toast.present();
-  }  
+  photo(r: Reciter): string | undefined {
+    return PHOTOS[r.id];
+  }
 
+  trackId(_: number, r: Reciter) {
+    return r.id;
+  }
+
+  trackTitle(_: number, group: { title: string }) {
+    return group.title;
+  }
+
+  choose(r: Reciter) {
+    this.recitation.choose(r);
+    this.nav.back();
+  }
 }

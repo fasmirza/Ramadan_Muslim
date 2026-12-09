@@ -7,6 +7,8 @@ const config: CapacitorConfig = {
   // This web project sits inside the native Android project (Ramadan_Muslim app/muslim-companion).
   android: {
     path: '..',
+    // Transparent WebView: the native splash picture shows through until the page is drawn.
+    backgroundColor: '#00000000',
   },
 
   plugins: { 

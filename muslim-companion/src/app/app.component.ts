@@ -13,6 +13,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { PrayerTimesService } from './services/prayer-times.service';
 import { NotificationService } from './services/notification.service';
+import { TourService } from './services/tour.service';
 
 @Component({
   selector: 'app-root',
@@ -38,6 +39,7 @@ export class AppComponent {
     private languageService: LanguageService,
     private prayer: PrayerTimesService,
     private notifications: NotificationService,
+    private tour: TourService,
   ) {
     this.initializeApp();
     this.isSeenOnboarding();
@@ -50,6 +52,7 @@ export class AppComponent {
   }
 
   initializeApp() {
+    this.hideSplashWhenDrawn();
     this.platform.ready().then(() => {
      setTimeout(() =>  {
        SplashScreen.hide();
@@ -62,6 +65,19 @@ export class AppComponent {
     let defaultLang = window.localStorage.getItem(Constants.KEY_DEFAULT_LANGUAGE);
     this.globalize(defaultLang);
     this.storage.set('juristic', '1');
+  }
+
+  /** Lets the animated splash (assets/splash.js) leave once the first page has content on screen. */
+  private hideSplashWhenDrawn() {
+    const started = Date.now();
+    const check = setInterval(() => {
+      const drawn = Array.from(document.querySelectorAll('ion-router-outlet .ion-page:not(app-tabs)'))
+        .some(page => !page.classList.contains('ion-page-invisible') && page.textContent.trim() !== '');
+      if (drawn || Date.now() - started > 15000) {
+        clearInterval(check);
+        setTimeout(() => (window as any).appSplash?.ready(), 300);
+      }
+    }, 100);
   }
 
   /**
@@ -82,8 +98,11 @@ export class AppComponent {
         }
       });
     }
+    // No permission dialogs over the splash animation.
+    await (window as any).appSplash?.done;
     // Ask once, after onboarding, so the first screen isn't a permission dialog.
     if (localStorage.getItem('firstOpening') !== null) {
+      await this.tour.startOnce();
       await this.prayer.refreshLocation();
       await this.notifications.requestPermission();
     }

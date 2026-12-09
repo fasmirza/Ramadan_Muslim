@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8" />
-  <title>Ionic App</title>
+  <title>Muslims Companion</title>
 
   <base href="/" />
 
@@ -17,11 +17,69 @@
   <!-- add to homescreen for ios -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <script src="https://maps.google.com/maps/api/js?key=AIzaSyAoDJ4s8Sf-IdZrNNK58PTeTpmSr7KYAjw&libraries=places,geometry"></script>
+  <!-- async: a blocking request here would leave the screen blank on a slow connection. -->
+  <script async src="https://maps.google.com/maps/api/js?key=AIzaSyAoDJ4s8Sf-IdZrNNK58PTeTpmSr7KYAjw&libraries=places,geometry"></script>
+  <style>
+    /* The WebView is transparent (capacitor.config.ts), so the page must not be. */
+    body { background: var(--ion-background-color, #fff); }
+
+    /* Animated splash. The first frame (flat colour + logo) matches Android's system splash, so
+       the hand-over is invisible; splash.js adds .go to start. Delays hang off --i (deed 0-4). */
+    #splash { position: fixed; inset: 0; z-index: 99999; overflow: hidden; background: #102B3A; color: #F7F2E7;
+      font-family: 'Google Sans', system-ui, sans-serif; text-align: center; transition: opacity .5s ease, transform .5s ease; }
+    #splash.out { opacity: 0; transform: scale(1.06); pointer-events: none; }
+    #splash svg { display: block; width: 100%; height: 100%; }
+    #splash .sp-layer { position: absolute; inset: 0; opacity: 0; }
+    .sp-night { background: linear-gradient(#081a26, #102B3A 45%, #1c4a5f); }
+    .sp-dawn { background: radial-gradient(130% 62% at 50% 108%, rgba(240,200,120,.85), rgba(201,130,80,.42) 42%, transparent 78%); }
+    .sp-stars i { position: absolute; border-radius: 50%; background: #fff; animation: sp-twinkle 2.4s ease-in-out infinite alternate; }
+    .sp-skyline { position: absolute; left: 0; right: 0; bottom: 0; height: 17vh; transform: translateY(100%); }
+    .sp-core { position: absolute; left: 50%; top: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; transition: transform .9s cubic-bezier(.4,0,.2,1); }
+    .sp-core > * { position: absolute; inset: 0; }
+    .sp-halo { margin: 14px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(232,199,121,.55), rgba(232,199,121,.12) 55%, transparent 70%); }
+    .sp-ring { opacity: 0; transition: opacity .8s .3s; }
+    .sp-ring path { fill: none; stroke-width: 5; stroke-linecap: round; }
+    .sp-ring .lit { stroke: #E8C779; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; filter: drop-shadow(0 0 5px #E8C779); }
+    .sp-deeds { position: absolute; top: 49vh; left: 50%; width: min(94vw, 400px); transform: translateX(-50%); display: flex; }
+    .sp-deed { flex: 1; min-width: 0; opacity: 0; font-size: 12px; line-height: 1.25; }
+    .sp-deed b { display: block; width: 50px; height: 50px; padding: 12px; box-sizing: border-box; margin: 0 auto 8px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #fff3cf, #E8C779 70%); box-shadow: 0 0 22px rgba(232,199,121,.65); }
+    .sp-deed svg { fill: none; stroke: #102B3A; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sp-verse { position: absolute; top: 63vh; left: 0; right: 0; padding: 0 28px; text-shadow: 0 1px 10px rgba(8,26,38,.75); }
+    .sp-verse > div { opacity: 0; }
+    .sp-ar { font-size: 27px; line-height: 1.75; font-weight: 600; color: #F8E3B0; }
+    .sp-tr { font-size: 17px; line-height: 1.45; margin-top: 2px; }
+    .sp-ref { font-size: 13px; margin-top: 6px; color: #F8E3B0; }
+    #splash.go .sp-core { transform: translateY(-21vh) scale(.84); }
+    #splash.go .sp-night { animation: sp-show 1s ease forwards; }
+    #splash.go .sp-stars { animation: sp-show 1.2s .2s ease forwards; }
+    #splash.go .sp-dawn { animation: sp-show 2.6s .9s ease-in forwards; }
+    #splash.go .sp-skyline { animation: sp-up 1.4s .3s cubic-bezier(.2,.8,.3,1) forwards; }
+    #splash.go .sp-ring { opacity: 1; }
+    #splash.go .sp-halo { animation: sp-show 2.4s 1.2s ease-in forwards, sp-breathe 2.2s 3.6s ease-in-out infinite alternate; }
+    #splash.go .sp-deed { animation: sp-lantern .95s calc(.7s + var(--i) * .36s) cubic-bezier(.2,.85,.3,1.08) forwards; }
+    #splash.go .sp-ring .lit { animation: sp-light .55s calc(1.25s + var(--i) * .36s) ease-out forwards; }
+    #splash.go .sp-ar { animation: sp-rise .7s 3s ease-out forwards; }
+    #splash.go .sp-tr { animation: sp-rise .7s 3.25s ease-out forwards; }
+    #splash.go .sp-ref { animation: sp-rise .7s 3.45s ease-out forwards; }
+    @keyframes sp-show { to { opacity: 1; } }
+    @keyframes sp-up { to { transform: none; } }
+    @keyframes sp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes sp-lantern { from { opacity: 0; transform: translateY(46vh) scale(.5); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+    @keyframes sp-light { from { opacity: 1; stroke-dashoffset: 100; } to { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes sp-breathe { to { transform: scale(1.07); } }
+    @keyframes sp-twinkle { from { opacity: .25; } to { opacity: .9; } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash *, #splash.go * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+    }
+  </style>
 </head>
 
 <body>
   <app-root></app-root>
+
+  <div id="splash"><div class="sp-core"><div class="sp-logo"><svg viewBox="0 0 512 512"><g transform="translate(256 256) scale(.9) translate(-279.7 -256)"><path fill="#E8C779" d="M236 109A123.4 123.4 0 1 0 418.5 250.5A120.4 120.4 0 0 1 236 109Z"/><path fill="#F7F2E7" d="M256 191C204 191 162 233 162 285V368H350V285C350 233 308 191 256 191Z"/><path fill="none" stroke="#F7F2E7" stroke-width="15" d="M233 206V190A23 23 0 0 1 279 190V206"/><path fill="#E8C779" d="M158 365H354V378H158Z"/><path class="sp-star" fill="#F7F2E7" d="M385 124L392 144L412 151L392 158L385 178L378 158L358 151L378 144Z"/><path stroke="#B9B8AD" stroke-width="4" d="M184 329H240M273 329H329M184 349H240M273 349H329"/></g></svg></div></div></div>
+  <script src="assets/splash.js"></script>
 </body>
 
 </html>

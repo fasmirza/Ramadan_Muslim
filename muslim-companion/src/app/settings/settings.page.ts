@@ -18,6 +18,7 @@ import { Storage } from '@ionic/storage-angular';
 import { ToastController } from '@ionic/angular';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { DatesService } from '../services/dates.service';
+import { RecitationService } from '../services/recitation.service';
 import { LangService } from '../services/lang.service';
 import { TranslateService } from '@ngx-translate/core';
 import { HADITH_LANGS, HadithLang, HadithService } from '../services/hadith.service';
@@ -43,7 +44,6 @@ export class SettingsPage implements OnInit {
   juristic = '0';
   school = '3';
   public relative_path = "abdurrahmaan_as-sudays";
-  public ReciterName = "Abdul Rahman Ibn Abdul Aziz Al Sudais";
   public reciterId: any;
   public recitalImage: any;
   public themenote: any;
@@ -79,6 +79,7 @@ export class SettingsPage implements OnInit {
     public hadith: HadithService,
     private toast: ToastController,
     public lang: LangService,
+    public recitation: RecitationService,
     translate: TranslateService) {
       translate.onLangChange.subscribe(() => {
         this.hijriPreview = this.dates.hijriLocal();
@@ -174,12 +175,6 @@ export class SettingsPage implements OnInit {
     this.isThemeDark();
 
     setInterval(() => {
-      if (localStorage.getItem("reciterName")) {
-        this.ReciterName = localStorage.getItem("reciterName");
-      }
-    }, 100);
-
-    setInterval(() => {
       if (localStorage.getItem("languageName")) {
         this.languageName = localStorage.getItem("languageName");
       }
@@ -239,11 +234,6 @@ export class SettingsPage implements OnInit {
   }
 
   ionViewWillEnter(){
-    setInterval(() => {
-      if (localStorage.getItem("reciterName")) {
-        this.ReciterName = localStorage.getItem("reciterName");
-      }
-    }, 100);
     setTimeout(() => {
       this.isThemeDark();
      }, 3000); 

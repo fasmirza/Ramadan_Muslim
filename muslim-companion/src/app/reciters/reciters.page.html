@@ -1,50 +1,26 @@
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Reciter Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-back-button></ion-back-button>
-    </ion-buttons>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/quran-audio"></ion-back-button></ion-buttons>
     <ion-title>{{ 'Reciters' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
-<!-- Header Section End -->
 
-<!-- Content Section -->
-<ion-content>
-  <ion-grid class="ion-no-padding">
-    <ion-row> 
-      <ion-col size="12">
-        <ion-list lines="full">
-          <ion-radio-group [(ngModel)]="reciter">
-            <ion-item  
-            *ngFor="let item of quranRecitersLists">
-              <ion-avatar slot="start">
-                <img [src]="item.image">
-              </ion-avatar>
-              <ion-label>
-                <h5 class="text-size-xs text-color-accent font-bold">
-                  {{item.name}}</h5>
-              </ion-label>
-              <ion-radio slot="end" [value]="item.id"></ion-radio>
-            </ion-item>
-          </ion-radio-group>
-        </ion-list>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+<ion-content class="app-page">
+  <ion-searchbar [(ngModel)]="term" mode="md" class="search" placeholder="{{ 'Search reciter' | translate }}"></ion-searchbar>
+
+  <ng-container *ngFor="let g of groups; trackBy: trackTitle">
+    <h2 *ngIf="g.title">{{ g.title | translate }}</h2>
+    <div class="list-card" *ngIf="g.list.length">
+      <div class="row" *ngFor="let r of g.list; trackBy: trackId" [class.on]="r.id === recitation.reciter.id" (click)="choose(r)">
+        <img *ngIf="photo(r) as src" [src]="src" alt="">
+        <span class="initial" *ngIf="!photo(r)">{{ r.name.charAt(0) }}</span>
+        <div class="info">
+          <div class="name">{{ r.name }}</div>
+          <div class="meta">{{ r.style }}</div>
+        </div>
+        <ion-icon *ngIf="r.id === recitation.reciter.id" name="checkmark-circle"></ion-icon>
+      </div>
+    </div>
+    <p class="empty" *ngIf="!g.list.length">{{ 'No reciter found' | translate }}</p>
+  </ng-container>
 </ion-content>
-<!-- Content Section End -->
-<ion-footer>
-  <ion-button expand="block" (click)="saveReciter()">{{ 'Save' | translate }}</ion-button>
-</ion-footer>
