@@ -4,9 +4,9 @@ const config: CapacitorConfig = {
   appId: 'com.sizzlingfunworld.quranhadith',
   appName: 'Muslim Pro Quran Hadith Compass',
   webDir: 'www',
-  // The native Android project lives next to this folder: android_self/Ramadan_Muslim app.
+  // This web project sits inside the native Android project (Ramadan_Muslim app/muslim-companion).
   android: {
-    path: '../Ramadan_Muslim app',
+    path: '..',
   },
 
   plugins: { 
