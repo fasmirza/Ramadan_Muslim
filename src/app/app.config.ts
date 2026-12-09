@@ -13,6 +13,10 @@ export const BaseAppConfig: AppConfig = {
         name: 'English'
     },
     {
+        code: 'bn',
+        name: 'বাংলা (Bangla)'
+    },
+    {
         code: 'ar',
         name: 'Arabic'
     },

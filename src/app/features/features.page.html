@@ -1,0 +1,38 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-title>{{ 'Features' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <section class="app-card track" (click)="go('/tabs/home')">
+    <div>
+      <div class="track-title">{{ "Track today's salah" | translate }}</div>
+      <div class="track-sub">{{ lang.num(percent) }}% · {{ lang.num(doneCount) }}/{{ lang.num(total) }}</div>
+    </div>
+    <div class="ring" [style.--p]="percent">
+      <ion-icon name="checkmark-done"></ion-icon>
+    </div>
+  </section>
+
+  <section class="app-card">
+    <h2 class="app-section-title">{{ 'Essential knowledge' | translate }}</h2>
+    <div class="grid">
+      <div class="app-icon-tile" *ngFor="let t of knowledge" (click)="go(t.route)">
+        <div class="circle"><ion-icon [name]="t.icon"></ion-icon></div>
+        <span class="label">{{ t.label | translate }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-card">
+    <h2 class="app-section-title">{{ 'Tools' | translate }}</h2>
+    <div class="grid four">
+      <div class="app-icon-tile" *ngFor="let t of tools" (click)="go(t.route)">
+        <div class="circle small"><ion-icon [name]="t.icon"></ion-icon></div>
+        <span class="label">{{ t.label | translate }}</span>
+      </div>
+    </div>
+  </section>
+  <div style="height: 16px"></div>
+</ion-content>

@@ -12,6 +12,18 @@ const routes: Routes = [
         loadChildren: () => import('../home/home.module').then(m => m.HomePageModule)
       },
       {
+        path: 'features',
+        loadChildren: () => import('../features/features.module').then(m => m.FeaturesPageModule)
+      },
+      {
+        path: 'quran',
+        loadChildren: () => import('../quran/quran.module').then(m => m.QuranPageModule)
+      },
+      {
+        path: 'duas',
+        loadChildren: () => import('../duas/duas.module').then(m => m.DuasPageModule)
+      },
+      {
         path: 'quran-audio',
         loadChildren: () => import('../quran-audio/quran-audio.module').then(m => m.QuranAudioPageModule)
       },

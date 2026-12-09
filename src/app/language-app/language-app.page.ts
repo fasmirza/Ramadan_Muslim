@@ -47,5 +47,6 @@ export class LanguageAppPage {
     languageConfirm() {
       this.languageService.setLanguageData(this.defaultLanguageCode);
       window.localStorage.setItem(Constants.KEY_DEFAULT_LANGUAGE, this.defaultLanguageCode);
+      this.navCtrl.back();
     }
 }

@@ -10,11 +10,9 @@
 -->
 
 <!-- Header Section -->
-<ion-header>
-  <ion-toolbar color="primary">
-      <ion-title>
-          {{ 'Settings' | translate }}
-      </ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+      <ion-title>{{ 'Others' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 <!-- Header Section End -->
@@ -32,10 +30,10 @@
            {{ 'Color theme' | translate }} : {{name}}
            <div slot="end" [ngStyle] = "{'background-color': color, 'height': '30px', 'width': '30px', 'border-radius': '100%'}"></div>
        </ion-item>
-       <!--<ion-item lines="none" (click)="appLanguage()">
+       <ion-item lines="none" (click)="appLanguage()" detail>
         <ion-icon name="language" slot="start"></ion-icon>
             {{ 'App Language' | translate }}
-       </ion-item>-->
+       </ion-item>
     <ion-list lines="none">
         <ion-item color="light" lines="none">{{ 'Prayer Settings' | translate }}</ion-item>
     </ion-list>

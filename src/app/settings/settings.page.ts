@@ -45,8 +45,8 @@ export class SettingsPage implements OnInit {
   public reciterId: any;
   public recitalImage: any;
   public themenote: any;
-  public color = "#0E7C61";
-  public name = "Emerald";
+  public color = "#3A7CA5";
+  public name = "Ocean";
   public languageName = "English"
 
   methods = CALCULATION_METHODS;

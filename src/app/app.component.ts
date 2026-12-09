@@ -20,7 +20,7 @@ import { NotificationService } from './services/notification.service';
 export class AppComponent {
 
   themenote: any;
-  defaultColor = "#0E7C61";
+  defaultColor = "#3A7CA5";
   @ViewChild(IonRouterOutlet, {static:true}) routerOutlet: IonRouterOutlet;
   firstOpening: any;
   public rtlSide = "left";

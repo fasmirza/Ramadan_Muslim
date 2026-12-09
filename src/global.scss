@@ -350,21 +350,33 @@ li {
  * Settings colour picker still restyles everything.
  * ------------------------------------------------------------------------- */
 :root {
-  --app-hero-from: var(--ion-color-primary);
-  --app-hero-to: color-mix(in srgb, var(--ion-color-primary) 55%, #031b14);
-  --app-card-bg: #ffffff;
-  --app-page-bg: #f2f5f4;
-  --app-text-muted: #6b7a76;
-  --app-gold: #e3b54a;
-  --app-danger: #d64545;
-  --ion-color-primary-shade: color-mix(in srgb, var(--ion-color-primary) 85%, black);
+  /* Calm "ocean" palette (Dec 2026 restyle). Primary is set at runtime from Settings →
+     colour theme; everything else derives from it so a different pick still looks right. */
+  --ion-color-primary-rgb: 58, 124, 165;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: color-mix(in srgb, var(--ion-color-primary) 82%, black);
   --ion-color-primary-tint: color-mix(in srgb, var(--ion-color-primary) 85%, white);
+  --app-hero-from: color-mix(in srgb, var(--ion-color-primary) 35%, #0b1d2c);
+  --app-hero-to: color-mix(in srgb, var(--ion-color-primary) 80%, #0b1d2c);
+  --app-ink: color-mix(in srgb, var(--ion-color-primary) 45%, #10202c);
+  --app-tint: color-mix(in srgb, var(--ion-color-primary) 13%, white);
+  --app-tint-strong: color-mix(in srgb, var(--ion-color-primary) 22%, white);
+  --app-card-bg: #ffffff;
+  --app-page-bg: #f3f6f9;
+  --app-line: rgba(16, 32, 44, 0.08);
+  --app-text-muted: #6d7f8c;
+  --app-gold: #f2b65e;
+  --app-danger: #d0595b;
 }
 
 body[color-theme="dark"] {
-  --app-card-bg: #17201d;
-  --app-page-bg: #0d1412;
-  --app-text-muted: #93a39e;
+  --app-ink: color-mix(in srgb, var(--ion-color-primary) 35%, #e8f0f5);
+  --app-tint: color-mix(in srgb, var(--ion-color-primary) 22%, #142029);
+  --app-tint-strong: color-mix(in srgb, var(--ion-color-primary) 34%, #142029);
+  --app-card-bg: #152029;
+  --app-page-bg: #0c141a;
+  --app-line: rgba(255, 255, 255, 0.08);
+  --app-text-muted: #94a6b3;
 }
 
 .app-page {
@@ -374,12 +386,57 @@ body[color-theme="dark"] {
 ion-tab-bar {
   --background: var(--app-card-bg);
   --color: var(--app-text-muted);
-  --color-selected: var(--ion-color-primary);
-  border-top: none;
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
-  height: 62px;
-  ion-tab-button { --ripple-color: var(--ion-color-primary); }
-  ion-label { font-size: 11px; font-weight: 600; }
+  --color-selected: var(--app-ink);
+  border-top: 1px solid var(--app-line);
+  height: 66px;
+  ion-tab-button {
+    --ripple-color: var(--ion-color-primary);
+    ion-icon {
+      font-size: 22px;
+      padding: 4px 18px;
+      border-radius: 16px;
+      transition: background 0.2s;
+    }
+    &.tab-selected ion-icon { background: var(--app-tint-strong); }
+  }
+  ion-label { font-size: 11.5px; font-weight: 600; margin-top: 3px; }
+}
+
+/* Page title bar used by the tab pages (centered, no colour block). */
+.app-titlebar {
+  --background: var(--app-card-bg);
+  --color: var(--app-ink);
+  --border-width: 0;
+  border-bottom: 1px solid var(--app-line);
+  ion-title { text-align: center; font-size: 22px; font-weight: 700; }
+  ion-button, ion-back-button { --color: var(--app-ink); }
+}
+
+/* Round tinted icon tile with a label, used by the Features and Dua grids. */
+.app-icon-tile {
+  text-align: center;
+  cursor: pointer;
+  .circle {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--app-tint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-ink);
+    font-size: 34px;
+    position: relative;
+  }
+  .label { display: block; margin-top: 8px; font-size: 13px; color: var(--ion-text-color); line-height: 1.3; }
+}
+
+.app-section-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--app-ink);
+  margin: 0 0 16px;
 }
 
 .app-hero {

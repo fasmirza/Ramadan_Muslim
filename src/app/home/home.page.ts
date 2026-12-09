@@ -1,28 +1,43 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { ModalController } from '@ionic/angular';
 import { Share } from '@capacitor/share';
 import { AdMob } from '@capacitor-community/admob';
 import { Subscription } from 'rxjs';
-import { QuranOptionsPage } from '../quran-options/quran-options.page';
+import { countdown } from '../services/countdown';
 import { DatesService } from '../services/dates.service';
 import { Hadith, HADITH_LANGS, HadithLang, HadithService } from '../services/hadith.service';
+import { LangService } from '../services/lang.service';
 import {
   DayTimes,
-  PRAYER_NAMES,
+  PRAYER_KEYS,
   PrayerKey,
   PrayerTimesService,
   TimeWindow,
 } from '../services/prayer-times.service';
-import { countdown } from '../services/countdown';
+import { TrackerService } from '../services/tracker.service';
 
-interface PrayerChip {
-  key: PrayerKey | 'sunrise';
+interface PrayerRow {
+  key: PrayerKey;
   name: string;
-  time: string;
-  active: boolean;
+  icon: string;
+  range: string;
+  current: boolean;
   next: boolean;
+  done: boolean;
+  /** Not started yet today, so it can't be ticked. */
+  future: boolean;
 }
+
+const ICONS: Record<PrayerKey, string> = {
+  fajr: 'partly-sunny-outline',
+  dhuhr: 'sunny-outline',
+  asr: 'sunny-outline',
+  maghrib: 'cloudy-night-outline',
+  isha: 'moon-outline',
+};
+
+/** Length of the semicircle arc in the gauge (π × r, r = 100). */
+const ARC_LENGTH = Math.PI * 100;
 
 @Component({
   selector: 'app-home',
@@ -30,31 +45,33 @@ interface PrayerChip {
   styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnDestroy {
-  englishDate = '';
-  banglaDate = '';
-  banglaSeason = '';
-  hijriArabic = '';
-  hijriBangla = '';
-  hijriEnglish = '';
+  topLine = '';
+  bottomLine = '';
   locationName = '';
   locating = false;
+  sunrise = '';
+  sunset = '';
 
-  nextName = '';
-  nextNameAr = '';
-  nextTime = '';
-  nextCountdown = '';
-  currentName = '';
-  currentEnds = '';
+  gaugeTitle = '';
+  gaugeNext = '';
+  gaugeLabel = '';
+  gaugeCountdown = '';
+  arcLength = ARC_LENGTH;
+  arcDone = 0;
+  dotX = 20;
+  dotY = 120;
 
-  chips: PrayerChip[] = [];
+  rows: PrayerRow[] = [];
+  doneCount = 0;
+
   prohibited: { label: string; range: string; active: boolean }[] = [];
   prohibitedNow: TimeWindow | null = null;
   prohibitedLeft = '';
 
   isRamadan = false;
-  ramadanDay = 0;
+  ramadanDay = '';
+  daysToRamadan = '';
   ramadanStarts = '';
-  daysToRamadan = 0;
   sehriEnds = '';
   iftarTime = '';
   fastingLabel = '';
@@ -73,17 +90,19 @@ export class HomePage implements OnDestroy {
 
   constructor(
     public router: Router,
-    public modalCtrl: ModalController,
     public prayer: PrayerTimesService,
     public dates: DatesService,
     public hadithService: HadithService,
+    public tracker: TrackerService,
+    public lang: LangService,
   ) {
     this.hadithLang = this.hadithService.language;
     this.subs.push(this.prayer.location$.subscribe(loc => {
-      this.locationName = loc.name;
+      this.locationName = loc.name.split(',')[0];
       this.refresh();
     }));
     this.subs.push(this.prayer.settings$.subscribe(() => this.refresh()));
+    this.subs.push(this.tracker.changed$.subscribe(() => this.tick()));
     this.initAds();
   }
 
@@ -116,80 +135,115 @@ export class HomePage implements OnDestroy {
     ev.target.complete();
   }
 
-  /** Recomputes everything that changes once a day or when settings/location change. */
+  toggleDone(row: PrayerRow, ev: Event) {
+    ev.stopPropagation();
+    if (row.future) {
+      return;
+    }
+    this.tracker.toggle(row.key);
+  }
+
+  /** Everything that changes once a day or with settings / location. */
   refresh() {
     const now = new Date();
+    const bn = this.lang.bn;
     this.today = this.prayer.timesFor(now);
-    this.englishDate = this.dates.englishDate(now);
-    this.banglaDate = this.dates.banglaDate(now);
-    this.banglaSeason = this.dates.banglaSeason(now);
-    this.hijriArabic = this.dates.hijriArabic(now);
-    this.hijriBangla = this.dates.hijriBangla(now);
-    this.hijriEnglish = this.dates.hijriEnglish(now);
+    this.topLine = this.dates.weekdayHijri(now, bn);
+    this.bottomLine = this.dates.gregorianBangla(now, bn);
+    this.sunrise = this.prayer.formatTime(this.today.sunrise);
+    this.sunset = this.prayer.formatTime(this.today.sunset);
 
     this.isRamadan = this.dates.isRamadan(now);
     const ramadan = this.dates.ramadanDays(now);
-    if (this.isRamadan) {
-      const start = ramadan[0];
-      this.ramadanDay = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - start.getTime()) / 86400000) + 1;
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (this.isRamadan && ramadan.length) {
+      this.ramadanDay = this.lang.num(Math.round((midnight - ramadan[0].getTime()) / 86400000) + 1);
     } else if (ramadan.length) {
-      const start = ramadan[0];
-      this.daysToRamadan = Math.round((start.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
-      this.ramadanStarts = start.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      this.daysToRamadan = this.lang.num(Math.round((ramadan[0].getTime() - midnight) / 86400000));
+      this.ramadanStarts = bn
+        ? this.dates.gregorianBangla(ramadan[0], true).split(',')[0]
+        : ramadan[0].toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
     }
     this.sehriEnds = this.prayer.formatTime(this.today.fajr);
     this.iftarTime = this.prayer.formatTime(this.today.maghrib);
     this.tick();
   }
 
-  /** Runs every second: countdowns and which prayer / window is active. */
+  /** Every second: gauge, highlighted row, countdowns. */
   tick() {
     const now = new Date();
     if (!this.today || this.today.date.getDate() !== now.getDate()) {
       this.refresh();
       return;
     }
-    const isFriday = now.getDay() === 5;
-    const name = (key: PrayerKey) => (key === 'dhuhr' && isFriday ? "Jumu'ah" : PRAYER_NAMES[key].en);
-
-    const next = this.prayer.nextPrayer(now);
-    this.nextName = name(next.key);
-    this.nextNameAr = next.key === 'dhuhr' && isFriday ? 'الجمعة' : PRAYER_NAMES[next.key].ar;
-    this.nextTime = this.prayer.formatTime(next.time);
-    this.nextCountdown = countdown(next.time.getTime() - now.getTime());
-
-    const current = this.prayer.currentPrayer(now);
-    this.currentName = current ? name(current.key) : '';
-    this.currentEnds = current ? this.prayer.formatTime(current.end) : '';
-
     const t = this.today;
-    this.chips = [
-      { key: 'fajr', name: name('fajr'), time: this.prayer.formatTime(t.fajr), active: current?.key === 'fajr', next: next.key === 'fajr' },
-      { key: 'sunrise', name: 'Sunrise', time: this.prayer.formatTime(t.sunrise), active: false, next: false },
-      { key: 'dhuhr', name: name('dhuhr'), time: this.prayer.formatTime(t.dhuhr), active: current?.key === 'dhuhr', next: next.key === 'dhuhr' },
-      { key: 'asr', name: name('asr'), time: this.prayer.formatTime(t.asr), active: current?.key === 'asr', next: next.key === 'asr' },
-      { key: 'maghrib', name: name('maghrib'), time: this.prayer.formatTime(t.maghrib), active: current?.key === 'maghrib', next: next.key === 'maghrib' },
-      { key: 'isha', name: name('isha'), time: this.prayer.formatTime(t.isha), active: current?.key === 'isha', next: next.key === 'isha' },
-    ];
+    const current = this.prayer.currentPrayer(now);
+    const next = this.prayer.nextPrayer(now);
+    const bn = this.lang.bn;
+
+    // Gauge: how far through the current prayer's time we are; before Dhuhr, the
+    // sunrise→Dhuhr gap counts down to Dhuhr instead.
+    let start: Date;
+    let end: Date;
+    if (current) {
+      start = current.start;
+      end = current.end;
+      this.gaugeTitle = this.prayer.prayerName(current.key, now);
+      this.gaugeNext = this.prayer.prayerName(next.key, next.time);
+      this.gaugeLabel = bn ? 'শেষ হতে বাকি' : 'Time remaining';
+    } else {
+      start = t.sunrise;
+      end = t.dhuhr;
+      this.gaugeTitle = this.prayer.prayerName('dhuhr', now);
+      this.gaugeNext = '';
+      this.gaugeLabel = bn ? 'শুরু হতে বাকি' : 'Starts in';
+    }
+    const p = Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / (end.getTime() - start.getTime())));
+    this.arcDone = p * ARC_LENGTH;
+    const angle = Math.PI - p * Math.PI;
+    this.dotX = 120 + 100 * Math.cos(angle);
+    this.dotY = 120 - 100 * Math.sin(angle);
+    this.gaugeCountdown = countdown(end.getTime() - now.getTime());
+
+    const ends: Record<PrayerKey, Date> = {
+      fajr: t.sunrise,
+      dhuhr: t.asr,
+      asr: t.sunset,
+      maghrib: t.isha,
+      isha: this.prayer.timesFor(this.prayer.addDays(now, 1)).fajr,
+    };
+    this.rows = PRAYER_KEYS.map(key => ({
+      key,
+      name: this.prayer.prayerName(key, now),
+      icon: ICONS[key],
+      range: `${this.prayer.formatTime(t[key])} - ${this.prayer.formatTime(ends[key])}`,
+      current: current?.key === key && (key !== 'isha' || now >= t.isha),
+      next: next.key === key && next.time.getDate() === now.getDate(),
+      done: this.tracker.isDone(key, now),
+      future: t[key] > now,
+    }));
+    this.doneCount = this.tracker.countDone(now);
 
     this.prohibitedNow = this.prayer.activeProhibited(now);
     this.prohibitedLeft = this.prohibitedNow ? countdown(this.prohibitedNow.end.getTime() - now.getTime()) : '';
+    const labels: Record<string, string> = bn
+      ? { sunrise: 'সূর্যোদয়', zawal: 'দুপুর (যাওয়াল)', sunset: 'সূর্যাস্ত' }
+      : { sunrise: 'Sunrise', zawal: 'Zawal (midday)', sunset: 'Sunset' };
     this.prohibited = this.prayer.prohibitedTimes(now).map(w => ({
-      label: w.label,
-      range: `${this.prayer.formatTime(w.start)} – ${this.prayer.formatTime(w.end)}`,
+      label: labels[w.key],
+      range: `${this.prayer.formatTime(w.start)} - ${this.prayer.formatTime(w.end)}`,
       active: now >= w.start && now < w.end,
     }));
 
-    // Sehri / Iftar countdown: before Fajr → Sehri ends; before Maghrib → Iftar; after → tomorrow's Sehri.
     if (now < t.fajr) {
-      this.fastingLabel = 'Sehri ends in';
+      this.fastingLabel = bn ? 'সাহরি শেষ হতে' : 'Sehri ends in';
       this.fastingCountdown = countdown(t.fajr.getTime() - now.getTime());
     } else if (now < t.maghrib) {
-      this.fastingLabel = 'Iftar in';
+      this.fastingLabel = bn ? 'ইফতার হতে' : 'Iftar in';
       this.fastingCountdown = countdown(t.maghrib.getTime() - now.getTime());
     } else {
       const tomorrow = this.prayer.timesFor(this.prayer.addDays(now, 1));
-      this.fastingLabel = 'Next Sehri ends in';
+      this.fastingLabel = bn ? 'পরের সাহরি শেষ হতে' : 'Next Sehri ends in';
       this.fastingCountdown = countdown(tomorrow.fajr.getTime() - now.getTime());
     }
   }
@@ -221,25 +275,24 @@ export class HomePage implements OnDestroy {
     return this.hadithLang === 'ben' ? book.nameBn : this.hadithLang === 'ara' ? book.nameAr : book.name;
   }
 
+  async shareToday() {
+    const t = this.today;
+    const lines = PRAYER_KEYS.map(k => `${this.prayer.prayerName(k)}: ${this.prayer.formatTime(t[k])}`);
+    await Share.share({
+      title: this.lang.pick('Prayer times', 'নামাজের সময়'),
+      text: `${this.topLine}\n${this.bottomLine}\n${this.prayer.location.name}\n\n${lines.join('\n')}`,
+      dialogTitle: this.lang.pick('Share prayer times', 'নামাজের সময় শেয়ার করুন'),
+    });
+  }
+
   async shareHadith() {
     if (!this.hadith) {
       return;
     }
     await Share.share({
-      title: 'Hadith of the day',
       text: `${this.hadith.text}\n\n— ${this.bookName(this.hadith.book)} ${this.hadith.number}`,
-      dialogTitle: 'Share hadith',
+      dialogTitle: this.lang.pick('Share hadith', 'হাদিস শেয়ার করুন'),
     });
-  }
-
-  async openQuran() {
-    const modal = await this.modalCtrl.create({
-      component: QuranOptionsPage,
-      cssClass: 'myModal',
-      breakpoints: [0, 0.3, 0.4, 0.6],
-      initialBreakpoint: 0.3,
-    });
-    await modal.present();
   }
 
   go(path: string) {

@@ -1,45 +1,43 @@
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Duas Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-back-button></ion-back-button>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-buttons slot="start" *ngIf="selected || term">
+      <ion-button (click)="back()"><ion-icon slot="icon-only" name="arrow-back"></ion-icon></ion-button>
     </ion-buttons>
-    <ion-title>{{ 'Duas' | translate }}</ion-title>
+    <ion-title>{{ (selected ? selected.label : 'Duas') | translate }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar class="search-bar">
+    <ion-searchbar [(ngModel)]="term" mode="md" placeholder="{{ 'Search dua' | translate }}"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
-<!-- Header Section End -->
 
-<!-- Content Section -->
-<ion-content class="ion-padding">
-  <ion-accordion-group>
-    <ion-accordion *ngFor="let faq of duasList">
-      <ion-item slot="header">
-        <ion-label class="name">
-          <h2>{{faq.name}}</h2>
-        </ion-label>
-      </ion-item>
-      <ion-list slot="content">
-        <ion-item>
-          <ion-label>
-            <h1 style="padding-bottom: 10px;" class="ion-text-wrap">{{faq.dua}}</h1>
-            <h2 style="padding-bottom: 10px;" class="ion-text-wrap">{{faq.transliteration}}</h2>
-            <h2 style="padding-bottom: 10px;" class="ion-text-wrap"> {{faq.translation}}</h2>
-            <p>{{faq.refereance}}</p>
-          </ion-label>
-        </ion-item>
-      </ion-list>
-    </ion-accordion>
-  </ion-accordion-group>
+<ion-content class="app-page">
+  <!-- Category grid -->
+  <section class="app-card" *ngIf="!selected && !term">
+    <div class="grid">
+      <div class="app-icon-tile" *ngFor="let c of categories" (click)="pick(c)">
+        <div class="circle big">
+          <ion-icon [name]="c.icon"></ion-icon>
+          <span class="badge" *ngIf="count(c)">{{ lang.num(count(c)) }}</span>
+        </div>
+        <span class="label">{{ c.label | translate }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dua list -->
+  <ng-container *ngIf="selected || term">
+    <section class="app-card dua" *ngFor="let d of shown" (click)="open[d.name] = !open[d.name]">
+      <div class="dua-head">
+        <span>{{ d.name }}</span>
+        <ion-icon [name]="open[d.name] ? 'chevron-up' : 'chevron-down'"></ion-icon>
+      </div>
+      <p class="arabic" dir="rtl">{{ d.dua }}</p>
+      <ng-container *ngIf="open[d.name]">
+        <p class="translit">{{ d.transliteration }}</p>
+        <p class="meaning">{{ d.translation }}</p>
+        <p class="ref">{{ d.refereance }}</p>
+      </ng-container>
+    </section>
+    <p class="empty" *ngIf="!shown.length">{{ 'No dua found' | translate }}</p>
+  </ng-container>
 </ion-content>
-<!-- Content Section -->

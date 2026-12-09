@@ -1,0 +1,50 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-title>{{ 'Quran' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <div class="actions">
+    <button (click)="go('/quran-audio')"><ion-icon name="headset"></ion-icon><span>{{ 'Recitation' | translate }}</span></button>
+    <button (click)="go('/quran-translation')"><ion-icon name="language"></ion-icon><span>{{ 'Translation' | translate }}</span></button>
+    <button [class.on]="searching" (click)="toggleSearch()"><ion-icon name="search"></ion-icon><span>{{ 'Search' | translate }}</span></button>
+    <button (click)="go('/quran-options')"><ion-icon name="options"></ion-icon><span>{{ 'Settings' | translate }}</span></button>
+  </div>
+
+  <ion-searchbar *ngIf="searching" [(ngModel)]="term" mode="md" class="search" placeholder="{{ 'Search Surah' | translate }}"></ion-searchbar>
+
+  <div class="pills" *ngIf="!searching">
+    <button *ngFor="let q of quick" (click)="openSurahNo(q.surah)">{{ q.label | translate }}</button>
+  </div>
+
+  <div class="list-card">
+    <div class="seg" *ngIf="!searching">
+      <button [class.on]="segment === 'surah'" (click)="segment = 'surah'">{{ 'Surah' | translate }}</button>
+      <button [class.on]="segment === 'juz'" (click)="segment = 'juz'">{{ 'Juzz' | translate }}</button>
+    </div>
+
+    <ng-container *ngIf="segment === 'surah'">
+      <div class="srow" *ngFor="let s of surahs" (click)="openSurah(s)">
+        <span class="num"><b>{{ lang.num(s.n) }}</b></span>
+        <div class="info">
+          <div class="name">{{ s.name }} <span class="mean">({{ meaning(s) }})</span></div>
+          <div class="meta">{{ place(s) }} · {{ lang.num(s.verses) }} {{ 'ayahs' | translate }}</div>
+        </div>
+        <span class="ar" dir="rtl">{{ s.ar }}</span>
+      </div>
+      <p class="empty" *ngIf="!surahs.length">{{ 'No surah found' | translate }}</p>
+    </ng-container>
+
+    <ng-container *ngIf="segment === 'juz'">
+      <div class="srow" *ngFor="let j of juzs" (click)="openJuz(j)">
+        <span class="num"><b>{{ lang.num(j.n) }}</b></span>
+        <div class="info">
+          <div class="name">{{ 'Juzz' | translate }} {{ lang.num(j.n) }}</div>
+          <div class="meta">{{ juzRange(j) }}</div>
+        </div>
+        <span class="verses">{{ lang.num(j.verses) }}</span>
+      </div>
+    </ng-container>
+  </div>
+</ion-content>

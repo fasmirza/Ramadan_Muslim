@@ -38,7 +38,7 @@ export class QuranOptionsPage implements OnInit {
       message: 'Please wait...',
       duration: 2000
     });
-    this.router.navigate(['/tabs/quran-audio'])
+    this.router.navigate(['/quran-audio'])
     await this.loading.present();
     this.modalCtrl.dismiss()
   }

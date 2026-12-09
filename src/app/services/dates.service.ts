@@ -11,8 +11,14 @@ const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮'
 
 const BN_MONTHS = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন',
   'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
+const BN_MONTHS_EN = ['Boishakh', 'Joishtho', 'Asharh', 'Srabon', 'Bhadro', 'Ashwin',
+  'Kartik', 'Agrahayan', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
 const BN_SEASONS = ['গ্রীষ্ম', 'বর্ষা', 'শরৎ', 'হেমন্ত', 'শীত', 'বসন্ত'];
 const BN_WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+
+const BN_WEEKDAYS_SHORT = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'];
+const BN_GREGORIAN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই',
+  'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 
 const HIJRI_MONTHS_EN = ['Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani", 'Jumada al-Ula',
   'Jumada al-Akhirah', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qi'dah", 'Dhu al-Hijjah'];
@@ -111,6 +117,24 @@ export class DatesService {
       d = this.addDays(d, 1);
     }
     return days;
+  }
+
+  /** "Wed, 28 Jumada al-Akhirah" / "বুধ, ২৮ জমাদিউস সানি" */
+  weekdayHijri(d: Date = new Date(), bn = false): string {
+    const h = this.hijri(d);
+    if (bn) {
+      return `${BN_WEEKDAYS_SHORT[d.getDay()]}, ${this.bnDigits(h.day)} ${HIJRI_MONTHS_BN[h.month - 1]}`;
+    }
+    return `${d.toLocaleDateString('en-GB', { weekday: 'short' })}, ${h.day} ${HIJRI_MONTHS_EN[h.month - 1]}`;
+  }
+
+  /** "9 December, 24 Agrahayan" / "০৯ ডিসেম্বর, ২৪ অগ্রহায়ণ" — Gregorian plus Bangla calendar. */
+  gregorianBangla(d: Date = new Date(), bn = false): string {
+    const b = this.bangabda(d);
+    if (bn) {
+      return `${this.bnDigits(String(d.getDate()).padStart(2, '0'))} ${BN_GREGORIAN_MONTHS[d.getMonth()]}, ${this.bnDigits(b.day)} ${BN_MONTHS[b.month]}`;
+    }
+    return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' })}, ${b.day} ${BN_MONTHS_EN[b.month]}`;
   }
 
   bnDigits(n: number | string): string {

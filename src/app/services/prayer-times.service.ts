@@ -8,6 +8,7 @@ import {
   PrayerTimes,
 } from 'adhan';
 import { BehaviorSubject } from 'rxjs';
+import { isBangla, localDigits } from './lang.service';
 
 /** The five daily prayers, in order. Sunrise is not a prayer but ends Fajr's time. */
 export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -201,9 +202,26 @@ export class PrayerTimesService {
     return this.prohibitedTimes(now).find(w => now >= w.start && now < w.end) || null;
   }
 
+  /** "5:12 PM" / "17:12"; in Bangla "০৫:১২" (digits converted, AM/PM dropped as in print timetables). */
   formatTime(d: Date): string {
     const h24 = this.settings.clock === 24;
+    if (isBangla()) {
+      const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: !h24 }).replace(/\s?[ap]m$/i, '');
+      return localDigits(h24 ? t : t.replace(/^00:/, '12:'));
+    }
     return d.toLocaleTimeString(h24 ? 'en-GB' : 'en-US', { hour: h24 ? '2-digit' : 'numeric', minute: '2-digit', hour12: !h24 });
+  }
+
+  /** Prayer name in the app language; Dhuhr on Friday is Jumu'ah. */
+  prayerName(key: PrayerKey | 'sunrise', day: Date = new Date()): string {
+    const bn = isBangla();
+    if (key === 'sunrise') {
+      return bn ? 'সূর্যোদয়' : 'Sunrise';
+    }
+    if (key === 'dhuhr' && day.getDay() === 5) {
+      return bn ? 'জুমা' : "Jumu'ah";
+    }
+    return bn ? PRAYER_NAMES[key].bn : PRAYER_NAMES[key].en;
   }
 
   addDays(d: Date, n: number): Date {

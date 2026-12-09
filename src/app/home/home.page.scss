@@ -1,86 +1,189 @@
-.home {
-  padding-bottom: 24px;
-}
-
-.hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* ---------- Night-sky header ---------- */
+.sky {
   position: relative;
-  z-index: 1;
-}
-
-.location {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
   color: #fff;
-  border-radius: 20px;
-  padding: 6px 12px;
-  font-size: 13px;
-  max-width: 78%;
-  span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  ion-spinner { width: 16px; height: 16px; color: #fff; }
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--app-hero-from), var(--app-hero-to));
+  padding: calc(env(safe-area-inset-top) + 14px) 16px 46px;
 }
 
-.hero-settings {
-  font-size: 22px;
-  opacity: 0.9;
-}
-
-.dates {
-  margin-top: 14px;
-  line-height: 1.45;
-  .date-en { font-size: 14px; opacity: 0.9; }
-  .date-ar { font-size: 20px; font-weight: 700; text-align: left; }
-  .date-bn { font-size: 14px; opacity: 0.92; }
-  .small { font-size: 12px; opacity: 0.8; }
-}
-
-.next {
-  margin-top: 16px;
-  text-align: center;
-  .next-label { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.8; }
-  .next-name { font-size: 22px; font-weight: 700; margin-top: 2px; }
-  .ar { font-weight: 400; opacity: 0.85; margin-left: 6px; }
-  .next-countdown {
-    font-size: 44px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.15;
-  }
-  .next-at { font-size: 14px; opacity: 0.9; }
-  .now {
-    display: inline-block;
-    margin-top: 10px;
-    font-size: 13px;
-    background: rgba(255, 255, 255, 0.16);
-    padding: 5px 12px;
-    border-radius: 14px;
-  }
-}
-
-.times {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
-  padding: 12px 8px;
-  margin-top: -14px;
+.sky-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   position: relative;
-  .chip {
+  z-index: 2;
+  .cal { font-size: 26px; opacity: 0.95; }
+  .sky-dates {
+    flex: 1;
+    line-height: 1.4;
+    .l1 { font-size: 15px; font-weight: 600; }
+    .l2 { font-size: 13.5px; opacity: 0.85; }
+  }
+  .round {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--app-gold);
+    color: #3b2a07;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &.ghost { background: rgba(255, 255, 255, 0.14); color: #fff; }
+  }
+}
+
+.moon {
+  position: absolute;
+  right: 12%;
+  top: calc(env(safe-area-inset-top) + 74px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #dfe7ee 60%, #b9c6d2);
+  box-shadow: 0 0 18px 4px rgba(255, 255, 255, 0.25);
+}
+
+.gauge {
+  position: relative;
+  width: 260px;
+  margin: 18px auto 0;
+  svg { width: 100%; display: block; overflow: visible; }
+  path { fill: none; stroke-width: 7; stroke-linecap: round; }
+  .track { stroke: rgba(255, 255, 255, 0.16); }
+  .done { stroke: rgba(255, 255, 255, 0.85); transition: stroke-dasharray 0.6s; }
+  .dot { fill: #fff; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7)); }
+  .gauge-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 46px;
     text-align: center;
-    padding: 8px 2px;
-    border-radius: 12px;
-    .chip-name { font-size: 11px; color: var(--app-text-muted); font-weight: 600; }
-    .chip-time { font-size: 12.5px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
-    &.muted .chip-time { color: var(--app-text-muted); }
-    &.next { outline: 1.5px dashed var(--ion-color-primary); }
-    &.active {
-      background: var(--ion-color-primary);
-      .chip-name, .chip-time { color: #fff; }
+    .names {
+      font-size: 20px;
+      b { font-weight: 700; }
+      span { margin-left: 12px; opacity: 0.5; font-weight: 600; }
     }
+    .label { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+    .count { font-size: 34px; font-weight: 700; letter-spacing: 1px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  }
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    ion-icon { font-size: 15px; }
+    .small { font-size: 12px; opacity: 0.8; }
+    ion-spinner { width: 14px; height: 14px; color: #fff; }
+  }
+  .sun .sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.35); margin: 0 4px; }
+}
+
+/* ---------- Prayer sheet ---------- */
+.sheet {
+  position: relative;
+  margin-top: -26px;
+  background: var(--app-card-bg);
+  border-radius: 26px 26px 0 0;
+  padding: 8px 0 0;
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.06);
+  z-index: 3;
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  .picon { font-size: 22px; color: var(--app-text-muted); }
+  .pname { font-size: 16px; color: var(--app-text-muted); min-width: 64px; }
+  .pdot { width: 9px; height: 9px; border-radius: 50%; background: var(--app-gold); margin-left: auto; }
+  .prange {
+    margin-left: auto;
+    font-size: 15px;
+    color: var(--app-text-muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3px;
+  }
+  .pdot + .prange { margin-left: 4px; }
+  .tick {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--app-text-muted) 55%, transparent);
+    background: transparent;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    &.on { background: var(--ion-color-primary); border-color: var(--ion-color-primary); }
+    &.disabled { opacity: 0.35; }
+  }
+  &.current {
+    background: var(--app-tint);
+    .picon, .pname, .prange { color: var(--app-ink); }
+    .pname { font-size: 18px; font-weight: 700; }
+    .prange { font-size: 16px; font-weight: 700; }
+  }
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--app-line);
+  margin-top: 4px;
+  button {
+    flex: 1;
+    background: none;
+    padding: 16px 0;
+    font-size: 15px;
+    color: var(--ion-text-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    ion-icon { font-size: 18px; color: var(--app-ink); }
+  }
+  .divider { width: 1px; height: 34px; background: var(--app-line); }
+}
+
+/* ---------- Cards ---------- */
+.amal {
+  .amal-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ion-color-primary);
+    font-size: 14px;
+    font-weight: 600;
+    ion-icon { font-size: 18px; }
+  }
+  .amal-title { font-size: 22px; font-weight: 700; margin-top: 8px; color: var(--ion-text-color); }
+  .amal-sub { font-size: 14px; color: var(--app-text-muted); margin: 6px 0 10px; line-height: 1.5; }
+  .src { font-size: 12px; white-space: nowrap; }
+  .amal-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--app-tint);
+    overflow: hidden;
+    div { height: 100%; background: var(--ion-color-primary); border-radius: 4px; transition: width 0.3s; }
   }
 }
 
@@ -89,12 +192,12 @@
     display: flex;
     justify-content: space-between;
     font-size: 14px;
-    padding: 5px 0;
-    border-top: 1px solid rgba(127, 127, 127, 0.12);
+    padding: 7px 0;
+    border-top: 1px solid var(--app-line);
     &.active { color: var(--app-danger); font-weight: 700; }
   }
   .alert-line {
-    background: rgba(214, 69, 69, 0.12);
+    background: color-mix(in srgb, var(--app-danger) 12%, transparent);
     color: var(--app-danger);
     border-radius: 10px;
     padding: 8px 10px;
@@ -106,7 +209,8 @@
 
 .ramadan {
   small { font-weight: 400; color: var(--app-text-muted); }
-  .app-card-title ion-icon { color: var(--app-gold); }
+  .app-card-title ion-icon:first-child { color: var(--app-gold); }
+  .chev { color: var(--app-text-muted) !important; }
   .fast-grid {
     display: grid;
     grid-template-columns: 1fr 1.3fr 1fr;
@@ -119,62 +223,30 @@
 }
 
 .hadith {
-  .app-card-title ion-icon:last-child { color: var(--app-text-muted); }
+  .muted { color: var(--app-text-muted) !important; }
   .langs {
     display: flex;
     gap: 6px;
     margin-bottom: 8px;
     button {
-      border: 1px solid rgba(127, 127, 127, 0.3);
-      background: transparent;
-      color: var(--ion-text-color);
+      border: 1px solid var(--app-line);
+      background: var(--app-tint);
+      color: var(--app-ink);
       border-radius: 14px;
-      padding: 3px 12px;
+      padding: 4px 12px;
       font-size: 13px;
       &.on { background: var(--ion-color-primary); border-color: var(--ion-color-primary); color: #fff; }
     }
   }
   .hadith-text {
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.65;
     margin: 4px 0;
     white-space: pre-line;
-    &.clamp {
-      display: -webkit-box;
-      -webkit-line-clamp: 5;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
+    &.clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
     &[dir='rtl'] { font-size: 19px; line-height: 1.9; }
   }
-  .hadith-ref {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12.5px;
-    color: var(--app-text-muted);
-  }
-  .link {
-    background: none;
-    color: var(--ion-color-primary);
-    font-weight: 600;
-    font-size: 13px;
-  }
+  .hadith-ref { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--app-text-muted); }
+  .link { background: none; color: var(--ion-color-primary); font-weight: 600; font-size: 13px; }
   .muted-text { color: var(--app-text-muted); font-size: 14px; }
-}
-
-.tools {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin: 14px;
-  .tool {
-    background: var(--app-card-bg);
-    border-radius: 16px;
-    padding: 12px 4px 10px;
-    text-align: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-    img { width: 34px; height: 34px; object-fit: contain; }
-    span { display: block; font-size: 11.5px; margin-top: 6px; font-weight: 600; color: var(--ion-text-color); }
-  }
 }
