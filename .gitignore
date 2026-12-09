@@ -108,3 +108,4 @@ app/src/main/res/xml/config.xml
 # Misc
 .DS_Store
 .kotlin/
+/.idea/
