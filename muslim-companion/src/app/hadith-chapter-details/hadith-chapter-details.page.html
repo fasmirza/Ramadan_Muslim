@@ -11,12 +11,12 @@
     <span class="spacer"></span>
     <button *ngIf="lang !== 'ara'" [class.on]="showArabic" (click)="showArabic = !showArabic">عربي</button>
   </div>
-  <p class="fallback app-muted" *ngIf="usingEnglishFallback">This collection has no Bangla translation; showing English.</p>
+  <p class="fallback app-muted" *ngIf="usingEnglishFallback">{{ 'This collection has no Bangla translation; showing English.' | translate }}</p>
 
   <div class="center" *ngIf="loading"><ion-spinner name="crescent" color="primary"></ion-spinner></div>
   <div class="center" *ngIf="error">
-    <p>Could not load hadiths. Check your internet connection.</p>
-    <ion-button (click)="load()">Retry</ion-button>
+    <p>{{ 'Could not load hadiths. Check your internet connection.' | translate }}</p>
+    <ion-button (click)="load()">{{ 'Retry' | translate }}</ion-button>
   </div>
 
   <div class="app-card h" *ngFor="let h of hadiths | slice:0:shown">

@@ -70,7 +70,7 @@
       <span>{{ "Today's salah" | translate }} · {{ lang.num(doneCount) }}/{{ lang.num(5) }}</span>
     </div>
     <div class="amal-title">{{ 'Small deeds, done regularly' | translate }}</div>
-    <p class="amal-sub">{{ 'The most beloved deed to Allah is the most regular, even if it is small.' | translate }} <span class="src">— Bukhari 6464</span></p>
+    <p class="amal-sub">{{ 'The most beloved deed to Allah is the most regular, even if it is small.' | translate }} <span class="src">— {{ 'Bukhari' | translate }} {{ lang.num(6464) }}</span></p>
     <div class="amal-bar"><div [style.width.%]="doneCount * 20"></div></div>
   </section>
 

@@ -1,4 +1,5 @@
 import { InjectionToken } from "@angular/core";
+import { APP_LANGUAGES } from "./services/lang.service";
 
 export let APP_CONFIG = new InjectionToken<AppConfig>("app.config");
 
@@ -8,26 +9,6 @@ export interface AppConfig {
 }
 
 export const BaseAppConfig: AppConfig = {
-    availableLanguages: [{
-        code: 'en',
-        name: 'English'
-    },
-    {
-        code: 'bn',
-        name: 'বাংলা (Bangla)'
-    },
-    {
-        code: 'ar',
-        name: 'Arabic'
-    },
-    {
-        code: 'ku',
-        name: 'Kurdish'
-    }, 
-    {
-        code: 'fr',
-        name: 'French'
-    }
-],
+    availableLanguages: APP_LANGUAGES.map(l => ({ code: l.code, name: l.name })),
     demoMode: false
 };

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { appLang, appLocale, localDigits } from './lang.service';
 
 export interface HijriDate {
   day: number;
@@ -26,6 +27,38 @@ const HIJRI_MONTHS_BN = ['মুহাররম', 'সফর', 'রবিউল 
   'জমাদিউস সানি', 'রজব', 'শাবান', 'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ'];
 const HIJRI_MONTHS_AR = ['مُحَرَّم', 'صَفَر', 'رَبِيع الأَوَّل', 'رَبِيع الثَّانِي', 'جُمَادَى الأُولَى',
   'جُمَادَى الآخِرَة', 'رَجَب', 'شَعْبَان', 'رَمَضَان', 'شَوَّال', 'ذُو القَعْدَة', 'ذُو الحِجَّة'];
+/** Hijri month names for locales whose WebView ICU data lacks them; others use English. */
+const HIJRI_FALLBACK: Record<string, { months: string[]; era: string }> = {
+  en: { months: ['Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani", 'Jumada al-Ula', 'Jumada al-Akhirah',
+    'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qi'dah", 'Dhu al-Hijjah'], era: 'AH' },
+  ur: { months: ['محرم', 'صفر', 'ربیع الاول', 'ربیع الثانی', 'جمادی الاول', 'جمادی الثانی',
+    'رجب', 'شعبان', 'رمضان', 'شوال', 'ذوالقعدہ', 'ذوالحجہ'], era: 'ہجری' },
+  fa: { months: ['محرم', 'صفر', 'ربیع‌الاول', 'ربیع‌الثانی', 'جمادی‌الاول', 'جمادی‌الثانی',
+    'رجب', 'شعبان', 'رمضان', 'شوال', 'ذی‌القعده', 'ذی‌الحجه'], era: 'ه‍.ق.' },
+  hi: { months: ['मुहर्रम', 'सफ़र', 'रबी उल-अव्वल', 'रबी उस-सानी', 'जुमादा अल-अव्वल', 'जुमादा अस-सानी',
+    'रजब', 'शाबान', 'रमज़ान', 'शव्वाल', 'ज़िल-क़ादा', 'ज़िल-हिज्जा'], era: 'हिजरी' },
+  zh: { months: ['穆哈兰姆月', '色法尔月', '赖比尔·敖外鲁月', '赖比尔·阿色尼月', '主马达·敖外鲁月', '主马达·阿色尼月',
+    '赖哲卜月', '舍尔邦月', '莱麦丹月', '闪瓦鲁月', '都尔喀尔德月', '都尔黑哲月'], era: '伊斯兰历' },
+  tr: { months: ['Muharrem', 'Safer', 'Rebiülevvel', 'Rebiülahir', 'Cemaziyelevvel', 'Cemaziyelahir',
+    'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'], era: 'Hicri' },
+  fr: { months: ['Mouharram', 'Safar', 'Rabia al-awal', 'Rabia ath-thani', 'Joumada al-oula', 'Joumada ath-thania',
+    'Rajab', 'Chaabane', 'Ramadan', 'Chawwal', 'Dhou al-qi\'da', 'Dhou al-hijja'], era: 'H' },
+  es: { months: ['Muharram', 'Safar', 'Rabi al-awwal', 'Rabi al-thani', 'Yumada al-ula', 'Yumada al-thani',
+    'Rayab', 'Shaabán', 'Ramadán', 'Shawwal', 'Dhu al-qada', 'Dhu al-hiyya'], era: 'H' },
+  pt: { months: ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Thani',
+    'Rajab', 'Shaban', 'Ramadã', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'], era: 'H' },
+  de: { months: ['Muharram', 'Safar', 'Rabi al-awwal', 'Rabi ath-thani', 'Dschumada l-ula', 'Dschumada th-thaniya',
+    'Radschab', 'Schaban', 'Ramadan', 'Schawwal', 'Dhu l-qada', 'Dhu l-hiddscha'], era: 'n. H.' },
+  ru: { months: ['Мухаррам', 'Сафар', 'Раби аль-авваль', 'Раби ас-сани', 'Джумада аль-уля', 'Джумада ас-сани',
+    'Раджаб', 'Шаабан', 'Рамадан', 'Шавваль', 'Зуль-када', 'Зуль-хиджа'], era: 'г. х.' },
+  sw: { months: ['Muharram', 'Safar', 'Rabiul Awwal', 'Rabiul Akhir', 'Jumadal Ula', 'Jumadal Akhira',
+    'Rajab', 'Shaaban', 'Ramadhani', 'Shawwal', 'Dhul Qaada', 'Dhul Hijja'], era: 'H' },
+  ms: { months: ['Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jamadilawal', 'Jamadilakhir',
+    'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijah'], era: 'H' },
+  id: { months: ['Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jumadilawal', 'Jumadilakhir',
+    'Rajab', 'Syakban', 'Ramadan', 'Syawal', 'Zulkaidah', 'Zulhijah'], era: 'H' },
+};
+
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
 const HIJRI_ADJUST_KEY = 'hijriAdjust';
@@ -119,22 +152,116 @@ export class DatesService {
     return days;
   }
 
-  /** "Wed, 28 Jumada al-Akhirah" / "বুধ, ২৮ জমাদিউস সানি" */
-  weekdayHijri(d: Date = new Date(), bn = false): string {
+  /** Header line 1: weekday + Hijri day and month — "Wed, 28 Jumada al-Akhirah", "বুধ, ২৮ জমাদিউস সানি", "الأربعاء، ٢٨ جمادى الآخرة". */
+  topLine(d: Date = new Date()): string {
+    const lang = appLang();
     const h = this.hijri(d);
-    if (bn) {
+    if (lang === 'bn') {
       return `${BN_WEEKDAYS_SHORT[d.getDay()]}, ${this.bnDigits(h.day)} ${HIJRI_MONTHS_BN[h.month - 1]}`;
     }
-    return `${d.toLocaleDateString('en-GB', { weekday: 'short' })}, ${h.day} ${HIJRI_MONTHS_EN[h.month - 1]}`;
+    if (lang === 'en') {
+      return `${d.toLocaleDateString('en-GB', { weekday: 'short' })}, ${h.day} ${HIJRI_MONTHS_EN[h.month - 1]}`;
+    }
+    return `${this.weekdayShort(d)}, ${this.hijriIntl(d, { day: 'numeric', month: 'long' })}`;
   }
 
-  /** "9 December, 24 Agrahayan" / "০৯ ডিসেম্বর, ২৪ অগ্রহায়ণ" — Gregorian plus Bangla calendar. */
-  gregorianBangla(d: Date = new Date(), bn = false): string {
+  /** Header line 2: Gregorian day and month, plus the Bangla calendar in English and Bangla. */
+  bottomLine(d: Date = new Date()): string {
+    const lang = appLang();
     const b = this.bangabda(d);
-    if (bn) {
+    if (lang === 'bn') {
       return `${this.bnDigits(String(d.getDate()).padStart(2, '0'))} ${BN_GREGORIAN_MONTHS[d.getMonth()]}, ${this.bnDigits(b.day)} ${BN_MONTHS[b.month]}`;
     }
-    return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' })}, ${b.day} ${BN_MONTHS_EN[b.month]}`;
+    if (lang === 'en') {
+      return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' })}, ${b.day} ${BN_MONTHS_EN[b.month]}`;
+    }
+    return d.toLocaleDateString(appLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  /** Full Gregorian date in the app language: "Wednesday, 9 December 2026". */
+  localDate(d: Date = new Date()): string {
+    return d.toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  /** Full Hijri date in the app language: "29 Jumada al-Akhirah 1448 AH", "২৯ জমাদিউস সানি ১৪৪৮ হিজরি", Intl otherwise. */
+  hijriLocal(d: Date = new Date()): string {
+    const lang = appLang();
+    if (lang === 'bn') {
+      return this.hijriBangla(d);
+    }
+    if (lang === 'en') {
+      return this.hijriEnglish(d);
+    }
+    return this.hijriIntl(d, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  /** "9 Dec" in the app language. */
+  dayMonth(d: Date): string {
+    if (appLang() === 'bn') {
+      return `${this.bnDigits(d.getDate())} ${BN_GREGORIAN_MONTHS[d.getMonth()]}`;
+    }
+    return d.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' });
+  }
+
+  weekdayShort(d: Date): string {
+    if (appLang() === 'bn') {
+      return BN_WEEKDAYS_SHORT[d.getDay()];
+    }
+    return d.toLocaleDateString(appLocale(), { weekday: 'short' });
+  }
+
+  /**
+   * Hijri parts formatted by Intl in the app language, shifted by the user's adjustment.
+   * Some WebView ICU builds have no Hijri month names for a locale (Urdu, Hindi, Swahili…) and
+   * print Gregorian months and a BC era instead; then the month and era come from HIJRI_FALLBACK.
+   */
+  private hijriIntl(d: Date, opts: Intl.DateTimeFormatOptions): string {
+    const shifted = new Date(d.getFullYear(), d.getMonth(), d.getDate() + this.hijriAdjust, 12);
+    const locale = appLocale();
+    const f = this.hijriFormatFor(locale, opts);
+    if (!opts.month || opts.month === 'numeric' || opts.month === '2-digit' || !this.hijriNamesBroken(locale)) {
+      return f.format(shifted);
+    }
+    const num = (type: string) =>
+      Number(this.hijriFormatFor('en', { day: 'numeric', month: 'numeric', year: 'numeric' })
+        .formatToParts(shifted).find(p => p.type === type)?.value) || 1;
+    const lang = appLang();
+    const fb = HIJRI_FALLBACK[lang] || HIJRI_FALLBACK.en;
+    const day = localDigits(num('day')) + (lang === 'de' ? '.' : '');
+    const month = fb.months[num('month') - 1];
+    const year = opts.year ? localDigits(num('year')) : '';
+    if (lang === 'zh') {
+      return year ? `${fb.era}${year}年${month}${day}日` : `${month}${day}日`;
+    }
+    return year ? `${day} ${month} ${year} ${fb.era}` : `${day} ${month}`;
+  }
+
+  private hijriFormatFor(locale: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+    const f = new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura`, opts);
+    return f.resolvedOptions().calendar === 'islamic-umalqura' ? f : new Intl.DateTimeFormat(`${locale}-u-ca-islamic`, opts);
+  }
+
+  private brokenCache: Record<string, boolean> = {};
+
+  /**
+   * True when the WebView has no real Hijri data for the locale: the "Hijri" month is a Gregorian
+   * month name or a bare number, or the era is the Gregorian BC era (Urdu, Chinese, Hindi…).
+   */
+  private hijriNamesBroken(locale: string): boolean {
+    if (!(locale in this.brokenCache)) {
+      const sample = Array.from({ length: 12 }, (_, i) => new Date(2025, i, 15));
+      const gregorian = new Set(sample.map(d => d.toLocaleDateString(locale, { month: 'long' })));
+      const bcEra = new Intl.DateTimeFormat(locale, { era: 'short', year: 'numeric' })
+        .formatToParts(new Date(-100, 0, 1)).find(p => p.type === 'era')?.value;
+      const full = this.hijriFormatFor(locale, { day: 'numeric', month: 'long', year: 'numeric', era: 'short' });
+      this.brokenCache[locale] = sample.some(d => {
+        const parts = full.formatToParts(d);
+        const month = parts.find(p => p.type === 'month')?.value || '';
+        const era = parts.find(p => p.type === 'era')?.value;
+        return gregorian.has(month) || /^[\d\u0660-\u0669\u06f0-\u06f9]+$/.test(month) || (!!bcEra && era === bcEra);
+      });
+    }
+    return this.brokenCache[locale];
   }
 
   bnDigits(n: number | string): string {

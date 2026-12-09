@@ -4,15 +4,15 @@
     <ion-title>{{ book?.name }}</ion-title>
   </ion-toolbar>
   <ion-toolbar color="primary">
-    <ion-searchbar placeholder="Search chapters" (ionInput)="search($event)"></ion-searchbar>
+    <ion-searchbar placeholder="{{ 'Search chapters' | translate }}" (ionInput)="search($event)"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="app-page">
   <div class="center" *ngIf="loading"><ion-spinner name="crescent" color="primary"></ion-spinner></div>
   <div class="center" *ngIf="error">
-    <p>Could not load chapters. Check your internet connection.</p>
-    <ion-button (click)="load()">Retry</ion-button>
+    <p>{{ 'Could not load chapters. Check your internet connection.' | translate }}</p>
+    <ion-button (click)="load()">{{ 'Retry' | translate }}</ion-button>
   </div>
   <div class="app-card section" *ngFor="let s of filtered" (click)="open(s)">
     <span class="num">{{ s.number }}</span>

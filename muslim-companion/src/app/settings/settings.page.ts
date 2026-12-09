@@ -18,6 +18,8 @@ import { Storage } from '@ionic/storage-angular';
 import { ToastController } from '@ionic/angular';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { DatesService } from '../services/dates.service';
+import { LangService } from '../services/lang.service';
+import { TranslateService } from '@ngx-translate/core';
 import { HADITH_LANGS, HadithLang, HadithService } from '../services/hadith.service';
 import { AZAN_SOUNDS, NotificationService, NotificationSettings } from '../services/notification.service';
 import { CALCULATION_METHODS, PRAYER_KEYS, PRAYER_NAMES, PrayerTimesService } from '../services/prayer-times.service';
@@ -52,6 +54,9 @@ export class SettingsPage implements OnInit {
   methods = CALCULATION_METHODS;
   prayerKeys = PRAYER_KEYS;
   prayerNames = PRAYER_NAMES;
+  /** Any non-Friday, so the Dhuhr row says Dhuhr rather than Jumu'ah. */
+  monday = new Date(2024, 0, 1);
+  showContent = true;
   sounds = AZAN_SOUNDS;
   hadithLangs = HADITH_LANGS;
   notif: NotificationSettings;
@@ -72,10 +77,17 @@ export class SettingsPage implements OnInit {
     public notifications: NotificationService,
     public dates: DatesService,
     public hadith: HadithService,
-    private toast: ToastController) {
+    private toast: ToastController,
+    public lang: LangService,
+    translate: TranslateService) {
+      translate.onLangChange.subscribe(() => {
+        this.hijriPreview = this.dates.hijriLocal();
+        this.showContent = false;
+        setTimeout(() => (this.showContent = true));
+      });
       this.notif = this.notifications.settings;
       this.hijriAdjust = this.dates.hijriAdjust;
-      this.hijriPreview = this.dates.hijriEnglish();
+      this.hijriPreview = this.dates.hijriLocal();
       this.hadithLang = this.hadith.language;
     }
 
@@ -129,14 +141,14 @@ export class SettingsPage implements OnInit {
   setHijriAdjust(days: number) {
     this.hijriAdjust = days;
     this.dates.hijriAdjust = days;
-    this.hijriPreview = this.dates.hijriEnglish();
+    this.hijriPreview = this.dates.hijriLocal();
     this.reschedule();
   }
 
   async testNotification() {
     const ok = await this.notifications.testAzan(this.notif.azan.fajr.sound);
     const t = await this.toast.create({
-      message: ok ? 'Azan notification in 5 seconds…' : 'Notifications are not allowed',
+      message: this.lang.t(ok ? 'Azan notification in 5 seconds…' : 'Notifications are not allowed'),
       duration: 2000,
     });
     t.present();
@@ -206,9 +218,9 @@ export class SettingsPage implements OnInit {
   async share(){
     await Share.share({
       title: 'DeenIslam',
-      text: 'An Islamic App, Quran, Prayer and Community',
+      text: this.lang.t('An Islamic App, Quran, Prayer and Community'),
       url: 'https://play.google.com/store/apps/details?id=com.sizzlingfunworld.quranhadith',
-      dialogTitle: 'Share with Friends and Family',
+      dialogTitle: this.lang.t('Share with Friends and Family'),
     });
   }
 

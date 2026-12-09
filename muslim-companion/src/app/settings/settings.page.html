@@ -17,6 +17,8 @@
 </ion-header>
 <!-- Header Section End -->
 <ion-content fullscreen = "true">
+  <!-- Re-created on language change so ion-select labels pick up the new language. -->
+  <ng-container *ngIf="showContent">
     <ion-list lines="none">
         <ion-item color="light" lines="none">{{ 'App Settings' | translate }}</ion-item>
       </ion-list>
@@ -40,94 +42,94 @@
     <ion-item lines="none" (click)="refreshLocation()">
         <ion-icon name="location" slot="start"></ion-icon>
         <ion-label class="ion-text-wrap">
-            <h3>Location</h3>
-            <p>{{ prayer.location.name }}<span *ngIf="prayer.location.isDefault"> (default — tap to use your location)</span></p>
+            <h3>{{ 'Location' | translate }}</h3>
+            <p>{{ prayer.location.name }}<span *ngIf="prayer.location.isDefault"> ({{ 'default — tap to use your location' | translate }})</span></p>
         </ion-label>
         <ion-spinner *ngIf="locating" slot="end" name="dots"></ion-spinner>
         <ion-icon *ngIf="!locating" name="refresh" slot="end"></ion-icon>
     </ion-item>
     <ion-item lines="none">
-        <ion-label style="text-transform: none">Calculation method</ion-label>
+        <ion-label style="text-transform: none">{{ 'Calculation method' | translate }}</ion-label>
         <ion-select [value]="prayer.settings.method" (ionChange)="prayer.updateSettings({ method: $event.detail.value }); reschedule()" interface="action-sheet">
           <ion-select-option *ngFor="let m of methods" [value]="m.key">{{ m.label }}</ion-select-option>
         </ion-select>
     </ion-item>
     <ion-item lines="none">
-        <ion-label style="text-transform: none">Asr time ({{ 'Juristic' | translate }})</ion-label>
+        <ion-label style="text-transform: none">{{ 'Asr time' | translate }} ({{ 'Juristic' | translate }})</ion-label>
         <ion-select [value]="prayer.settings.madhab" (ionChange)="prayer.updateSettings({ madhab: $event.detail.value }); reschedule()">
-          <ion-select-option value="hanafi">Hanafi (later)</ion-select-option>
-          <ion-select-option value="shafi">Shafi'i, Maliki, Hanbali (earlier)</ion-select-option>
+          <ion-select-option value="hanafi">{{ 'Hanafi (later)' | translate }}</ion-select-option>
+          <ion-select-option value="shafi">{{ 'Shafi\'i, Maliki, Hanbali (earlier)' | translate }}</ion-select-option>
         </ion-select>
     </ion-item>
     <ion-item lines="none">
         <ion-label style="text-transform: none">{{ 'Time-Format' | translate }}</ion-label>
         <ion-select [value]="prayer.settings.clock" (ionChange)="prayer.updateSettings({ clock: $event.detail.value }); reschedule()">
-          <ion-select-option [value]="12">12-hour (5:12 PM)</ion-select-option>
-          <ion-select-option [value]="24">24-hour (17:12)</ion-select-option>
+          <ion-select-option [value]="12">{{ '12-hour' | translate }}</ion-select-option>
+          <ion-select-option [value]="24">{{ '24-hour' | translate }}</ion-select-option>
         </ion-select>
     </ion-item>
     <ion-item lines="none">
         <ion-label class="ion-text-wrap" style="text-transform: none">
-            <h3>Hijri date adjustment</h3>
+            <h3>{{ 'Hijri date adjustment' | translate }}</h3>
             <p>{{ hijriPreview }}</p>
         </ion-label>
         <ion-select [value]="hijriAdjust" (ionChange)="setHijriAdjust($event.detail.value)">
-          <ion-select-option *ngFor="let a of [-2, -1, 0, 1, 2]" [value]="a">{{ a > 0 ? '+' + a : a }} day{{ a === 1 || a === -1 ? '' : 's' }}</ion-select-option>
+          <ion-select-option *ngFor="let a of [-2, -1, 0, 1, 2]" [value]="a">{{ 'settings.days_adjust' | translate: { n: (a > 0 ? '+' : '') + lang.num(a) } }}</ion-select-option>
         </ion-select>
     </ion-item>
 
     <ion-list lines="none">
-        <ion-item color="light" lines="none">Notifications</ion-item>
+        <ion-item color="light" lines="none">{{ 'Notifications' | translate }}</ion-item>
     </ion-list>
     <ion-item lines="none" *ngIf="!notifPermission" (click)="askPermission()">
         <ion-icon name="alert-circle" slot="start" color="danger"></ion-icon>
-        <ion-label class="ion-text-wrap"><h3>Notifications are off</h3><p>Tap to allow azan and hadith notifications</p></ion-label>
+        <ion-label class="ion-text-wrap"><h3>{{ 'Notifications are off' | translate }}</h3><p>{{ 'Tap to allow azan and hadith notifications' | translate }}</p></ion-label>
     </ion-item>
     <ion-item lines="none" *ngIf="notifPermission && !exactAllowed" (click)="openExact()">
         <ion-icon name="alarm" slot="start" color="warning"></ion-icon>
-        <ion-label class="ion-text-wrap"><h3>Allow exact alarms</h3><p>Without this Android may play the azan a few minutes late. Tap and turn on "Alarms &amp; reminders".</p></ion-label>
+        <ion-label class="ion-text-wrap"><h3>{{ 'Allow exact alarms' | translate }}</h3><p>{{ 'settings.exact_note' | translate }}</p></ion-label>
     </ion-item>
     <ng-container *ngFor="let p of prayerKeys">
         <ion-item lines="none">
             <ion-icon [name]="notif.azan[p].enabled ? 'notifications' : 'notifications-off-outline'" slot="start"></ion-icon>
-            <ion-label>{{ prayerNames[p].en }} azan</ion-label>
+            <ion-label>{{ 'settings.azan_for' | translate: { name: prayer.prayerName(p, monday) } }}</ion-label>
             <ion-select *ngIf="notif.azan[p].enabled" [value]="notif.azan[p].sound" (ionChange)="notif.azan[p].sound = $event.detail.value; saveNotif()" interface="popover">
-                <ion-select-option *ngFor="let s of sounds" [value]="s.key">{{ s.label }}</ion-select-option>
+                <ion-select-option *ngFor="let s of sounds" [value]="s.key">{{ s.label | translate }}</ion-select-option>
             </ion-select>
             <ion-toggle slot="end" [checked]="notif.azan[p].enabled" (ionChange)="notif.azan[p].enabled = $event.detail.checked; saveNotif()"></ion-toggle>
         </ion-item>
     </ng-container>
     <ion-item lines="none">
         <ion-icon name="book" slot="start"></ion-icon>
-        <ion-label>Hadith of the day</ion-label>
+        <ion-label>{{ 'Hadith of the day' | translate }}</ion-label>
         <ion-toggle slot="end" [checked]="notif.hadith.enabled" (ionChange)="notif.hadith.enabled = $event.detail.checked; saveNotif()"></ion-toggle>
     </ion-item>
     <ion-item lines="none" *ngIf="notif.hadith.enabled">
-        <ion-label style="padding-left: 40px">Time</ion-label>
+        <ion-label style="padding-inline-start: 40px">{{ 'Time' | translate }}</ion-label>
         <input class="time-input" type="time" [value]="notif.hadith.time" (change)="setHadithTime($event)" slot="end">
     </ion-item>
     <ion-item lines="none" *ngIf="notif.hadith.enabled">
-        <ion-label style="padding-left: 40px">Language</ion-label>
+        <ion-label style="padding-inline-start: 40px">{{ 'Language' | translate }}</ion-label>
         <ion-select [value]="hadithLang" (ionChange)="setHadithLang($event.detail.value)">
           <ion-select-option *ngFor="let l of hadithLangs" [value]="l.key">{{ l.label }}</ion-select-option>
         </ion-select>
     </ion-item>
     <ion-item lines="none">
         <ion-icon name="moon" slot="start"></ion-icon>
-        <ion-label class="ion-text-wrap"><h3>Sehri reminder</h3><p>Ramadan only, before Sehri ends</p></ion-label>
+        <ion-label class="ion-text-wrap"><h3>{{ 'Sehri reminder' | translate }}</h3><p>{{ 'Ramadan only, before Sehri ends' | translate }}</p></ion-label>
         <ion-select *ngIf="notif.sehri.enabled" [value]="notif.sehri.minutesBefore" (ionChange)="notif.sehri.minutesBefore = $event.detail.value; saveNotif()" interface="popover">
-            <ion-select-option *ngFor="let m of [15, 30, 45, 60]" [value]="m">{{ m }} min</ion-select-option>
+            <ion-select-option *ngFor="let m of [15, 30, 45, 60]" [value]="m">{{ 'settings.minutes' | translate: { n: lang.num(m) } }}</ion-select-option>
         </ion-select>
         <ion-toggle slot="end" [checked]="notif.sehri.enabled" (ionChange)="notif.sehri.enabled = $event.detail.checked; saveNotif()"></ion-toggle>
     </ion-item>
     <ion-item lines="none">
         <ion-icon name="restaurant" slot="start"></ion-icon>
-        <ion-label class="ion-text-wrap"><h3>Iftar alert</h3><p>Ramadan only, at Maghrib</p></ion-label>
+        <ion-label class="ion-text-wrap"><h3>{{ 'Iftar alert' | translate }}</h3><p>{{ 'Ramadan only, at Maghrib' | translate }}</p></ion-label>
         <ion-toggle slot="end" [checked]="notif.iftar.enabled" (ionChange)="notif.iftar.enabled = $event.detail.checked; saveNotif()"></ion-toggle>
     </ion-item>
     <ion-item lines="none" (click)="testNotification()">
         <ion-icon name="volume-high" slot="start"></ion-icon>
-        <ion-label class="ion-text-wrap"><h3>Test azan</h3><p>Plays the Fajr azan sound in 5 seconds</p></ion-label>
+        <ion-label class="ion-text-wrap"><h3>{{ 'Test azan' | translate }}</h3><p>{{ 'Plays the Fajr azan sound in 5 seconds' | translate }}</p></ion-label>
     </ion-item>
     <ion-list lines="none">
         <ion-item color="light" lines="none">{{ 'Quran Settings' | translate }}</ion-item>
@@ -141,7 +143,7 @@
         {{ReciterName}}
     </ion-item>
     <ion-list lines="none">
-        <ion-item color="light" lines="none">Others</ion-item>
+        <ion-item color="light" lines="none">{{ 'Others' | translate }}</ion-item>
     </ion-list>
     <!--<ion-item lines="none" (click)="goContact()">
         <ion-icon name="mail" slot="start"></ion-icon>
@@ -161,7 +163,7 @@
     </ion-item>
     <ion-item lines="none" (click)="goSupport()">
         <ion-icon name="list" slot="start"></ion-icon>
-        Privacy Policy
+        {{ 'Privacy Policy' | translate }}
     </ion-item>
     <ion-item lines="none">
         <ion-label>
@@ -169,5 +171,6 @@
         </ion-label>
     </ion-item>
     
+  </ng-container>
 </ion-content>
 <!-- Content Section End -->

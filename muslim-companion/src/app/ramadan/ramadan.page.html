@@ -11,32 +11,31 @@
     </div>
 
     <div class="today">
-      <div><div class="k">Sehri ends</div><div class="v">{{ todaySehri }}</div></div>
-      <div><div class="k">Iftar</div><div class="v">{{ todayIftar }}</div></div>
+      <div><div class="k">{{ 'Sehri ends' | translate }}</div><div class="v">{{ todaySehri }}</div></div>
+      <div><div class="k">{{ 'Iftar' | translate }}</div><div class="v">{{ todayIftar }}</div></div>
     </div>
   </section>
 
   <section class="app-card table">
-    <div class="app-card-title"><ion-icon name="calendar-outline"></ion-icon> Ramadan {{ hijriYear }} timetable</div>
+    <div class="app-card-title"><ion-icon name="calendar-outline"></ion-icon> {{ 'ramadan.timetable' | translate: { year: lang.num(hijriYear) } }}</div>
     <div class="head">
-      <span>Roza</span><span>Date</span><span>Sehri</span><span>Iftar</span>
+      <span>{{ 'Roza' | translate }}</span><span>{{ 'Date' | translate }}</span><span>{{ 'Sehri' | translate }}</span><span>{{ 'Iftar' | translate }}</span>
     </div>
     <div class="day" *ngFor="let d of days" [class.today]="d.today" [class.past]="d.past">
-      <span class="roza">{{ d.roza }}</span>
-      <span class="date">{{ d.weekday }}, {{ d.date }}<small>{{ d.dateBn }}</small></span>
+      <span class="roza">{{ lang.num(d.roza) }}</span>
+      <span class="date">{{ d.weekday }}, {{ d.date }}<small *ngIf="d.dateBn">{{ d.dateBn }}</small></span>
       <span>{{ d.sehri }}</span>
       <span>{{ d.iftar }}</span>
     </div>
-    <p class="note">Sehri ends at Fajr; Iftar is at Maghrib. Dates follow the Hijri adjustment in Settings
-      — confirm the start of Ramadan with your local moon-sighting announcement.</p>
+    <p class="note">{{ 'ramadan.note' | translate }}</p>
   </section>
 
   <section class="app-card dua" *ngFor="let d of duas">
-    <div class="app-card-title"><ion-icon name="hand-left-outline"></ion-icon> {{ d.title }}</div>
+    <div class="app-card-title"><ion-icon name="hand-left-outline"></ion-icon> {{ d.title | translate }}</div>
     <p class="arabic" dir="rtl">{{ d.arabic }}</p>
-    <p class="bn">{{ d.bangla }}</p>
-    <p class="en">{{ d.english }}</p>
-    <p class="src">{{ d.source }}</p>
+    <p class="bn" *ngIf="lang.bn">{{ d.bangla }}</p>
+    <p class="en" *ngIf="!lang.bn">{{ d.key | translate }}</p>
+    <p class="src">{{ d.book | translate }} {{ lang.num(d.number) }}</p>
   </section>
   <div style="height: 24px"></div>
 </ion-content>

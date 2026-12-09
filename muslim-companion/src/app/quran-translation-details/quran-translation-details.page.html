@@ -37,7 +37,7 @@
   </ion-grid>
   <ion-item>
     <ion-icon name="search" slot="start"></ion-icon>
-    <ion-label style="text-transform: none">Search Verses</ion-label>
+    <ion-label style="text-transform: none">{{ 'Search Verses' | translate }}</ion-label>
     <ion-select [(ngModel)]="filterVerse" (ionChange)="searchVerse($event)">
       <ion-select-option *ngFor="let item of dataList?.chapter" value="{{item.verse}}">{{item.verse}}</ion-select-option>
     </ion-select>

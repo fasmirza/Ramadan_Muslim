@@ -146,10 +146,9 @@ export class HomePage implements OnDestroy {
   /** Everything that changes once a day or with settings / location. */
   refresh() {
     const now = new Date();
-    const bn = this.lang.bn;
     this.today = this.prayer.timesFor(now);
-    this.topLine = this.dates.weekdayHijri(now, bn);
-    this.bottomLine = this.dates.gregorianBangla(now, bn);
+    this.topLine = this.dates.topLine(now);
+    this.bottomLine = this.dates.bottomLine(now);
     this.sunrise = this.prayer.formatTime(this.today.sunrise);
     this.sunset = this.prayer.formatTime(this.today.sunset);
 
@@ -160,9 +159,7 @@ export class HomePage implements OnDestroy {
       this.ramadanDay = this.lang.num(Math.round((midnight - ramadan[0].getTime()) / 86400000) + 1);
     } else if (ramadan.length) {
       this.daysToRamadan = this.lang.num(Math.round((ramadan[0].getTime() - midnight) / 86400000));
-      this.ramadanStarts = bn
-        ? this.dates.gregorianBangla(ramadan[0], true).split(',')[0]
-        : ramadan[0].toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+      this.ramadanStarts = this.dates.dayMonth(ramadan[0]);
     }
     this.sehriEnds = this.prayer.formatTime(this.today.fajr);
     this.iftarTime = this.prayer.formatTime(this.today.maghrib);
@@ -179,7 +176,7 @@ export class HomePage implements OnDestroy {
     const t = this.today;
     const current = this.prayer.currentPrayer(now);
     const next = this.prayer.nextPrayer(now);
-    const bn = this.lang.bn;
+    const t_ = (key: string) => this.lang.t(key);
 
     // Gauge: how far through the current prayer's time we are; before Dhuhr, the
     // sunrise→Dhuhr gap counts down to Dhuhr instead.
@@ -190,13 +187,13 @@ export class HomePage implements OnDestroy {
       end = current.end;
       this.gaugeTitle = this.prayer.prayerName(current.key, now);
       this.gaugeNext = this.prayer.prayerName(next.key, next.time);
-      this.gaugeLabel = bn ? 'শেষ হতে বাকি' : 'Time remaining';
+      this.gaugeLabel = t_('Time remaining');
     } else {
       start = t.sunrise;
       end = t.dhuhr;
       this.gaugeTitle = this.prayer.prayerName('dhuhr', now);
       this.gaugeNext = '';
-      this.gaugeLabel = bn ? 'শুরু হতে বাকি' : 'Starts in';
+      this.gaugeLabel = t_('Starts in');
     }
     const p = Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / (end.getTime() - start.getTime())));
     this.arcDone = p * ARC_LENGTH;
@@ -216,7 +213,7 @@ export class HomePage implements OnDestroy {
       key,
       name: this.prayer.prayerName(key, now),
       icon: ICONS[key],
-      range: `${this.prayer.formatTime(t[key])} - ${this.prayer.formatTime(ends[key])}`,
+      range: this.timeRange(t[key], ends[key]),
       current: current?.key === key && (key !== 'isha' || now >= t.isha),
       next: next.key === key && next.time.getDate() === now.getDate(),
       done: this.tracker.isDone(key, now),
@@ -226,24 +223,21 @@ export class HomePage implements OnDestroy {
 
     this.prohibitedNow = this.prayer.activeProhibited(now);
     this.prohibitedLeft = this.prohibitedNow ? countdown(this.prohibitedNow.end.getTime() - now.getTime()) : '';
-    const labels: Record<string, string> = bn
-      ? { sunrise: 'সূর্যোদয়', zawal: 'দুপুর (যাওয়াল)', sunset: 'সূর্যাস্ত' }
-      : { sunrise: 'Sunrise', zawal: 'Zawal (midday)', sunset: 'Sunset' };
     this.prohibited = this.prayer.prohibitedTimes(now).map(w => ({
-      label: labels[w.key],
-      range: `${this.prayer.formatTime(w.start)} - ${this.prayer.formatTime(w.end)}`,
+      label: this.prayer.prohibitedLabel(w.key),
+      range: this.timeRange(w.start, w.end),
       active: now >= w.start && now < w.end,
     }));
 
     if (now < t.fajr) {
-      this.fastingLabel = bn ? 'সাহরি শেষ হতে' : 'Sehri ends in';
+      this.fastingLabel = t_('Sehri ends in');
       this.fastingCountdown = countdown(t.fajr.getTime() - now.getTime());
     } else if (now < t.maghrib) {
-      this.fastingLabel = bn ? 'ইফতার হতে' : 'Iftar in';
+      this.fastingLabel = t_('Iftar in');
       this.fastingCountdown = countdown(t.maghrib.getTime() - now.getTime());
     } else {
       const tomorrow = this.prayer.timesFor(this.prayer.addDays(now, 1));
-      this.fastingLabel = bn ? 'পরের সাহরি শেষ হতে' : 'Next Sehri ends in';
+      this.fastingLabel = t_('Next Sehri ends in');
       this.fastingCountdown = countdown(tomorrow.fajr.getTime() - now.getTime());
     }
   }
@@ -279,9 +273,9 @@ export class HomePage implements OnDestroy {
     const t = this.today;
     const lines = PRAYER_KEYS.map(k => `${this.prayer.prayerName(k)}: ${this.prayer.formatTime(t[k])}`);
     await Share.share({
-      title: this.lang.pick('Prayer times', 'নামাজের সময়'),
+      title: this.lang.t('Prayer times'),
       text: `${this.topLine}\n${this.bottomLine}\n${this.prayer.location.name}\n\n${lines.join('\n')}`,
-      dialogTitle: this.lang.pick('Share prayer times', 'নামাজের সময় শেয়ার করুন'),
+      dialogTitle: this.lang.t('Share prayer times'),
     });
   }
 
@@ -291,7 +285,7 @@ export class HomePage implements OnDestroy {
     }
     await Share.share({
       text: `${this.hadith.text}\n\n— ${this.bookName(this.hadith.book)} ${this.hadith.number}`,
-      dialogTitle: this.lang.pick('Share hadith', 'হাদিস শেয়ার করুন'),
+      dialogTitle: this.lang.t('Share hadith'),
     });
   }
 
@@ -306,5 +300,11 @@ export class HomePage implements OnDestroy {
     } catch (e) {
       console.warn('AdMob init failed', e);
     }
+  }
+
+  /** "5:09 AM - 6:29 AM", each time bidi-isolated so the order stays right in RTL layouts. */
+  private timeRange(start: Date, end: Date): string {
+    const iso = (d: Date) => `\u2068${this.prayer.formatTime(d)}\u2069`;
+    return `${iso(start)} - ${iso(end)}`;
   }
 }

@@ -1,3 +1,4 @@
+import { TranslateService } from '@ngx-translate/core';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Share } from '@capacitor/share';
@@ -21,7 +22,7 @@ export class HadithChapterDetailsPage implements OnInit {
   error = false;
   showArabic = true;
 
-  constructor(public route: ActivatedRoute, public hadith: HadithService) {
+  constructor(public route: ActivatedRoute, public hadith: HadithService, private translate: TranslateService) {
     this.lang = hadith.language;
   }
 
@@ -67,7 +68,7 @@ export class HadithChapterDetailsPage implements OnInit {
   async share(h: Hadith) {
     await Share.share({
       text: `${h.text}\n\n— ${this.hadith.book(h.book)?.name} ${h.number}`,
-      dialogTitle: 'Share hadith',
+      dialogTitle: this.translate.instant('Share hadith'),
     });
   }
 }

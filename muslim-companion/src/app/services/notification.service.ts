@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications, LocalNotificationSchema } from '@capacitor/local-notifications';
 import { DatesService } from './dates.service';
+import { LangService } from './lang.service';
 import { HADITH_BOOKS, HadithService } from './hadith.service';
 import { PRAYER_KEYS, PRAYER_NAMES, PrayerKey, PrayerTimesService } from './prayer-times.service';
 
@@ -45,6 +46,7 @@ export class NotificationService {
     private prayer: PrayerTimesService,
     private dates: DatesService,
     private hadith: HadithService,
+    private lang: LangService,
   ) {}
 
   get settings(): NotificationSettings {
@@ -113,8 +115,8 @@ export class NotificationService {
     await LocalNotifications.schedule({
       notifications: [{
         id: 999999,
-        title: 'Test azan · الفجر',
-        body: 'This is how the azan notification will look and sound.',
+        title: `${this.lang.t('Test azan')} · الفجر`,
+        body: this.lang.t('This is how the azan notification will look and sound.'),
         channelId: `azan-${sound}`,
         schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true },
         isExactNotification: await this.exactAlarmsAllowed(),
@@ -153,6 +155,7 @@ export class NotificationService {
       return;
     }
     await this.createChannels();
+    await this.lang.ready();
 
     const pending = await LocalNotifications.getPending();
     if (pending.notifications.length) {
@@ -176,11 +179,11 @@ export class NotificationService {
         if (!cfg.enabled || times[key] <= now) {
           return;
         }
-        const name = key === 'dhuhr' && isFriday ? "Jumu'ah" : PRAYER_NAMES[key].en;
+        const name = this.prayer.prayerName(key, date);
         list.push({
           id: AZAN_ID + day * 10 + i,
-          title: `${name} ${PRAYER_NAMES[key].ar}`,
-          body: `It's time for ${name} prayer (${this.prayer.formatTime(times[key])}) · ${this.prayer.location.name}`,
+          title: this.lang.code === 'ar' ? name : `${name} · ${isFriday && key === 'dhuhr' ? 'الجمعة' : PRAYER_NAMES[key].ar}`,
+          body: this.lang.t('notif.prayer_body', { name, time: this.prayer.formatTime(times[key]), place: this.prayer.location.name }),
           channelId: `azan-${cfg.sound}`,
           schedule: { at: times[key], allowWhileIdle: true },
           extra: { route: '/tabs/prayer' },
@@ -193,8 +196,8 @@ export class NotificationService {
           if (at > now) {
             list.push({
               id: RAMADAN_ID + day * 10,
-              title: 'Sehri ends soon',
-              body: `Sehri ends at ${this.prayer.formatTime(times.fajr)} — ${settings.sehri.minutesBefore} minutes left.`,
+              title: this.lang.t('Sehri ends soon'),
+              body: this.lang.t('notif.sehri_body', { time: this.prayer.formatTime(times.fajr), n: this.lang.num(settings.sehri.minutesBefore) }),
               channelId: 'ramadan',
               schedule: { at, allowWhileIdle: true },
               extra: { route: '/tabs/ramadan' },
@@ -204,8 +207,8 @@ export class NotificationService {
         if (settings.iftar.enabled && times.maghrib > now) {
           list.push({
             id: RAMADAN_ID + day * 10 + 1,
-            title: "Iftar time · اللَّهُمَّ لَكَ صُمْتُ",
-            body: `It's time to break your fast (${this.prayer.formatTime(times.maghrib)}).`,
+            title: `${this.lang.t('Iftar time')} · اللَّهُمَّ لَكَ صُمْتُ`,
+            body: this.lang.t('notif.iftar_body', { time: this.prayer.formatTime(times.maghrib) }),
             channelId: 'ramadan',
             schedule: { at: times.maghrib, allowWhileIdle: true },
             extra: { route: '/tabs/ramadan' },
@@ -223,6 +226,13 @@ export class NotificationService {
       await LocalNotifications.schedule({ notifications: list });
     }
     console.log(`Scheduled ${list.length} notifications`);
+  }
+
+  private bookName(book: { name: string; nameBn: string; nameAr: string } | undefined, fallback: string): string {
+    if (!book) {
+      return fallback;
+    }
+    return this.lang.code === 'bn' ? book.nameBn : this.lang.code === 'ar' ? book.nameAr : book.name;
   }
 
   /** One "Hadith of the day" per day; days whose hadith can't be downloaded are skipped. */
@@ -244,7 +254,7 @@ export class NotificationService {
         const text = hadith.text.replace(/\s+/g, ' ');
         result.push({
           id: HADITH_ID + day,
-          title: `Hadith of the day · ${book?.name || hadith.book} ${hadith.number}`,
+          title: `${this.lang.t('Hadith of the day')} · ${this.bookName(book, hadith.book)} ${this.lang.num(hadith.number)}`,
           body: text.length > 120 ? text.slice(0, 117) + '…' : text,
           largeBody: text,
           channelId: 'daily-hadith',

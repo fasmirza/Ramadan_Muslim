@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AppConfig, APP_CONFIG } from './app.config';
 import { LanguageService } from './services/language.service';
 import { Constants } from './models/language-constant';
+import { APP_LANGUAGES } from './services/lang.service';
 import { Storage } from '@ionic/storage-angular';
 import { App } from '@capacitor/app';
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -43,6 +44,8 @@ export class AppComponent {
     this.languageService.getLanguageObservable().subscribe(value => {
       this.navCtrl.navigateRoot(['./']);
       this.globalize(value);
+      // Notification texts are written at scheduling time, so redo them in the new language.
+      this.notifications.reschedule();
     });
   }
 
@@ -104,16 +107,9 @@ export class AppComponent {
   }
 
   setDirectionAccordingly(lang: string) {
-    switch (lang) {
-      case 'ar': {
-        this.rtlSide = "rtl";
-        break;
-      }
-      default: {
-        this.rtlSide = "ltr";
-        break;
-      }
-    }
+    this.rtlSide = APP_LANGUAGES.find(l => l.code === lang)?.rtl ? "rtl" : "ltr";
+    document.documentElement.dir = this.rtlSide;
+    document.documentElement.lang = lang || "en";
   }
 
   async setStorage(){

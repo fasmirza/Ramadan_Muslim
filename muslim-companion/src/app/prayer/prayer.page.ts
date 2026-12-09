@@ -4,6 +4,7 @@ import { ToastController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 import { countdown } from '../services/countdown';
 import { DatesService } from '../services/dates.service';
+import { LangService } from '../services/lang.service';
 import { NotificationService } from '../services/notification.service';
 import {
   CALCULATION_METHODS,
@@ -17,7 +18,6 @@ interface Row {
   key: PrayerKey | 'sunrise';
   name: string;
   nameAr: string;
-  nameBn: string;
   time: string;
   ends: string;
   active: boolean;
@@ -33,10 +33,10 @@ interface Row {
 export class PrayerPage implements OnDestroy {
   day = new Date();
   isToday = true;
-  englishDate = '';
+  localDate = '';
   banglaDate = '';
   hijriArabic = '';
-  hijriBangla = '';
+  hijriLocal = '';
   locationName = '';
   methodLabel = '';
   rows: Row[] = [];
@@ -53,6 +53,7 @@ export class PrayerPage implements OnDestroy {
     public notifications: NotificationService,
     private router: Router,
     private toast: ToastController,
+    private lang: LangService,
   ) {
     this.subs.push(this.prayer.location$.subscribe(loc => {
       this.locationName = loc.name;
@@ -94,7 +95,7 @@ export class PrayerPage implements OnDestroy {
     await this.notifications.saveSettings(settings);
     row.azanOn = settings.azan[row.key].enabled;
     const t = await this.toast.create({
-      message: `${row.name} azan ${row.azanOn ? 'on' : 'off'}`,
+      message: this.lang.t(row.azanOn ? 'prayer.azan_on' : 'prayer.azan_off', { name: row.name }),
       duration: 1500,
       position: 'bottom',
     });
@@ -109,12 +110,15 @@ export class PrayerPage implements OnDestroy {
     const now = new Date();
     const d = this.day;
     this.isToday = d.toDateString() === now.toDateString();
-    this.englishDate = this.dates.englishDate(d);
-    this.banglaDate = this.dates.banglaDate(d);
+    const lang = this.lang.code;
+    this.localDate = this.dates.localDate(d);
     this.hijriArabic = this.dates.hijriArabic(d);
-    this.hijriBangla = this.dates.hijriBangla(d);
+    // The Arabic line already shows the Hijri date for Arabic.
+    this.hijriLocal = lang === 'ar' ? '' : this.dates.hijriLocal(d);
+    // Bangla calendar for Bangla and English (the app's home audience is Bangladesh).
+    this.banglaDate = lang === 'bn' || lang === 'en' ? this.dates.banglaDate(d) : '';
     this.methodLabel = (CALCULATION_METHODS.find(m => m.key === this.prayer.settings.method)?.label || this.prayer.settings.method)
-      + ' · Asr: ' + (this.prayer.settings.madhab === 'hanafi' ? 'Hanafi' : "Shafi'i");
+      + ' · ' + this.lang.t('Asr') + ': ' + this.lang.t(this.prayer.settings.madhab === 'hanafi' ? 'Hanafi' : "Shafi'i");
 
     const t = this.prayer.timesFor(d);
     const current = this.isToday ? this.prayer.currentPrayer(now) : null;
@@ -134,9 +138,8 @@ export class PrayerPage implements OnDestroy {
       const jumuah = key === 'dhuhr' && isFriday;
       this.rows.push({
         key,
-        name: jumuah ? "Jumu'ah" : PRAYER_NAMES[key].en,
+        name: this.prayer.prayerName(key, d),
         nameAr: jumuah ? 'الجمعة' : PRAYER_NAMES[key].ar,
-        nameBn: jumuah ? 'জুমা' : PRAYER_NAMES[key].bn,
         time: this.prayer.formatTime(t[key]),
         ends: this.prayer.formatTime(ends[key]),
         active: current?.key === key,
@@ -146,9 +149,8 @@ export class PrayerPage implements OnDestroy {
       if (key === 'fajr') {
         this.rows.push({
           key: 'sunrise',
-          name: 'Sunrise',
+          name: this.prayer.prayerName('sunrise'),
           nameAr: 'الشروق',
-          nameBn: 'সূর্যোদয়',
           time: this.prayer.formatTime(t.sunrise),
           ends: '',
           active: false,
@@ -158,8 +160,8 @@ export class PrayerPage implements OnDestroy {
     });
 
     this.prohibited = this.prayer.prohibitedTimes(d).map(w => ({
-      label: w.label,
-      range: `${this.prayer.formatTime(w.start)} – ${this.prayer.formatTime(w.end)}`,
+      label: this.prayer.prohibitedLabel(w.key),
+      range: `\u2068${this.prayer.formatTime(w.start)}\u2069 – \u2068${this.prayer.formatTime(w.end)}\u2069`,
       active: this.isToday && now >= w.start && now < w.end,
     }));
     this.tickCountdown();
@@ -168,8 +170,7 @@ export class PrayerPage implements OnDestroy {
   private tickCountdown() {
     const now = new Date();
     const next = this.prayer.nextPrayer(now);
-    const jumuah = next.key === 'dhuhr' && now.getDay() === 5;
-    this.nextName = jumuah ? "Jumu'ah" : PRAYER_NAMES[next.key].en;
+    this.nextName = this.prayer.prayerName(next.key, next.time);
     this.nextCountdown = countdown(next.time.getTime() - now.getTime());
     // Roll the highlighted row over when a prayer starts.
     if (this.isToday) {

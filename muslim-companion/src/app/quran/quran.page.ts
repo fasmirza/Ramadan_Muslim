@@ -2,6 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonSearchbar } from '@ionic/angular';
 import { JUZS, JuzInfo, SURAHS, SurahInfo } from '../services/datas/surahs';
+import { SURAH_MEANINGS } from '../services/datas/surah-meanings';
 import { LangService } from '../services/lang.service';
 
 interface QuickLink {
@@ -42,11 +43,14 @@ export class QuranPage {
   }
 
   meaning(s: SurahInfo): string {
-    return this.lang.bn ? s.bn : s.en;
+    if (this.lang.bn) {
+      return s.bn;
+    }
+    return SURAH_MEANINGS[this.lang.code]?.[s.n - 1] || s.en;
   }
 
   place(s: SurahInfo): string {
-    return s.makki ? this.lang.pick('Makki', 'মাক্কী') : this.lang.pick('Madani', 'মাদানী');
+    return this.lang.t(s.makki ? 'Makki' : 'Madani');
   }
 
   toggleSearch() {
