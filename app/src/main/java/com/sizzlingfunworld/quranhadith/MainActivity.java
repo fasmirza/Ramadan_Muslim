@@ -1,43 +1,79 @@
 package com.sizzlingfunworld.quranhadith;
 
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
-import android.view.ViewTreeObserver;
+import android.view.ViewGroup;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    private static final long COVER_CHECK_MS = 50;
+    private static final long COVER_LIMIT_MS = 15000;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(RecitationPlugin.class);
+        registerPlugin(DisplayPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        showLogoUntilPageIsDrawn();
+        createVibratingChannel();
+        if (savedInstanceState == null && bridge != null) {
+            coverUntilPageIsDrawn();
+        }
+    }
+
+    /** Reminders that vibrate without a sound. Capacitor's own channels can't be made silent. */
+    private void createVibratingChannel() {
+        NotificationChannel channel = new NotificationChannel("dhikr-vibrate", "Dhikr reminder (vibration)", NotificationManager.IMPORTANCE_HIGH);
+        channel.setSound(null, null);
+        channel.enableVibration(true);
+        channel.setVibrationPattern(new long[] { 0, 500, 250, 500, 250, 500 });
+        getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
     /**
-     * Between Android's splash and the first web frame the WebView is blank, so it is transparent
-     * (capacitor.config.ts) with the splash picture behind it. Not set as the window background:
-     * Capacitor's SystemBars plugin repaints that.
+     * The WebView is blank between Android's splash and the first web frame, so this keeps the
+     * splash picture over it. The web splash starts with the same picture, so the change doesn't show.
+     * A view, because the splash library and Capacitor both repaint the backgrounds behind the WebView.
      */
-    private void showLogoUntilPageIsDrawn() {
-        View content = findViewById(android.R.id.content);
-        content.setBackgroundResource(R.drawable.splash);
-        // Nothing is drawn while Android's splash is up, so count from the first real draw.
-        content.getViewTreeObserver().addOnDrawListener(new ViewTreeObserver.OnDrawListener() {
-            private boolean drawn;
+    private void coverUntilPageIsDrawn() {
+        ViewGroup content = findViewById(android.R.id.content);
+        View cover = new View(this);
+        cover.setBackgroundResource(R.drawable.splash);
+        content.addView(cover);
+        removeWhenDrawn(content, cover, SystemClock.uptimeMillis() + COVER_LIMIT_MS);
+    }
 
-            @Override
-            public void onDraw() {
-                if (drawn) {
-                    return;
-                }
-                drawn = true;
-                // A listener can't remove itself during onDraw.
-                content.post(() -> content.getViewTreeObserver().removeOnDrawListener(this));
-                // By then the web splash, which looks the same, has long covered it.
-                content.postDelayed(() -> content.setBackground(null), 8000);
+    /** Asks the page, which sets this flag from its first frames (muslim-companion/src/assets/splash.js). */
+    private void removeWhenDrawn(ViewGroup content, View cover, long limit) {
+        content.postDelayed(() -> {
+            if (isDestroyed()) {
+                return;
             }
-        });
+            WebView web = bridge.getWebView();
+            if (SystemClock.uptimeMillis() > limit) {
+                content.removeView(cover);
+                return;
+            }
+            // A hung page never answers, so don't rely on the callback to reach the limit.
+            boolean[] removed = { false };
+            web.evaluateJavascript("window.splashDrawn === true", drawn -> {
+                if ("true".equals(drawn)) {
+                    removed[0] = true;
+                    // The frame still has to reach the screen.
+                    content.postDelayed(() -> content.removeView(cover), 400);
+                }
+            });
+            content.postDelayed(() -> {
+                if (!removed[0]) {
+                    removeWhenDrawn(content, cover, limit);
+                }
+            }, COVER_CHECK_MS);
+        }, COVER_CHECK_MS);
     }
 }

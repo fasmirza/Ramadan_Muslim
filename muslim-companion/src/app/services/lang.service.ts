@@ -32,10 +32,20 @@ export const APP_LANGUAGES: AppLanguage[] = [
   { code: 'sw', name: 'Kiswahili (Swahili)', locale: 'sw-KE' },
 ];
 
-/** The chosen app language code (Others → App language); English when unset or unknown. */
+const known = (code: string | null) => APP_LANGUAGES.some(l => l.code === code);
+
+/** The phone's language if the app has it, otherwise English. assets/splash.js does the same. */
+function deviceLang(): string {
+  const code = (navigator.language || '').toLowerCase().split(/[-_]/)[0];
+  // Old Android versions call Indonesian "in".
+  const lang = code === 'in' ? 'id' : code;
+  return known(lang) ? lang : 'en';
+}
+
+/** The app language: the one chosen in Others → App language, or else the phone's. */
 export function appLang(): string {
-  const code = localStorage.getItem(Constants.KEY_DEFAULT_LANGUAGE);
-  return APP_LANGUAGES.some(l => l.code === code) ? code : 'en';
+  const chosen = localStorage.getItem(Constants.KEY_DEFAULT_LANGUAGE);
+  return known(chosen) ? chosen : deviceLang();
 }
 
 export function appLanguage(): AppLanguage {

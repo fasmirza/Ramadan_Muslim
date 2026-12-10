@@ -111,13 +111,13 @@ export class PrayerPage implements OnDestroy {
     const d = this.day;
     this.isToday = d.toDateString() === now.toDateString();
     const lang = this.lang.code;
-    this.localDate = this.dates.localDate(d);
+    this.localDate = this.dates.localDate(this.prayer.calendarDay(d));
     this.hijriArabic = this.dates.hijriArabic(d);
     // The Arabic line already shows the Hijri date for Arabic.
     this.hijriLocal = lang === 'ar' ? '' : this.dates.hijriLocal(d);
     // Bangla calendar for Bangla and English (the app's home audience is Bangladesh).
     this.banglaDate = lang === 'bn' || lang === 'en' ? this.dates.banglaDate(d) : '';
-    this.methodLabel = (CALCULATION_METHODS.find(m => m.key === this.prayer.settings.method)?.label || this.prayer.settings.method)
+    this.methodLabel = (CALCULATION_METHODS.find(m => m.key === this.prayer.method)?.label || this.prayer.method)
       + ' · ' + this.lang.t('Asr') + ': ' + this.lang.t(this.prayer.settings.madhab === 'hanafi' ? 'Hanafi' : "Shafi'i");
 
     const t = this.prayer.timesFor(d);

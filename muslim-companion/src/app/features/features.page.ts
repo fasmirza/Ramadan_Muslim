@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { LangService } from '../services/lang.service';
-import { PRAYER_KEYS } from '../services/prayer-times.service';
-import { TrackerService } from '../services/tracker.service';
+import { AmalService } from '../services/amal.service';
 
 interface Tile {
   label: string;
@@ -17,7 +16,7 @@ interface Tile {
 })
 export class FeaturesPage {
   doneCount = 0;
-  total = PRAYER_KEYS.length;
+  total = this.amal.total;
 
   readonly knowledge: Tile[] = [
     { label: 'Quran', icon: 'book', route: '/tabs/quran' },
@@ -26,6 +25,8 @@ export class FeaturesPage {
     { label: 'Duas', icon: 'hand-left', route: '/tabs/duas' },
     { label: 'Translation', icon: 'language', route: '/quran-translation' },
     { label: 'Juzz', icon: 'albums', route: '/juz' },
+    { label: 'Ruqyah', icon: 'medkit', route: '/ruqyah' },
+    { label: 'Selected articles', icon: 'document-text', route: '/articles/selected' },
   ];
 
   readonly tools: Tile[] = [
@@ -34,15 +35,35 @@ export class FeaturesPage {
     { label: 'Qibla', icon: 'compass', route: '/qibla' },
     { label: 'Tasbih', icon: 'radio-button-on', route: '/tasbah' },
     { label: 'Mosques', icon: 'business', route: '/mosque' },
+    { label: 'Qaza tracker', icon: 'checkbox', route: '/qaza' },
+    { label: 'Zakat', icon: 'wallet', route: '/zakat' },
+    { label: 'Umrah guide', icon: 'cube', route: '/umrah' },
+    { label: 'Islamic lectures', icon: 'play-circle', route: '/lectures' },
     { label: 'Hijrah', icon: 'calendar', route: '/hijra' },
     { label: 'Quran Audio', icon: 'headset', route: '/quran-audio' },
     { label: 'Settings', icon: 'settings', route: '/tabs/settings' },
   ];
 
-  constructor(private router: Router, private tracker: TrackerService, public lang: LangService) {}
+  readonly reminders: Tile[] = [
+    { label: 'Durood reminder', icon: 'heart', route: '/reminders' },
+    { label: 'Istighfar reminder', icon: 'refresh-circle', route: '/reminders' },
+    { label: 'Daily notification', icon: 'notifications', route: '/reminders' },
+    { label: 'Vibrating notification', icon: 'phone-portrait', route: '/reminders' },
+  ];
+
+  readonly blog: Tile[] = [
+    { label: 'Lessons from the Quran', icon: 'book', route: '/articles/quran' },
+    { label: 'Ramadan diet', icon: 'restaurant', route: '/articles/diet' },
+    { label: 'Articles', icon: 'newspaper', route: '/articles/selected' },
+    { label: 'Sunnah deeds', icon: 'leaf', route: '/articles/sunnah' },
+    { label: 'Questions and answers', icon: 'help-circle', route: '/articles/masail' },
+    { label: 'Common mistakes', icon: 'alert-circle', route: '/articles/mistakes' },
+  ];
+
+  constructor(private router: Router, private amal: AmalService, public lang: LangService) {}
 
   ionViewWillEnter() {
-    this.doneCount = this.tracker.countDone();
+    this.doneCount = this.amal.countDone();
   }
 
   get percent(): number {

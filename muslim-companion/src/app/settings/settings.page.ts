@@ -17,6 +17,7 @@ import { RestApiProvider } from '../services/rest_api.provider';
 import { Storage } from '@ionic/storage-angular';
 import { ToastController } from '@ionic/angular';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { DisplayService } from '../services/display.service';
 import { DatesService } from '../services/dates.service';
 import { RecitationService } from '../services/recitation.service';
 import { LangService } from '../services/lang.service';
@@ -46,7 +47,6 @@ export class SettingsPage implements OnInit {
   public relative_path = "abdurrahmaan_as-sudays";
   public reciterId: any;
   public recitalImage: any;
-  public themenote: any;
   public color = "#3A7CA5";
   public name = "Ocean";
   public languageName = "English"
@@ -62,7 +62,6 @@ export class SettingsPage implements OnInit {
   notif: NotificationSettings;
   notifPermission = true;
   exactAllowed = true;
-  locating = false;
   hijriAdjust = 0;
   hijriPreview = '';
   hadithLang: HadithLang;
@@ -80,6 +79,7 @@ export class SettingsPage implements OnInit {
     private toast: ToastController,
     public lang: LangService,
     public recitation: RecitationService,
+    public display: DisplayService,
     translate: TranslateService) {
       translate.onLangChange.subscribe(() => {
         this.hijriPreview = this.dates.hijriLocal();
@@ -111,11 +111,8 @@ export class SettingsPage implements OnInit {
     await this.notifications.openExactAlarmSetting();
   }
 
-  async refreshLocation() {
-    this.locating = true;
-    await this.prayer.refreshLocation();
-    this.locating = false;
-    this.reschedule();
+  go(route: string) {
+    this.router.navigate([route]);
   }
 
   reschedule() {
@@ -172,7 +169,6 @@ export class SettingsPage implements OnInit {
 
   async ngOnInit(){
     await this.storage.create();
-    this.isThemeDark();
 
     setInterval(() => {
       if (localStorage.getItem("languageName")) {
@@ -233,26 +229,9 @@ export class SettingsPage implements OnInit {
     this.router.navigate(['/language-app'])
   }
 
-  ionViewWillEnter(){
-    setTimeout(() => {
-      this.isThemeDark();
-     }, 3000); 
-  }
-
-  updateDarkMode(event: any){
-    if(event.detail.checked){
-      localStorage.setItem("themenote", this.themenote);
-      document.body.setAttribute('color-theme', 'dark');
-      event.stopImmediatePropagation();
-      event.stopPropagation();
-      event.preventDefault();
-    } else {
-      localStorage.removeItem("themenote");
-      document.body.setAttribute('color-theme', 'light');
-      event.stopImmediatePropagation();
-      event.stopPropagation();
-      event.preventDefault();
-    }
+  ionViewWillEnter() {
+    // The Reminders page saves here too.
+    this.notif = this.notifications.settings;
   }
 
   async pickColor() {
@@ -262,17 +241,6 @@ export class SettingsPage implements OnInit {
       initialBreakpoint: 0.5
     });
     await modal.present();
-  }
-
-  // toggle check for theme
-  isThemeDark(){
-    var themenote = localStorage.getItem('themenote');
-    if (themenote === null) {
-        //console.log('was null setting to false');
-        this.themenote = false;
-      } else {
-        this.themenote = JSON.parse(themenote)
-      }
   }
 
   goReciter(){

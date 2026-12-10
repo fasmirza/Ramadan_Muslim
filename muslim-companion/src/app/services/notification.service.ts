@@ -17,10 +17,19 @@ export const AZAN_SOUNDS: { key: AzanSound; label: string }[] = [
 
 export interface NotificationSettings {
   azan: Record<PrayerKey, { enabled: boolean; sound: AzanSound }>;
+  /** A heads-up before each prayer whose azan is on. */
+  reminder: { enabled: boolean; minutesBefore: number };
   hadith: { enabled: boolean; time: string };
   /** Ramadan only: a Sehri reminder before Fajr and an Iftar alert at Maghrib. */
   sehri: { enabled: boolean; minutesBefore: number };
   iftar: { enabled: boolean };
+  /** Through the day, every so many hours. */
+  durood: { enabled: boolean; every: number };
+  istighfar: { enabled: boolean; every: number };
+  /** An evening nudge to look at the day's deeds. */
+  daily: { enabled: boolean; time: string };
+  /** Dhikr reminders vibrate instead of making a sound. */
+  vibrate: boolean;
 }
 
 const SETTINGS_KEY = 'notificationSettings';
@@ -31,9 +40,15 @@ const DAYS_AHEAD = 10;
 const AZAN_ID = 100000;
 const HADITH_ID = 200000;
 const RAMADAN_ID = 300000;
+const REMINDER_ID = 400000;
+const DHIKR_ID = 500000;
+
+/** Dhikr reminders come between these hours. */
+const DHIKR_FROM = 9;
+const DHIKR_TO = 21;
 
 /**
- * Azan, daily-hadith and Ramadan notifications, scheduled on the device with
+ * Azan, prayer-reminder, daily-hadith and Ramadan notifications, scheduled on the device with
  * @capacitor/local-notifications (no server needed). Android only keeps alarms that are
  * scheduled, so this re-schedules the next {@link DAYS_AHEAD} days whenever the app opens.
  */
@@ -58,9 +73,14 @@ export class NotificationService {
         maghrib: { enabled: true, sound: 'azan1' },
         isha: { enabled: true, sound: 'azan1' },
       },
+      reminder: { enabled: true, minutesBefore: 15 },
       hadith: { enabled: true, time: '08:00' },
       sehri: { enabled: true, minutesBefore: 30 },
       iftar: { enabled: true },
+      durood: { enabled: false, every: 3 },
+      istighfar: { enabled: false, every: 3 },
+      daily: { enabled: false, time: '20:00' },
+      vibrate: false,
     };
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
@@ -78,6 +98,13 @@ export class NotificationService {
   saveSettings(settings: NotificationSettings) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     return this.reschedule();
+  }
+
+  async hasPermission(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) {
+      return false;
+    }
+    return (await LocalNotifications.checkPermissions()).display === 'granted';
   }
 
   /** Asks for notification permission. Returns true when granted. */
@@ -172,7 +199,7 @@ export class NotificationService {
     for (let day = 0; day < DAYS_AHEAD; day++) {
       const date = this.prayer.addDays(now, day);
       const times = this.prayer.timesFor(date);
-      const isFriday = date.getDay() === 5;
+      const isFriday = times.date.getDay() === 5;
 
       PRAYER_KEYS.forEach((key, i) => {
         const cfg = settings.azan[key];
@@ -190,7 +217,29 @@ export class NotificationService {
         });
       });
 
-      if (this.dates.isRamadan(date)) {
+      const ramadan = this.dates.isRamadan(times.date);
+      if (settings.reminder.enabled) {
+        const minutes = settings.reminder.minutesBefore;
+        PRAYER_KEYS.forEach((key, i) => {
+          const at = new Date(times[key].getTime() - minutes * 60000);
+          // In Ramadan the Sehri reminder already comes before Fajr.
+          const sehriCovers = key === 'fajr' && ramadan && settings.sehri.enabled;
+          if (!settings.azan[key].enabled || at <= now || sehriCovers) {
+            return;
+          }
+          const name = this.prayer.prayerName(key, date);
+          list.push({
+            id: REMINDER_ID + day * 10 + i,
+            title: this.lang.t('notif.reminder_title', { name, n: this.lang.num(minutes) }),
+            body: this.lang.t('notif.reminder_body', { name, time: this.prayer.formatTime(times[key]) }),
+            channelId: 'prayer-reminder',
+            schedule: { at, allowWhileIdle: true },
+            extra: { route: '/tabs/prayer' },
+          });
+        });
+      }
+
+      if (ramadan) {
         if (settings.sehri.enabled) {
           const at = new Date(times.fajr.getTime() - settings.sehri.minutesBefore * 60000);
           if (at > now) {
@@ -221,11 +270,41 @@ export class NotificationService {
       list.push(...(await this.hadithNotifications(now, settings.hadith.time)));
     }
 
+    list.push(...this.dhikrNotifications(settings));
+
     list.forEach(n => (n.isExactNotification = exact && n.channelId !== 'daily-hadith'));
     if (list.length) {
       await LocalNotifications.schedule({ notifications: list });
     }
     console.log(`Scheduled ${list.length} notifications`);
+  }
+
+  /** Durood, istighfar and daily reminders. These repeat by themselves, even if the app stays closed. */
+  private dhikrNotifications(settings: NotificationSettings): LocalNotificationSchema[] {
+    const channelId = settings.vibrate ? 'dhikr-vibrate' : 'dhikr';
+    const list: LocalNotificationSchema[] = [];
+    const add = (title: string, body: string, hour: number, minute: number, route: string) => list.push({
+      id: DHIKR_ID + list.length,
+      title, body, channelId,
+      schedule: { on: { hour, minute }, allowWhileIdle: true },
+      extra: { route },
+    });
+    const through = (every: number, minute: number, title: string, body: string) => {
+      for (let hour = DHIKR_FROM; hour <= DHIKR_TO; hour += every) {
+        add(title, body, hour, minute, '/amal');
+      }
+    };
+    if (settings.durood.enabled) {
+      through(settings.durood.every, 0, this.lang.t('Durood'), 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ');
+    }
+    if (settings.istighfar.enabled) {
+      through(settings.istighfar.every, 30, this.lang.t('Istighfar'), 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ');
+    }
+    if (settings.daily.enabled) {
+      const [h, m] = settings.daily.time.split(':').map(Number);
+      add(this.lang.t('Small deeds, done regularly'), this.lang.t('notif.daily_body'), h, m, '/amal');
+    }
+    return list;
   }
 
   private bookName(book: { name: string; nameBn: string; nameAr: string } | undefined, fallback: string): string {
@@ -278,6 +357,8 @@ export class NotificationService {
     await LocalNotifications.createChannel({ id: 'azan-azan2', name: 'Azan (Azan 2)', importance: 5, sound: 'azan2.mp3', vibration: true, visibility: 1 });
     await LocalNotifications.createChannel({ id: 'azan-default', name: 'Azan (phone tone)', importance: 4, vibration: true, visibility: 1 });
     await LocalNotifications.createChannel({ id: 'azan-silent', name: 'Azan (silent)', importance: 2, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'prayer-reminder', name: 'Prayer reminder', importance: 4, vibration: true, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'dhikr', name: 'Dhikr reminder', importance: 3, visibility: 1 });
     await LocalNotifications.createChannel({ id: 'ramadan', name: 'Sehri & Iftar', importance: 4, vibration: true, visibility: 1 });
     await LocalNotifications.createChannel({ id: 'daily-hadith', name: 'Hadith of the day', importance: 3, visibility: 1 });
   }

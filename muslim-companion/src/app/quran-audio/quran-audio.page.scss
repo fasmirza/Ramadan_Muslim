@@ -64,7 +64,11 @@ button { background: none; color: inherit; font: inherit; }
 
 .empty { text-align: center; color: var(--app-text-muted); }
 
+/* Same colour as the page, so the player's rounded corners blend in. */
+ion-footer { background: var(--app-page-bg); }
+
 .player {
+  .name { color: var(--app-ink); }
   padding: 14px 18px calc(env(safe-area-inset-bottom) + 12px);
   background: var(--app-card-bg);
   border-radius: 22px 22px 0 0;

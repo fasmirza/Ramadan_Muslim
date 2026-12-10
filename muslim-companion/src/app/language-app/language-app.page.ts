@@ -12,6 +12,7 @@ import { Component, Inject } from '@angular/core';
 import { NavController } from '@ionic/angular';
 import { APP_CONFIG, AppConfig } from '../app.config';
 import { Constants } from '../models/language-constant';
+import { appLang } from '../services/lang.service';
 import { LanguageService } from '../services/language.service';
 
 @Component({
@@ -30,9 +31,7 @@ export class LanguageAppPage {
     private languageService: LanguageService) {
     // get default language
     this.languages = this.config.availableLanguages;
-    this.defaultLanguageCode = config.availableLanguages[0].code;
-    let defaultLang = window.localStorage.getItem(Constants.KEY_DEFAULT_LANGUAGE);
-    if (defaultLang) this.defaultLanguageCode = defaultLang;
+    this.defaultLanguageCode = appLang();
   }
     back(){
       this.navCtrl.back()
@@ -45,8 +44,9 @@ export class LanguageAppPage {
 
     //Confirm and save the language locally
     languageConfirm() {
-      this.languageService.setLanguageData(this.defaultLanguageCode);
+      // Stored first: the listeners read it.
       window.localStorage.setItem(Constants.KEY_DEFAULT_LANGUAGE, this.defaultLanguageCode);
+      this.languageService.setLanguageData(this.defaultLanguageCode);
       this.navCtrl.back();
     }
 }

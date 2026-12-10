@@ -34,6 +34,16 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
 
+        <!-- Quran recitation that goes on in the background -->
+        <service
+            android:name=".RecitationService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
         <!-- Required by @capacitor-community/admob, or the app crashes on launch.
              This is Google's official TEST App ID; replace it with your own
              AdMob App ID (ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY) before release. -->
@@ -45,6 +55,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- RecitationService -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- @capacitor/geolocation: Qibla direction and prayer times -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

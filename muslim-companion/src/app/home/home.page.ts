@@ -14,6 +14,8 @@ import {
   PrayerTimesService,
   TimeWindow,
 } from '../services/prayer-times.service';
+import { AmalService, DEEDS } from '../services/amal.service';
+import { DisplayService, HomeCard } from '../services/display.service';
 import { TrackerService } from '../services/tracker.service';
 
 interface PrayerRow {
@@ -48,7 +50,9 @@ export class HomePage implements OnDestroy {
   topLine = '';
   bottomLine = '';
   locationName = '';
-  locating = false;
+  /** The prohibited window whose banner the user closed. */
+  bannerClosed = '';
+  readonly quickDeeds = DEEDS[1].deeds.filter(d => ['quran', 'durood', 'istighfar', 'morning'].includes(d.key));
   sunrise = '';
   sunset = '';
 
@@ -95,6 +99,8 @@ export class HomePage implements OnDestroy {
     public hadithService: HadithService,
     public tracker: TrackerService,
     public lang: LangService,
+    public display: DisplayService,
+    public amal: AmalService,
   ) {
     this.hadithLang = this.hadithService.language;
     this.subs.push(this.prayer.location$.subscribe(loc => {
@@ -122,17 +128,15 @@ export class HomePage implements OnDestroy {
     this.subs.forEach(s => s.unsubscribe());
   }
 
-  async updateLocation() {
-    this.locating = true;
-    await this.prayer.refreshLocation();
-    this.locating = false;
-  }
-
   async doRefresh(ev: any) {
     await this.prayer.refreshLocation();
     this.refresh();
     await this.loadHadith();
     ev.target.complete();
+  }
+
+  order(card: HomeCard): number {
+    return this.display.settings.homeOrder.indexOf(card);
   }
 
   toggleDone(row: PrayerRow, ev: Event) {
@@ -147,14 +151,14 @@ export class HomePage implements OnDestroy {
   refresh() {
     const now = new Date();
     this.today = this.prayer.timesFor(now);
-    this.topLine = this.dates.topLine(now);
-    this.bottomLine = this.dates.bottomLine(now);
+    this.topLine = this.dates.topLine(this.today.date);
+    this.bottomLine = this.dates.bottomLine(this.today.date);
     this.sunrise = this.prayer.formatTime(this.today.sunrise);
     this.sunset = this.prayer.formatTime(this.today.sunset);
 
-    this.isRamadan = this.dates.isRamadan(now);
-    const ramadan = this.dates.ramadanDays(now);
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    this.isRamadan = this.dates.isRamadan(this.today.date);
+    const ramadan = this.dates.ramadanDays(this.today.date);
+    const midnight = this.today.date.getTime();
     if (this.isRamadan && ramadan.length) {
       this.ramadanDay = this.lang.num(Math.round((midnight - ramadan[0].getTime()) / 86400000) + 1);
     } else if (ramadan.length) {
@@ -169,7 +173,7 @@ export class HomePage implements OnDestroy {
   /** Every second: gauge, highlighted row, countdowns. */
   tick() {
     const now = new Date();
-    if (!this.today || this.today.date.getDate() !== now.getDate()) {
+    if (!this.today || this.today.date.getTime() !== this.prayer.calendarDay(now).getTime()) {
       this.refresh();
       return;
     }
@@ -215,13 +219,27 @@ export class HomePage implements OnDestroy {
       icon: ICONS[key],
       range: this.timeRange(t[key], ends[key]),
       current: current?.key === key && (key !== 'isha' || now >= t.isha),
-      next: next.key === key && next.time.getDate() === now.getDate(),
+      next: next.key === key && this.prayer.calendarDay(next.time).getTime() === t.date.getTime(),
       done: this.tracker.isDone(key, now),
       future: t[key] > now,
     }));
     this.doneCount = this.tracker.countDone(now);
 
     this.prohibitedNow = this.prayer.activeProhibited(now);
+    if (this.prohibitedNow) {
+      // The gauge counts down the prohibited time instead.
+      const { start: from, end: until } = this.prohibitedNow;
+      const q = (now.getTime() - from.getTime()) / (until.getTime() - from.getTime());
+      this.arcDone = q * ARC_LENGTH;
+      this.dotX = 120 - 100 * Math.cos(q * Math.PI);
+      this.dotY = 120 - 100 * Math.sin(q * Math.PI);
+      this.gaugeTitle = t_('Prohibited time');
+      this.gaugeNext = '';
+      this.gaugeLabel = t_('Time remaining');
+      this.gaugeCountdown = countdown(until.getTime() - now.getTime());
+    } else {
+      this.bannerClosed = '';
+    }
     this.prohibitedLeft = this.prohibitedNow ? countdown(this.prohibitedNow.end.getTime() - now.getTime()) : '';
     this.prohibited = this.prayer.prohibitedTimes(now).map(w => ({
       label: this.prayer.prohibitedLabel(w.key),

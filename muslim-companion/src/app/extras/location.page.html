@@ -1,0 +1,44 @@
+<app-bar heading="Location" back="/tabs/home"></app-bar>
+<ion-content class="app-page">
+  <section class="app-card">
+    <h2 class="app-section-title tight">{{ 'Set your location' | translate }}</h2>
+    <p class="app-muted">{{ 'loc.note' | translate }}</p>
+    <div #map class="map"></div>
+    <p class="app-muted small">{{ 'loc.map_note' | translate }}</p>
+
+    <div class="choice">
+      <ion-icon name="locate"></ion-icon>
+      <div><b>{{ 'Use GPS location' | translate }}</b><p>{{ 'loc.gps_note' | translate }}</p></div>
+      <button class="pill" [disabled]="locating" (click)="useGps()">
+        <ion-spinner *ngIf="locating" name="dots"></ion-spinner>
+        <span *ngIf="!locating">{{ 'perm.allow' | translate }}</span>
+      </button>
+    </div>
+    <div class="or"><span>{{ 'Or' | translate }}</span></div>
+    <div class="choice line" (click)="openSearch()">
+      <ion-icon name="earth"></ion-icon>
+      <div><b>{{ 'Choose a city manually' | translate }}</b><p>{{ shown.name }}</p></div>
+      <ion-icon class="go" [name]="lang.rtl ? 'arrow-back' : 'arrow-forward'"></ion-icon>
+    </div>
+  </section>
+</ion-content>
+<ion-footer class="ion-no-border save-bar"><button class="wide" (click)="save()">{{ 'Save' | translate }}</button></ion-footer>
+
+<ion-modal [isOpen]="searching" (didDismiss)="searching = false">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="app-titlebar">
+        <ion-buttons slot="start"><ion-button (click)="searching = false"><ion-icon slot="icon-only" name="close"></ion-icon></ion-button></ion-buttons>
+        <ion-title>{{ 'Search city' | translate }}</ion-title>
+      </ion-toolbar>
+      <ion-toolbar><ion-searchbar mode="md" debounce="150" [placeholder]="'Search city' | translate" (ionChange)="search($any($event).detail.value || '')"></ion-searchbar></ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-item *ngFor="let c of results" button lines="full" (click)="choose(c)">
+        <ion-label><h3>{{ c.name }}</h3><p>{{ c.country }}</p></ion-label>
+      </ion-item>
+      <p class="app-muted center" *ngIf="!results.length">{{ 'No city found' | translate }}</p>
+      <p class="app-muted center small">GeoNames · CC BY 4.0</p>
+    </ion-content>
+  </ng-template>
+</ion-modal>

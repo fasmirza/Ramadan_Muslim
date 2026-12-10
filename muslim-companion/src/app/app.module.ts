@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
 import { AppComponent } from './app.component'
+import { PermissionsComponent } from './permissions/permissions.component';
 // modules
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { HttpClientModule, HttpClient } from "@angular/common/http";
@@ -24,7 +25,7 @@ export function LanguageLoader(http: HttpClient) {
 }
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, PermissionsComponent],
   entryComponents: [],
   imports: [
     BrowserModule, 

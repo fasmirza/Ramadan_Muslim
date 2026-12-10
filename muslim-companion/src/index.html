@@ -20,9 +20,6 @@
   <!-- async: a blocking request here would leave the screen blank on a slow connection. -->
   <script async src="https://maps.google.com/maps/api/js?key=AIzaSyAoDJ4s8Sf-IdZrNNK58PTeTpmSr7KYAjw&libraries=places,geometry"></script>
   <style>
-    /* The WebView is transparent (capacitor.config.ts), so the page must not be. */
-    body { background: var(--ion-background-color, #fff); }
-
     /* Animated splash. The first frame (flat colour + logo) matches Android's system splash, so
        the hand-over is invisible; splash.js adds .go to start. Delays hang off --i (deed 0-4). */
     #splash { position: fixed; inset: 0; z-index: 99999; overflow: hidden; background: #102B3A; color: #F7F2E7;

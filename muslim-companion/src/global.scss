@@ -543,3 +543,14 @@ ion-tab-bar {
 @keyframes tour-pop {
   from { opacity: 0; transform: scale(0.92); }
 }
+
+/* First-launch permissions (permissions/permissions.component.ts) */
+.permissions-modal {
+  --width: 90%;
+  --max-width: 420px;
+  --height: auto;
+  --max-height: 94%;
+  --border-radius: 24px;
+  --backdrop-opacity: 0.5;
+  .ion-page { position: relative; display: block; contain: content; max-height: 94vh; overflow-y: auto; }
+}

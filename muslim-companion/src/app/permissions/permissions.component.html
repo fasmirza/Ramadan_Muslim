@@ -1,0 +1,24 @@
+<div class="box">
+  <h2>{{ 'perm.title' | translate }}</h2>
+
+  <div class="row" [class.ok]="location">
+    <ion-icon name="location"></ion-icon>
+    <div><b>{{ 'Location' | translate }}</b><p>{{ 'perm.location' | translate }}</p></div>
+    <ion-icon class="tick" *ngIf="location" name="checkmark-circle"></ion-icon>
+  </div>
+  <div class="row" [class.ok]="notifications">
+    <ion-icon name="notifications"></ion-icon>
+    <div><b>{{ 'Notifications' | translate }}</b><p>{{ 'perm.notifications' | translate }}</p></div>
+    <ion-icon class="tick" *ngIf="notifications" name="checkmark-circle"></ion-icon>
+  </div>
+  <div class="row" [class.ok]="alarms">
+    <ion-icon name="alarm"></ion-icon>
+    <div><b>{{ 'perm.alarms_title' | translate }}</b><p>{{ 'perm.alarms' | translate }}</p></div>
+    <ion-icon class="tick" *ngIf="alarms" name="checkmark-circle"></ion-icon>
+  </div>
+
+  <p class="hint" *ngIf="alarmStep">{{ 'perm.alarms_hint' | translate }}</p>
+
+  <button class="allow" [disabled]="busy" (click)="allow()">{{ (alarmStep ? 'perm.open_settings' : 'perm.allow') | translate }}</button>
+  <button class="later" (click)="close()">{{ 'perm.later' | translate }}</button>
+</div>

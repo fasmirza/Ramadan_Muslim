@@ -4,7 +4,12 @@
   </ion-refresher>
 
   <!-- Night-sky header: dates, arc countdown, location and sun times -->
-  <section class="sky">
+  <div class="forbidden" *ngIf="prohibitedNow && !bannerClosed">
+    <ion-icon class="warn" name="warning"></ion-icon>
+    <div><b>{{ 'Prohibited times for salah' | translate }}</b><p>{{ 'prohibited.now_note' | translate }}</p></div>
+    <button (click)="bannerClosed = prohibitedNow.key" [attr.aria-label]="'Close' | translate"><ion-icon name="close"></ion-icon></button>
+  </div>
+  <section class="sky" [class.classic]="display.settings.homeDesign === 'classic'" [class.red]="prohibitedNow" [class.below]="prohibitedNow && !bannerClosed">
     <div class="sky-top">
       <ion-icon name="calendar-clear-outline" class="cal" (click)="go('/hijra')"></ion-icon>
       <div class="sky-dates" (click)="go('/hijra')">
@@ -31,11 +36,10 @@
     </div>
 
     <div class="chips">
-      <button class="chip" (click)="updateLocation()">
+      <button class="chip" (click)="go('/location')">
         <ion-icon name="location"></ion-icon>
         <b>{{ locationName }}</b>
-        <ion-spinner *ngIf="locating" name="dots"></ion-spinner>
-        <ion-icon *ngIf="!locating" name="chevron-down" class="small"></ion-icon>
+        <ion-icon name="chevron-down" class="small"></ion-icon>
       </button>
       <div class="chip sun">
         <span><ion-icon name="sunny-outline"></ion-icon> {{ 'Sunrise' | translate }}: {{ sunrise }}</span>
@@ -63,19 +67,26 @@
     </div>
   </section>
 
-  <!-- Today's salah -->
-  <section class="app-card amal">
+  <div class="cards">
+  <!-- Today's deeds -->
+  <section class="app-card amal" [style.order]="order('amal')">
     <div class="amal-head">
       <ion-icon name="leaf-outline"></ion-icon>
-      <span>{{ "Today's salah" | translate }} · {{ lang.num(doneCount) }}/{{ lang.num(5) }}</span>
+      <span>{{ "Today's deeds" | translate }} · {{ lang.num(amal.countDone()) }}/{{ lang.num(amal.total) }}</span>
     </div>
     <div class="amal-title">{{ 'Small deeds, done regularly' | translate }}</div>
     <p class="amal-sub">{{ 'The most beloved deed to Allah is the most regular, even if it is small.' | translate }} <span class="src">— {{ 'Bukhari' | translate }} {{ lang.num(6464) }}</span></p>
-    <div class="amal-bar"><div [style.width.%]="doneCount * 20"></div></div>
+    <div class="amal-bar"><div [style.width.%]="amal.countDone() / amal.total * 100"></div></div>
+    <div class="deeds">
+      <button *ngFor="let d of quickDeeds" [class.on]="amal.isDone(d.key)" (click)="amal.toggle(d.key)">
+        <span><ion-icon [name]="amal.isDone(d.key) ? 'checkmark' : d.icon"></ion-icon></span>{{ d.label | translate }}
+      </button>
+      <button (click)="go('/amal')"><span><ion-icon name="ellipsis-horizontal"></ion-icon></span>{{ 'All' | translate }}</button>
+    </div>
   </section>
 
   <!-- Prohibited times -->
-  <section class="app-card prohibited" [class.alert]="prohibitedNow">
+  <section class="app-card prohibited" [style.order]="order('prohibited')" [class.alert]="prohibitedNow">
     <div class="app-card-title"><ion-icon name="ban-outline"></ion-icon> {{ 'Prohibited times for salah' | translate }}</div>
     <div class="alert-line" *ngIf="prohibitedNow">{{ 'Prohibited now — ends in' | translate }} <b>{{ prohibitedLeft }}</b></div>
     <div class="row" *ngFor="let p of prohibited" [class.active]="p.active">
@@ -84,7 +95,7 @@
   </section>
 
   <!-- Ramadan / fasting -->
-  <section class="app-card ramadan" (click)="go('/tabs/ramadan')">
+  <section class="app-card ramadan" [style.order]="order('ramadan')" (click)="go('/tabs/ramadan')">
     <div class="app-card-title">
       <ion-icon name="moon"></ion-icon>
       <ng-container *ngIf="isRamadan">{{ 'Ramadan' | translate }} · {{ 'Day' | translate }} {{ ramadanDay }}</ng-container>
@@ -99,7 +110,7 @@
   </section>
 
   <!-- Hadith of the day -->
-  <section class="app-card hadith">
+  <section class="app-card hadith" [style.order]="order('hadith')">
     <div class="app-card-title">
       <ion-icon name="book-outline"></ion-icon>
       {{ 'Hadith of the day' | translate }}
@@ -119,5 +130,6 @@
       </div>
     </ng-container>
   </section>
+  </div>
   <div style="height: 20px"></div>
 </ion-content>

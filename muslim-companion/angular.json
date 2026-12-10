@@ -33,6 +33,7 @@
             ],
             "styles": [
               "src/theme/variables.scss",
+              "node_modules/leaflet/dist/leaflet.css",
               "src/global.scss"
             ],
             "scripts": [],

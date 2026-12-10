@@ -7,13 +7,15 @@ const config: CapacitorConfig = {
   // This web project sits inside the native Android project (Ramadan_Muslim app/muslim-companion).
   android: {
     path: '..',
-    // Transparent WebView: the native splash picture shows through until the page is drawn.
-    backgroundColor: '#00000000',
+    // Splash colour, so the blank WebView doesn't flash white before the first frame.
+    backgroundColor: '#102B3A',
   },
 
   plugins: { 
     LocalNotifications: {
       sound: "azan2.mp3",
+      smallIcon: "ic_notification",
+      iconColor: "#102B3A",
     },
     SplashScreen: {
       launchAutoHide: false,

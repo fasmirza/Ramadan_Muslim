@@ -51,16 +51,17 @@
   position: relative;
   width: 260px;
   margin: 18px auto 0;
+  /* Text over the arc; larger text makes the gauge taller instead of running into the chips. */
+  display: grid;
+  > * { grid-area: 1 / 1; }
   svg { width: 100%; display: block; overflow: visible; }
   path { fill: none; stroke-width: 7; stroke-linecap: round; }
   .track { stroke: rgba(255, 255, 255, 0.16); }
   .done { stroke: rgba(255, 255, 255, 0.85); transition: stroke-dasharray 0.6s; }
   .dot { fill: #fff; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7)); }
   .gauge-text {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 46px;
+    position: relative;
+    padding-top: 46px;
     text-align: center;
     .names {
       font-size: 20px;
@@ -240,13 +241,59 @@
   }
   .hadith-text {
     font-size: 15px;
-    line-height: 1.65;
+    line-height: calc(1.65 * var(--app-line-height, 1));
     margin: 4px 0;
     white-space: pre-line;
     &.clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-    &[dir='rtl'] { font-size: 19px; line-height: 1.9; }
+    &[dir='rtl'] { font-size: 19px; line-height: calc(1.9 * var(--app-line-height, 1)); }
   }
   .hadith-ref { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--app-text-muted); }
   .link { background: none; color: var(--ion-color-primary); font-weight: 600; font-size: 13px; }
   .muted-text { color: var(--app-text-muted); font-size: 14px; }
+}
+
+.cards { display: flex; flex-direction: column; }
+
+.deeds {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+  button { background: none; padding: 0; font-size: 11.5px; line-height: 1.25; color: var(--ion-text-color); min-width: 0; overflow-wrap: anywhere; }
+  span {
+    display: flex; align-items: center; justify-content: center;
+    width: 46px; height: 46px; margin: 0 auto 6px;
+    border-radius: 50%; font-size: 21px;
+    background: var(--app-tint); color: var(--app-ink);
+  }
+  .on span { background: var(--ion-color-primary); color: #fff; }
+}
+
+/* Prohibited time: banner on top, red gauge */
+.forbidden {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--ion-safe-area-top, 0px) + 12px) 14px 12px;
+  background: color-mix(in srgb, #d92d2d 10%, var(--app-card-bg));
+  color: #c22626;
+  div { flex: 1; min-width: 0; }
+  b { font-size: 16px; }
+  p { margin: 1px 0 0; font-size: 13.5px; }
+  .warn { padding: 11px; border-radius: 12px; font-size: 22px; color: #fff; background: #d92d2d; }
+  button { background: none; padding: 8px; font-size: 24px; color: inherit; }
+}
+:host-context(body[color-theme="dark"]) .forbidden { color: #ff8a8a; }
+.sky.below { padding-top: 14px; }
+.sky.below .moon { top: 74px; }
+.sky.red .gauge .done { stroke: #ff5252; }
+
+/* "Classic" Home: no arc, plain colours */
+.sky.classic {
+  background: var(--app-tint);
+  color: var(--app-ink);
+  .moon, .gauge svg { display: none; }
+  .gauge .gauge-text { padding-top: 0; }
+  .sky-top .round.ghost { background: var(--app-tint-strong); color: var(--app-ink); }
+  .chip { background: var(--app-tint-strong); color: var(--app-ink); }
 }

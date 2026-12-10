@@ -1,14 +1,17 @@
 import { Injectable } from '@angular/core';
-import { Geolocation } from '@capacitor/geolocation';
+import { Capacitor } from '@capacitor/core';
+import { Geolocation, Position } from '@capacitor/geolocation';
 import {
   CalculationMethod,
   CalculationParameters,
   Coordinates,
+  HighLatitudeRule,
   Madhab,
   PrayerTimes,
 } from 'adhan';
 import { BehaviorSubject } from 'rxjs';
 import { appLang, appLocale, isBangla, LangService, localDigits } from './lang.service';
+import { timeZoneAt, wallClock } from './time-zone';
 
 /** The five daily prayers, in order. Sunrise is not a prayer but ends Fajr's time. */
 export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -26,6 +29,10 @@ export interface SavedLocation {
   lat: number;
   lng: number;
   name: string;
+  /** ISO country code, once known. */
+  country?: string;
+  /** Chosen by the user, so GPS must not replace it. */
+  manual?: boolean;
   /** true when we could not read the device location and fell back to Dhaka. */
   isDefault?: boolean;
 }
@@ -60,6 +67,7 @@ export interface PrayerSettings {
 
 /** Calculation methods offered in Settings (keys of adhan's CalculationMethod). */
 export const CALCULATION_METHODS: { key: string; label: string }[] = [
+  { key: 'auto', label: 'Automatic (by location)' },
   { key: 'Karachi', label: 'University of Islamic Sciences, Karachi (Bangladesh, Pakistan, India)' },
   { key: 'MuslimWorldLeague', label: 'Muslim World League' },
   { key: 'UmmAlQura', label: 'Umm al-Qura, Makkah' },
@@ -74,6 +82,16 @@ export const CALCULATION_METHODS: { key: string; label: string }[] = [
   { key: 'MoonsightingCommittee', label: 'Moonsighting Committee' },
 ];
 
+/** The method each country's authorities use; Muslim World League elsewhere. */
+const METHOD_BY_COUNTRY: Record<string, string> = {
+  BD: 'Karachi', PK: 'Karachi', IN: 'Karachi', AF: 'Karachi', NP: 'Karachi', LK: 'Karachi',
+  SA: 'UmmAlQura', EG: 'Egyptian', AE: 'Dubai', QA: 'Qatar', KW: 'Kuwait', TR: 'Turkey', IR: 'Tehran',
+  SG: 'Singapore', MY: 'Singapore', ID: 'Singapore', BN: 'Singapore',
+  US: 'NorthAmerica', CA: 'NorthAmerica',
+};
+
+/** How old a location may get before the app looks again. */
+const STALE_MS = 10 * 60 * 1000;
 const SETTINGS_KEY = 'prayerSettings';
 const LOCATION_KEY = 'prayerLocation';
 const DHAKA: SavedLocation = { lat: 23.8103, lng: 90.4125, name: 'Dhaka, Bangladesh', isDefault: true };
@@ -89,6 +107,9 @@ const ZAWAL_MINUTES = 6;
  */
 @Injectable({ providedIn: 'root' })
 export class PrayerTimesService {
+  private lastRefresh = 0;
+  private zoneCache: { location?: SavedLocation; at: number; zone?: string } = { at: 0 };
+
   constructor(private lang: LangService) {}
 
   readonly location$ = new BehaviorSubject<SavedLocation>(this.readLocation());
@@ -108,35 +129,126 @@ export class PrayerTimesService {
     this.settings$.next(next);
   }
 
-  /**
-   * Reads the device location (asking for permission if needed), stores it and looks up a
-   * place name. Keeps the last known location when the device location is unavailable.
-   */
-  async refreshLocation(): Promise<SavedLocation> {
+  async hasPermission(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) {
+      return true; // the browser asks by itself
+    }
     try {
-      const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 15000 });
+      const p = await Geolocation.checkPermissions();
+      return p.location === 'granted' || p.coarseLocation === 'granted';
+    } catch (e) {
+      return false; // location is switched off on the phone
+    }
+  }
+
+  /** Asks for precise location. True when at least approximate location was allowed. */
+  async requestPermission(): Promise<boolean> {
+    if (await this.hasPermission()) {
+      return true;
+    }
+    try {
+      await Geolocation.requestPermissions({ permissions: ['location'] });
+    } catch (e) {
+      // Location is switched off: getCurrentPosition offers to switch it on.
+      return true;
+    }
+    return this.hasPermission();
+  }
+
+  /**
+   * Reads the device location, stores it and looks up a place name. Keeps the last known
+   * location, and returns false, when it isn't available. `ask` allows permission pop-ups; `replaceManual` drops a location the user chose.
+   */
+  async refreshLocation(ask = true, replaceManual = false): Promise<boolean> {
+    if (this.location.manual && !replaceManual) {
+      return true;
+    }
+    this.lastRefresh = Date.now();
+    if (!(await (ask ? this.requestPermission() : this.hasPermission()))) {
+      return false;
+    }
+    try {
+      const { coords } = await this.currentPosition();
+      const old = this.location;
+      if (old.manual && !replaceManual) {
+        return true; // chosen while GPS was looking
+      }
+      // Same area: keep the place name on screen while it is looked up again.
+      const near = !old.isDefault && Math.abs(old.lat - coords.latitude) < 0.05 && Math.abs(old.lng - coords.longitude) < 0.05;
       const loc: SavedLocation = {
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
+        lat: coords.latitude,
+        lng: coords.longitude,
+        name: near ? old.name : `${coords.latitude.toFixed(2)}, ${coords.longitude.toFixed(2)}`,
+        country: near ? old.country : undefined,
       };
       this.saveLocation(loc);
       this.lookUpPlaceName(loc);
-      return loc;
+      return true;
     } catch (e) {
       console.warn('Location unavailable, keeping', this.location.name, e);
-      return this.location;
+      return false;
     }
+  }
+
+  /** For when the app comes back to the front: the user may have travelled meanwhile. */
+  refreshIfStale() {
+    if (Date.now() - this.lastRefresh > STALE_MS) {
+      this.refreshLocation(false);
+    }
+  }
+
+  /** Precise (GPS) if it can be had soon, e.g. outdoors or near a window; otherwise approximate. */
+  private currentPosition(): Promise<Position> {
+    return Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
+      .catch(() => Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: STALE_MS }));
+  }
+
+  /** The time zone to show times in, when the phone's clock isn't already set to it. */
+  private get otherZone(): string | undefined {
+    const now = Date.now();
+    const cache = this.zoneCache;
+    if (cache.location !== this.location || now - cache.at > 60000) {
+      const { lat, lng, isDefault } = this.location;
+      const zone = isDefault ? undefined : timeZoneAt(lat, lng);
+      const d = new Date(now);
+      // Half a minute of slack, as wallClock() could straddle a change of second.
+      const same = !zone || Math.abs(wallClock(d, zone).getTime() - d.getTime()) < 30000;
+      this.zoneCache = { location: this.location, at: now, zone: same ? undefined : zone };
+    }
+    return this.zoneCache.zone;
+  }
+
+  /**
+   * The calendar day it is at the user's location at moment `d`. Exact midnights are taken as
+   * plain dates, which are what calendar pages pass around.
+   */
+  calendarDay(d: Date = new Date()): Date {
+    const zone = this.otherZone;
+    const plain = d.getHours() + d.getMinutes() + d.getSeconds() + d.getMilliseconds() === 0;
+    const local = zone && !plain ? wallClock(d, zone) : d;
+    return new Date(local.getFullYear(), local.getMonth(), local.getDate());
+  }
+
+  /** The calculation method in use: the user's choice, or the one their country uses. */
+  get method(): string {
+    const chosen = this.settings.method;
+    if (chosen !== 'auto') {
+      return chosen;
+    }
+    const { country, isDefault } = this.location;
+    return METHOD_BY_COUNTRY[isDefault || !country ? 'BD' : country] || 'MuslimWorldLeague';
   }
 
   /** Prayer times for the given calendar day at the saved location. */
   timesFor(day: Date = new Date()): DayTimes {
     const params = this.params();
     const coords = new Coordinates(this.location.lat, this.location.lng);
-    const t = new PrayerTimes(coords, day, params);
+    params.highLatitudeRule = HighLatitudeRule.recommended(coords);
+    const date = this.calendarDay(day);
+    const t = new PrayerTimes(coords, date, params);
     const minus = (d: Date, min: number) => new Date(d.getTime() - min * 60000);
     return {
-      date: new Date(day.getFullYear(), day.getMonth(), day.getDate()),
+      date,
       fajr: t.fajr,
       sunrise: t.sunrise,
       dhuhr: t.dhuhr,
@@ -207,18 +319,19 @@ export class PrayerTimesService {
   /** "5:12 PM" / "17:12"; in Bangla "০৫:১২" (digits converted, AM/PM dropped as in print timetables). */
   formatTime(d: Date): string {
     const h24 = this.settings.clock === 24;
+    const timeZone = this.otherZone;
     if (isBangla()) {
       // Bangla timetables print 12-hour times without AM/PM.
-      const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: !h24 }).replace(/\s?[ap]m$/i, '');
+      const t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: !h24, timeZone }).replace(/\s?[ap]m$/i, '');
       return localDigits(h24 ? t : t.replace(/^00:/, '12:'));
     }
     const locale = appLang() === 'en' ? (h24 ? 'en-GB' : 'en-US') : appLocale();
-    return d.toLocaleTimeString(locale, { hour: h24 ? '2-digit' : 'numeric', minute: '2-digit', hour12: !h24 });
+    return d.toLocaleTimeString(locale, { hour: h24 ? '2-digit' : 'numeric', minute: '2-digit', hour12: !h24, timeZone });
   }
 
   /** Prayer name in the app language; Dhuhr on Friday is Jumu'ah. */
   prayerName(key: PrayerKey | 'sunrise', day: Date = new Date()): string {
-    if (key === 'dhuhr' && day.getDay() === 5) {
+    if (key === 'dhuhr' && this.calendarDay(day).getDay() === 5) {
       return this.lang.t("Jumu'ah");
     }
     return this.lang.t(key === 'sunrise' ? 'Sunrise' : PRAYER_NAMES[key].en);
@@ -236,10 +349,18 @@ export class PrayerTimesService {
   }
 
   private params(): CalculationParameters {
-    const factory = (CalculationMethod as any)[this.settings.method] || CalculationMethod.Karachi;
+    const factory = (CalculationMethod as any)[this.method] || CalculationMethod.Karachi;
     const params: CalculationParameters = factory();
     params.madhab = this.settings.madhab === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
     return params;
+  }
+
+  /** Uses a place the user chose until they switch back to GPS. */
+  setLocation(loc: SavedLocation) {
+    this.saveLocation(loc);
+    if (!loc.country) {
+      this.lookUpPlaceName(loc);
+    }
   }
 
   private saveLocation(loc: SavedLocation) {
@@ -247,18 +368,24 @@ export class PrayerTimesService {
     this.location$.next(loc);
   }
 
-  /** Free, keyless reverse geocoding (BigDataCloud client endpoint). Best effort only. */
   private async lookUpPlaceName(loc: SavedLocation) {
+    const place = await this.placeAt(loc);
+    if (place && this.location.lat === loc.lat && this.location.lng === loc.lng) {
+      this.saveLocation({ ...loc, ...place });
+    }
+  }
+
+  /** Free, keyless reverse geocoding (BigDataCloud client endpoint). Best effort only. */
+  async placeAt(loc: { lat: number; lng: number }): Promise<{ name: string; country: string } | null> {
     try {
-      const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat}&longitude=${loc.lng}&localityLanguage=en`;
-      const res = await fetch(url);
-      const data = await res.json();
-      const place = [data.city || data.locality, data.countryName].filter(Boolean).join(', ');
-      if (place && this.location.lat === loc.lat && this.location.lng === loc.lng) {
-        this.saveLocation({ ...loc, name: place });
-      }
+      // About 100 m is enough to name the place; the exact spot stays on the phone.
+      const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lng.toFixed(3)}&localityLanguage=en`;
+      const data = await (await fetch(url)).json();
+      const name = [data.city || data.locality, data.countryName].filter(Boolean).join(', ');
+      return name ? { name, country: data.countryCode } : null;
     } catch (e) {
       console.warn('Reverse geocoding failed', e);
+      return null;
     }
   }
 
@@ -273,7 +400,7 @@ export class PrayerTimesService {
   }
 
   private readSettings(): PrayerSettings {
-    const defaults: PrayerSettings = { method: 'Karachi', madhab: 'hanafi', clock: 12 };
+    const defaults: PrayerSettings = { method: 'auto', madhab: 'hanafi', clock: 12 };
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
       if (saved) {

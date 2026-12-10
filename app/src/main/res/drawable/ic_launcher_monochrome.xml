@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand mark, scaled and centred so it fits Android's 66dp safe circle on round launchers. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="279.7"
+        android:pivotY="256"
+        android:scaleX="0.9"
+        android:scaleY="0.9"
+        android:translateX="-23.7">
+        <path android:fillColor="#FFFFFF" android:pathData="M236 109A123.4 123.4 0 1 0 418.5 250.5A120.4 120.4 0 0 1 236 109Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M256 191C204 191 162 233 162 285V368H350V285C350 233 308 191 256 191Z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="15" android:pathData="M233 206V190A23 23 0 0 1 279 190V206" />
+        <path android:fillColor="#FFFFFF" android:pathData="M158 365H354V378H158Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M385 124L392 144L412 151L392 158L385 178L378 158L358 151L378 144Z" />
+        <path android:strokeColor="#00000000" android:strokeWidth="4" android:pathData="M184 329H240M273 329H329M184 349H240M273 349H329" />
+    </group>
+</vector>

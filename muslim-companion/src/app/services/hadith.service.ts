@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { appLang } from './lang.service';
 
 /**
  * Hadith from the free, keyless fawazahmed0/hadith-api (served by the jsDelivr CDN), which
@@ -7,7 +8,7 @@ import { Injectable } from '@angular/core';
  */
 const BASE = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1';
 const INDEX_KEY = 'hadithIndex.v1';
-const DAILY_KEY = 'hadithDaily.v1';
+const DAILY_KEY = 'hadithDaily.v2';
 const LANG_KEY = 'hadithLang';
 
 export type HadithLang = 'eng' | 'ben' | 'ara';
@@ -43,6 +44,20 @@ export const HADITH_BOOKS: HadithBook[] = [
 /** Books the daily hadith is drawn from: the two Sahih collections. */
 const DAILY_BOOKS = ['bukhari', 'muslim'];
 
+/** Wording of entries that only give another chain of narrators for the hadith before them. */
+const CHAIN_ONLY: Record<HadithLang, RegExp> = {
+  eng: /chain of (transmitters|narrators)|hadith (like this )?(has been|is|was) (narrat|transmit|report)|reported this hadith|like this hadith/i,
+  ben: /সানাদ|সনদ|অনুরূপ|হুবহু|সূত্রে হাদীস|এ হাদীস|হাদীসটি/,
+  ara: /الإسناد|مثله|مثل حديث|نحوه|بمعناه|نحو حديث/,
+};
+
+/** Whether a hadith says something on its own, so it can be the hadith of the day. */
+export function standsAlone(text: string, lang: HadithLang): boolean {
+  // Arabic without its vowel marks, so the words above match.
+  const plain = text.replace(/[\u064B-\u0652\u0670]/g, '').replace(/ٱ/g, 'ا');
+  return plain.length >= 60 && !(plain.length < 400 && CHAIN_ONLY[lang].test(plain));
+}
+
 export interface HadithSection {
   number: number;
   name: string;
@@ -67,7 +82,8 @@ export class HadithService {
   private indexPromise: Promise<Record<string, BookIndex>> | null = null;
 
   get language(): HadithLang {
-    return (localStorage.getItem(LANG_KEY) as HadithLang) || 'eng';
+    const byApp: Record<string, HadithLang> = { bn: 'ben', ar: 'ara' };
+    return (localStorage.getItem(LANG_KEY) as HadithLang) || byApp[appLang()] || 'eng';
   }
 
   set language(lang: HadithLang) {
@@ -122,19 +138,21 @@ export class HadithService {
     const index = await this.index();
     const bookKey = DAILY_BOOKS[dayNumber % DAILY_BOOKS.length];
     const last = index[bookKey]?.lastHadith || 3000;
-    // Spread the days across the book; step forward past empty or missing entries.
+    // Spread the days across the book; move on from missing entries and bare chains of narrators.
+    const edition = this.editionLang(bookKey, lang);
+    let failures = 0;
     let number = ((dayNumber * 7919) % last) + 1;
-    for (let attempt = 0; attempt < 5; attempt++, number = (number % last) + 1) {
+    for (let attempt = 0; attempt < 20; attempt++, number = ((number + 36) % last) + 1) {
       try {
-        const data = await this.getJson(`${BASE}/editions/${this.editionLang(bookKey, lang)}-${bookKey}/${number}.min.json`);
+        const data = await this.getJson(`${BASE}/editions/${edition}-${bookKey}/${number}.min.json`);
         const h = data.hadiths?.[0];
-        if (h?.text?.trim()) {
+        if (h?.text && standsAlone(h.text.trim(), edition)) {
           const hadith: Hadith = { book: bookKey, number, text: h.text.trim() };
           this.writeDailyCache(cacheKey, hadith);
           return hadith;
         }
       } catch (e) {
-        if (attempt === 4) {
+        if (++failures === 5) {
           throw e;
         }
       }

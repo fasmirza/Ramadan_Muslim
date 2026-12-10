@@ -39,9 +39,9 @@
     color: var(--app-ink);
     ion-icon { color: var(--app-text-muted); }
   }
-  .arabic { font-size: 22px; line-height: 1.9; margin: 10px 0 4px; }
+  .arabic { font-size: 22px; line-height: calc(1.9 * var(--app-line-height, 1)); margin: 10px 0 4px; }
   .translit { font-style: italic; color: var(--app-text-muted); font-size: 14px; }
-  .meaning { font-size: 15px; line-height: 1.6; }
+  .meaning { font-size: 15px; line-height: calc(1.6 * var(--app-line-height, 1)); }
   .ref { font-size: 12px; color: var(--app-text-muted); }
 }
 
