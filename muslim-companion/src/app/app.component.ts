@@ -13,6 +13,7 @@ import { Capacitor } from '@capacitor/core';
 import { PrayerTimesService } from './services/prayer-times.service';
 import { NotificationService } from './services/notification.service';
 import { TourService } from './services/tour.service';
+import { LanguageChoiceService } from './services/language-choice.service';
 import { DisplayService } from './services/display.service';
 import { PermissionsService } from './permissions/permissions.service';
 
@@ -42,6 +43,7 @@ export class AppComponent {
     private tour: TourService,
     private permissions: PermissionsService,
     private display: DisplayService,
+    private languageChoice: LanguageChoiceService,
   ) {
     this.initializeApp();
     this.isSeenOnboarding();
@@ -109,6 +111,7 @@ export class AppComponent {
     if (localStorage.getItem('firstOpening') !== null) {
       await this.tour.startOnce();
       await this.permissions.askOnce();
+      this.languageChoice.start();
       await this.prayer.refreshLocation(false);
     }
     await this.notifications.reschedule();

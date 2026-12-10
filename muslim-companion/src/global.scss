@@ -554,3 +554,17 @@ ion-tab-bar {
   --backdrop-opacity: 0.5;
   .ion-page { position: relative; display: block; contain: content; max-height: 94vh; overflow-y: auto; }
 }
+
+/* Language question (services/language-choice.service.ts). */
+.language-choice .alert-wrapper {
+    .alert-head h2 { text-transform: none; }
+    .alert-message { color: var(--ion-text-color, #000); line-height: 1.7; padding: 0 27px 20px; }
+    .alert-button-group:not(.alert-button-group-vertical) .alert-button { flex: 1; }
+    .alert-button-group-vertical {
+        flex-direction: column;
+        &::after { display: none; }
+        .alert-button { width: 100%; }
+        .alert-button + .alert-button { border-top: 1px solid var(--white); }
+    }
+    .alert-button { text-transform: none; font-size: 1rem; }
+}

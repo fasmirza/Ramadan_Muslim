@@ -14,6 +14,7 @@ import { PrayerTimesService } from '../services/prayer-times.service';
 import { NotificationService } from '../services/notification.service';
 import { PermissionsService } from '../permissions/permissions.service';
 import { TourService } from '../services/tour.service';
+import { LanguageChoiceService } from '../services/language-choice.service';
 import SwiperCore, { SwiperOptions, Keyboard, Pagination, EffectCube } from 'swiper';
 // install Swiper modules
 SwiperCore.use([Keyboard, Pagination]);
@@ -33,7 +34,8 @@ export class OnboardingPage implements OnInit {
     private prayer: PrayerTimesService,
     private notifications: NotificationService,
     private permissions: PermissionsService,
-    private tour: TourService) { }
+    private tour: TourService,
+    private languageChoice: LanguageChoiceService) { }
 
   ngOnInit() {
     this.animation();
@@ -54,6 +56,7 @@ export class OnboardingPage implements OnInit {
       await this.tour.startOnce();
       // First run: ask for location (prayer times) and notifications (azan), then schedule.
       await this.permissions.askOnce();
+      this.languageChoice.start();
       await this.notifications.reschedule();
       // Re-schedules again if the location turns out different (app.component.ts).
       await this.prayer.refreshLocation(false);

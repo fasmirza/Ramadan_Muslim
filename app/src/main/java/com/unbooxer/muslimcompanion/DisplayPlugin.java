@@ -1,4 +1,4 @@
-package com.sizzlingfunworld.quranhadith;
+package com.unbooxer.muslimcompanion;
 
 import android.content.res.Configuration;
 import android.view.WindowManager;

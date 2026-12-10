@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.sizzlingfunworld.quranhadith"
+    namespace = "com.unbooxer.muslimcompanion"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.sizzlingfunworld.quranhadith"
+        applicationId "com.unbooxer.muslimcompanion"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

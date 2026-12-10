@@ -1,4 +1,4 @@
-package com.sizzlingfunworld.quranhadith;
+package com.unbooxer.muslimcompanion;
 
 import android.app.PendingIntent;
 import android.content.Intent;

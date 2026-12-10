@@ -1,3 +1,4 @@
+import { TranslateService } from '@ngx-translate/core';
 import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Share } from '@capacitor/share';
@@ -93,6 +94,7 @@ export class HomePage implements OnDestroy {
   private today: DayTimes;
 
   constructor(
+    private translate: TranslateService,
     public router: Router,
     public prayer: PrayerTimesService,
     public dates: DatesService,
@@ -108,6 +110,12 @@ export class HomePage implements OnDestroy {
       this.refresh();
     }));
     this.subs.push(this.prayer.settings$.subscribe(() => this.refresh()));
+    // The date and times on the page are text in the app language.
+    this.subs.push(this.translate.onLangChange.subscribe(() => {
+      this.refresh();
+      this.hadithLang = this.hadithService.language;
+      this.loadHadith();
+    }));
     this.subs.push(this.tracker.changed$.subscribe(() => this.tick()));
     this.initAds();
   }

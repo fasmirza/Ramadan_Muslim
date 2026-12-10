@@ -1,4 +1,4 @@
-package com.sizzlingfunworld.quranhadith;
+package com.unbooxer.muslimcompanion;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;

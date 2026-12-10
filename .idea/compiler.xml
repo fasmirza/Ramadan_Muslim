@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="CompilerConfiguration">
-    <bytecodeTargetLevel target="21" />
+    <bytecodeTargetLevel target="21">
+      <module name="Ramadan_Muslim_app.capacitor-android" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-app" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-browser" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-community-admob" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-cordova-android" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-haptics" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-keyboard" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-share" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-splash-screen" target="25" />
+      <module name="Ramadan_Muslim_app.capacitor-status-bar" target="25" />
+    </bytecodeTargetLevel>
   </component>
 </project>
