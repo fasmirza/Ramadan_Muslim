@@ -1,4 +1,4 @@
-package com.unbooxer.muslimcompanion;
+package com.muslimscompanion.app;
 
 import android.content.res.Configuration;
 import android.view.WindowManager;

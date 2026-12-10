@@ -210,7 +210,7 @@ export class SettingsPage implements OnInit {
     await Share.share({
       title: 'DeenIslam',
       text: this.lang.t('An Islamic App, Quran, Prayer and Community'),
-      url: 'https://play.google.com/store/apps/details?id=com.unbooxer.muslimcompanion',
+      url: 'https://play.google.com/store/apps/details?id=com.muslimscompanion.app',
       dialogTitle: this.lang.t('Share with Friends and Family'),
     });
   }

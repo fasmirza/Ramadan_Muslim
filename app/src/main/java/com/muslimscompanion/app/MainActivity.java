@@ -1,4 +1,4 @@
-package com.unbooxer.muslimcompanion;
+package com.muslimscompanion.app;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;

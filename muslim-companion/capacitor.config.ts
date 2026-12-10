@@ -1,7 +1,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = { 
-  appId: 'com.unbooxer.muslimcompanion',
+  appId: 'com.muslimscompanion.app',
   appName: 'Muslim Pro Quran Hadith Compass',
   webDir: 'www',
   // This web project sits inside the native Android project (Ramadan_Muslim app/muslim-companion).

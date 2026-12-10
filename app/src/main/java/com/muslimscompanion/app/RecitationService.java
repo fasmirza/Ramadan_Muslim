@@ -1,4 +1,4 @@
-package com.unbooxer.muslimcompanion;
+package com.muslimscompanion.app;
 
 import android.app.PendingIntent;
 import android.content.Intent;
