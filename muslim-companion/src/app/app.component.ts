@@ -25,7 +25,6 @@ export class AppComponent {
 
   defaultColor = "#3A7CA5";
   @ViewChild(IonRouterOutlet, {static:true}) routerOutlet: IonRouterOutlet;
-  firstOpening: any;
   public rtlSide = "left";
 
   //defaultname = ""
@@ -107,13 +106,11 @@ export class AppComponent {
     await (window as any).appSplash?.done;
     // At once with the last known location; finding the current one can take half a minute.
     this.notifications.reschedule();
-    // Ask once, after onboarding, so the first screen isn't a permission dialog.
-    if (localStorage.getItem('firstOpening') !== null) {
-      await this.tour.startOnce();
-      await this.permissions.askOnce();
-      this.languageChoice.start();
-      await this.prayer.refreshLocation(false);
-    }
+    // The tour first (once), then the permission screen (once), so neither covers the other.
+    await this.tour.startOnce();
+    await this.permissions.askOnce();
+    this.languageChoice.start();
+    await this.prayer.refreshLocation(false);
     await this.notifications.reschedule();
     // Re-schedule when the location changes (times move with it).
     let first = true;
@@ -142,17 +139,10 @@ export class AppComponent {
     await this.storage.create();
   }
 
-  // check if user has passed through onbording
+  // The app opens on Home: the old welcome slides (/onboarding) are no longer shown.
   isSeenOnboarding(){
-    var firstOpening = localStorage.getItem('firstOpening');
-    if (firstOpening === null) {
-        //console.log('was null setting to false');
-        this.firstOpening = false;
-        this.router.navigate(['/onboarding'])
-      } else {
-        //this.fajrnote = JSON.parse(fajrnote)
-        this.router.navigate(['/tabs/home'])
-      }
+    localStorage.setItem('firstOpening', 'true');
+    this.router.navigate(['/tabs/home']);
   }
 
   // set primary Color

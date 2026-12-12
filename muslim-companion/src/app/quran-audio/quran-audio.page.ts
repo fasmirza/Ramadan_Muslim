@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { isPlatform } from '@ionic/angular';
 import { AdMob, AdOptions } from '@capacitor-community/admob';
 import { environment } from 'src/environments/environment';
@@ -17,19 +17,41 @@ export class QuranAudioPage implements OnInit {
   term = '';
   /** Where the seek bar is while a finger is on it; null otherwise. */
   dragging: number | null = null;
+  /** Opened from a notification to play a surah: no full-screen ad over it. */
+  private fromNotification = false;
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     public lang: LangService,
     public recitation: RecitationService,
   ) {}
 
   ngOnInit() {
     this.recitation.loadReciters();
+    // /tabs/quran-audio?play=18 (from a daily reminder) starts that surah. The page stays
+    // alive between visits, so this listens instead of reading the URL once.
+    this.route.queryParamMap.subscribe(params => {
+      const surah = Number(params.get('play'));
+      if (surah >= 1 && surah <= SURAHS.length) {
+        this.fromNotification = true;
+        if (this.recitation.surah !== surah || !this.recitation.playing) {
+          this.recitation.play(surah);
+        }
+        // Dropped from the URL, so coming back to this page later doesn't start it again.
+        this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+        setTimeout(() => document.querySelector('app-quran-audio .srow.on')?.scrollIntoView({ block: 'center' }), 600);
+      }
+    });
   }
 
   ionViewDidEnter() {
-    setTimeout(() => this.showInterstitial(), 4000);
+    setTimeout(() => {
+      if (!this.fromNotification) {
+        this.showInterstitial();
+      }
+      this.fromNotification = false;
+    }, 4000);
   }
 
   get surahs(): SurahInfo[] {

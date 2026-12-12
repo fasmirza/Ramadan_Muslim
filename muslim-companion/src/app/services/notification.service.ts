@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications, LocalNotificationSchema } from '@capacitor/local-notifications';
 import { DatesService } from './dates.service';
+import { DailyPost, eveningPost, morningPost } from './daily-posts';
 import { LangService } from './lang.service';
 import { HADITH_BOOKS, HadithService } from './hadith.service';
 import { PRAYER_KEYS, PRAYER_NAMES, PrayerKey, PrayerTimesService } from './prayer-times.service';
@@ -30,6 +31,10 @@ export interface NotificationSettings {
   daily: { enabled: boolean; time: string };
   /** Dhikr reminders vibrate instead of making a sound. */
   vibrate: boolean;
+  /** One reminder a day: a surah to listen to, a deed or a hadith (services/daily-posts.ts). */
+  post: { enabled: boolean; time: string };
+  /** The evening before a nafl fast (Monday, Thursday, white days, Arafah, Ashura). */
+  fasting: { enabled: boolean };
 }
 
 const SETTINGS_KEY = 'notificationSettings';
@@ -42,6 +47,10 @@ const HADITH_ID = 200000;
 const RAMADAN_ID = 300000;
 const REMINDER_ID = 400000;
 const DHIKR_ID = 500000;
+const POST_ID = 600000;
+
+/** Fasting reminders come the evening before, after Isha in most places. */
+const FAST_REMINDER_HOUR = 21;
 
 /** Dhikr reminders come between these hours. */
 const DHIKR_FROM = 9;
@@ -81,6 +90,8 @@ export class NotificationService {
       istighfar: { enabled: false, every: 3 },
       daily: { enabled: false, time: '20:00' },
       vibrate: false,
+      post: { enabled: true, time: '10:00' },
+      fasting: { enabled: true },
     };
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
@@ -266,6 +277,8 @@ export class NotificationService {
       }
     }
 
+    list.push(...this.postNotifications(now, settings));
+
     if (settings.hadith.enabled) {
       list.push(...(await this.hadithNotifications(now, settings.hadith.time)));
     }
@@ -303,6 +316,40 @@ export class NotificationService {
     if (settings.daily.enabled) {
       const [h, m] = settings.daily.time.split(':').map(Number);
       add(this.lang.t('Small deeds, done regularly'), this.lang.t('notif.daily_body'), h, m, '/amal');
+    }
+    return list;
+  }
+
+  /** The daily reminder and, on the evening before a nafl fast, the fasting reminder. */
+  private postNotifications(now: Date, settings: NotificationSettings): LocalNotificationSchema[] {
+    const list: LocalNotificationSchema[] = [];
+    const [h, m] = settings.post.time.split(':').map(Number);
+    const add = (id: number, at: Date, item: DailyPost | null, params: Record<string, string> = {}) => {
+      if (!item || at <= now) {
+        return;
+      }
+      list.push({
+        id,
+        title: this.lang.t(`post.${item.key}.title`, params),
+        body: this.lang.t(`post.${item.key}.body`, params),
+        largeBody: this.lang.t(`post.${item.key}.body`, params),
+        channelId: 'daily-post',
+        schedule: { at, allowWhileIdle: true },
+        extra: { route: item.route },
+      });
+    };
+    for (let day = 0; day < DAYS_AHEAD; day++) {
+      const date = this.prayer.addDays(now, day);
+      const y = date.getFullYear(), mo = date.getMonth(), d = date.getDate();
+      if (settings.post.enabled) {
+        add(POST_ID + day * 2, new Date(y, mo, d, h, m), morningPost(date, this.dates.hijri(date)));
+      }
+      if (settings.fasting.enabled) {
+        const tomorrow = new Date(y, mo, d + 1, 12);
+        const weekday = new Intl.DateTimeFormat(this.lang.locale, { weekday: 'long' }).format(tomorrow);
+        add(POST_ID + day * 2 + 1, new Date(y, mo, d, FAST_REMINDER_HOUR, 0),
+          eveningPost(date, this.dates.hijri(date), this.dates.hijri(tomorrow)), { weekday });
+      }
     }
     return list;
   }
@@ -361,5 +408,6 @@ export class NotificationService {
     await LocalNotifications.createChannel({ id: 'dhikr', name: 'Dhikr reminder', importance: 3, visibility: 1 });
     await LocalNotifications.createChannel({ id: 'ramadan', name: 'Sehri & Iftar', importance: 4, vibration: true, visibility: 1 });
     await LocalNotifications.createChannel({ id: 'daily-hadith', name: 'Hadith of the day', importance: 3, visibility: 1 });
+    await LocalNotifications.createChannel({ id: 'daily-post', name: 'Daily reminder and nafl fasting', importance: 3, visibility: 1 });
   }
 }

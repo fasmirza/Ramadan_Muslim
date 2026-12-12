@@ -19,3 +19,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# WorkManager 2.7 (pulled in by the AdMob SDK) creates its Room database by reflection.
+# Its own rules keep the class but, under R8 full mode, not the constructor, and the
+# release build crashed on launch ("Failed to create an instance of WorkDatabase").
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.ListenableWorker {
+    <init>(android.content.Context, androidx.work.WorkerParameters);
+}

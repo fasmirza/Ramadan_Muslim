@@ -1,3 +1,6 @@
+import { duaMeaning, duaPronunciation } from '../services/datas/dua-texts';
+import { RUQYAH_DUA_TEXTS, UMRAH_DUA_TEXTS } from '../services/datas/dua-texts-more';
+import { RUQYAH_TEXTS } from '../services/datas/ruqyah-texts';
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AlertController } from '@ionic/angular';
@@ -178,7 +181,11 @@ export class ZakatPage {
       <b class="step">{{ lang.num(i + 1) }}</b><span><b>{{ tx(s.title) }}</b></span><i><ion-icon *ngIf="done[i]" name="checkmark"></ion-icon></i>
     </button>
     <p class="reading">{{ tx(s.body) }}</p>
-    <p class="arabic" dir="rtl" *ngIf="s.arabic">{{ s.arabic }}</p>
+    <ng-container *ngIf="s.arabic">
+      <p class="arabic" dir="rtl">{{ s.arabic }}</p>
+      <p class="pron" *ngIf="pron(i)">{{ pron(i) }}</p>
+      <p class="reading" *ngIf="meaning(i)">{{ meaning(i) }}</p>
+    </ng-container>
     <div class="rounds" *ngIf="i === 2 || i === 4">
       <button *ngFor="let n of seven" [class.on]="(rounds[i] || 0) >= n" (click)="round(i, n)">{{ lang.num(n) }}</button>
     </div>
@@ -188,6 +195,16 @@ export class ZakatPage {
 })
 export class UmrahPage {
   readonly steps = UMRAH;
+  /** Step number → its phrase's index in UMRAH_DUA_TEXTS (only some steps have one). */
+  private readonly phrase = UMRAH.map((s, i) => UMRAH.slice(0, i + 1).filter(x => x.arabic).length - 1);
+
+  pron(step: number): string {
+    return duaPronunciation(UMRAH_DUA_TEXTS[this.phrase[step]], this.lang.code);
+  }
+
+  meaning(step: number): string {
+    return duaMeaning(UMRAH_DUA_TEXTS[this.phrase[step]], this.lang.code);
+  }
   readonly seven = [1, 2, 3, 4, 5, 6, 7];
   private state = load<{ done: Record<number, boolean>; rounds: Record<number, number> }>('umrah', { done: {}, rounds: {} });
 
@@ -270,14 +287,16 @@ const RUQYAH_PARTS = [
 <app-bar heading="Ruqyah"></app-bar>
 <ion-content class="app-page">
   <p class="app-muted note">{{ 'ruqyah.note' | translate }}</p>
-  <section class="app-card article" *ngFor="let p of parts">
-    <div class="head"><b>{{ tx(p.title) }}</b></div>
+  <section class="app-card article" *ngFor="let p of parts; let i = index">
+    <div class="head"><b>{{ partTitle(i) }}</b></div>
     <p class="arabic" dir="rtl">{{ p.arabic }}</p>
-    <p class="reading">{{ p.meaning }}</p>
+    <p class="pron" *ngIf="partPron(i)">{{ partPron(i) }}</p>
+    <p class="reading" *ngIf="partMeaning(i, p.meaning)">{{ partMeaning(i, p.meaning) }}</p>
   </section>
-  <section class="app-card article" *ngFor="let d of duas">
+  <section class="app-card article" *ngFor="let d of duas; let i = index">
     <p class="arabic" dir="rtl">{{ d.arabic }}</p>
-    <p class="reading">{{ tx(d.meaning) }}</p>
+    <p class="pron" *ngIf="pron(i)">{{ pron(i) }}</p>
+    <p class="reading">{{ meaning(i) || tx(d.meaning) }}</p>
     <p class="app-muted small">{{ tx(d.source) }}</p>
   </section>
   <div class="end"></div>
@@ -285,6 +304,31 @@ const RUQYAH_PARTS = [
 })
 export class RuqyahPage {
   readonly duas = RUQYAH_DUAS;
+
+  partTitle(i: number): string {
+    return RUQYAH_TEXTS[i].title[this.lang.code] || RUQYAH_TEXTS[i].title.en;
+  }
+
+  partPron(i: number): string {
+    return duaPronunciation(RUQYAH_TEXTS[i], this.lang.code);
+  }
+
+  /** English and Bangla come from ruqyah.json (`fromFile`); the other languages from RUQYAH_TEXTS. */
+  partMeaning(i: number, fromFile: string): string {
+    const code = this.lang.code;
+    if (code === 'ar') {
+      return '';
+    }
+    return code === 'en' || code === 'bn' ? fromFile : RUQYAH_TEXTS[i].meaning?.[code] || fromFile;
+  }
+
+  pron(i: number): string {
+    return duaPronunciation(RUQYAH_DUA_TEXTS[i], this.lang.code);
+  }
+
+  meaning(i: number): string {
+    return duaMeaning(RUQYAH_DUA_TEXTS[i], this.lang.code);
+  }
   parts: { title: Text; arabic: string; meaning: string }[] = [];
 
   constructor(private lang: LangService) {
@@ -352,6 +396,15 @@ export class LecturesPage {
       <ion-toggle [checked]="s.daily.enabled" (ionChange)="s.daily.enabled = $any($event).detail.checked; save()"></ion-toggle>
     </div>
     <label class="field" *ngIf="s.daily.enabled"><span>{{ 'Time' | translate }}</span><input type="time" [value]="s.daily.time" (change)="setTime($any($event.target).value)"></label>
+    <div class="switch"><ion-icon name="book"></ion-icon>
+      <div><b>{{ 'Daily reminder' | translate }}</b><p>{{ 'rem.post_note' | translate }}</p></div>
+      <ion-toggle [checked]="s.post.enabled" (ionChange)="s.post.enabled = $any($event).detail.checked; save()"></ion-toggle>
+    </div>
+    <label class="field" *ngIf="s.post.enabled"><span>{{ 'Time' | translate }}</span><input type="time" [value]="s.post.time" (change)="setPostTime($any($event.target).value)"></label>
+    <div class="switch"><ion-icon name="moon"></ion-icon>
+      <div><b>{{ 'Nafl fasting reminders' | translate }}</b><p>{{ 'rem.fasting_note' | translate }}</p></div>
+      <ion-toggle [checked]="s.fasting.enabled" (ionChange)="s.fasting.enabled = $any($event).detail.checked; save()"></ion-toggle>
+    </div>
     <div class="switch"><ion-icon name="phone-portrait"></ion-icon>
       <div><b>{{ 'Vibrating notification' | translate }}</b><p>{{ 'rem.vibrate_note' | translate }}</p></div>
       <ion-toggle [checked]="s.vibrate" (ionChange)="s.vibrate = $any($event).detail.checked; save()"></ion-toggle>
@@ -387,10 +440,17 @@ export class RemindersPage {
     }
   }
 
+  setPostTime(time: string) {
+    if (time) {
+      this.s.post.time = time;
+      this.save();
+    }
+  }
+
   save() {
     // Only this page's part: Settings keeps a copy of the rest.
-    const { durood, istighfar, daily, vibrate } = this.s;
-    this.notifications.saveSettings({ ...this.notifications.settings, durood, istighfar, daily, vibrate });
+    const { durood, istighfar, daily, vibrate, post, fasting } = this.s;
+    this.notifications.saveSettings({ ...this.notifications.settings, durood, istighfar, daily, vibrate, post, fasting });
   }
 }
 

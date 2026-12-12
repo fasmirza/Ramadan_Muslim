@@ -3,6 +3,8 @@ import { Subscription } from 'rxjs';
 import { countdown } from '../services/countdown';
 import { DatesService } from '../services/dates.service';
 import { LangService } from '../services/lang.service';
+import { duaPronunciation } from '../services/datas/dua-texts';
+import { RAMADAN_DUA_TEXTS } from '../services/datas/dua-texts-more';
 import { PrayerTimesService } from '../services/prayer-times.service';
 
 interface FastDay {
@@ -51,6 +53,10 @@ const DUAS = [
 })
 export class RamadanPage implements OnDestroy {
   duas = DUAS;
+
+  pron(key: string): string {
+    return duaPronunciation(RAMADAN_DUA_TEXTS[key], this.lang.code);
+  }
   isRamadan = false;
   hijriYear = 0;
   headline = '';

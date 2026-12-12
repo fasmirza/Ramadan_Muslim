@@ -60,4 +60,5 @@ p.app-muted { line-height: 1.5; }
   .check { border: 0; padding: 0; }
 }
 .reading { margin: 10px 0; font-size: 15.5px; line-height: calc(1.7 * var(--app-line-height, 1)); }
+.pron { margin: 4px 0 8px; font-size: 15px; font-style: italic; color: var(--app-text-muted); line-height: calc(1.6 * var(--app-line-height, 1)); }
 .arabic { margin: 10px 0; font-size: 23px; text-align: right; line-height: calc(2 * var(--app-line-height, 1)); }

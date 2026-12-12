@@ -32,7 +32,8 @@
 
   <section class="app-card dua" *ngFor="let d of duas">
     <div class="app-card-title"><ion-icon name="hand-left-outline"></ion-icon> {{ d.title | translate }}</div>
-    <p class="arabic" dir="rtl">{{ d.arabic }}</p>
+"    <p class="arabic" dir="rtl">{{ d.arabic }}</p>
+    <p class="pron" *ngIf="pron(d.key)">{{ pron(d.key) }}</p>
     <p class="bn" *ngIf="lang.bn">{{ d.bangla }}</p>
     <p class="en" *ngIf="!lang.bn">{{ d.key | translate }}</p>
     <p class="src">{{ d.book | translate }} {{ lang.num(d.number) }}</p>

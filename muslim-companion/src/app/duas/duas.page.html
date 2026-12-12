@@ -28,14 +28,14 @@
   <ng-container *ngIf="selected || term">
     <section class="app-card dua" *ngFor="let d of shown" (click)="open[d.name] = !open[d.name]">
       <div class="dua-head">
-        <span>{{ d.name }}</span>
+        <span>{{ d.name | translate }}</span>
         <ion-icon [name]="open[d.name] ? 'chevron-up' : 'chevron-down'"></ion-icon>
       </div>
       <p class="arabic" dir="rtl">{{ d.dua }}</p>
       <ng-container *ngIf="open[d.name]">
-        <p class="translit">{{ d.transliteration }}</p>
-        <p class="meaning">{{ d.translation }}</p>
-        <p class="ref">{{ d.refereance }}</p>
+        <p class="translit" *ngIf="pron(d)">{{ pron(d) }}</p>
+        <p class="meaning" *ngIf="meaning(d)">{{ meaning(d) }}</p>
+        <p class="ref">{{ reference(d) }}</p>
       </ng-container>
     </section>
     <p class="empty" *ngIf="!shown.length">{{ 'No dua found' | translate }}</p>
