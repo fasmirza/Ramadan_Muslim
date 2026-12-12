@@ -25,7 +25,7 @@
     #splash { position: fixed; inset: 0; z-index: 99999; overflow: hidden; background: #102B3A; color: #F7F2E7;
       font-family: 'Google Sans', system-ui, sans-serif; text-align: center; transition: opacity .5s ease, transform .5s ease; }
     #splash.out { opacity: 0; transform: scale(1.06); pointer-events: none; }
-    #splash svg { display: block; width: 100%; height: 100%; }
+    #splash svg, #splash .sp-logo img { display: block; width: 100%; height: 100%; }
     #splash .sp-layer { position: absolute; inset: 0; opacity: 0; }
     .sp-night { background: linear-gradient(#081a26, #102B3A 45%, #1c4a5f); }
     .sp-dawn { background: radial-gradient(130% 62% at 50% 108%, rgba(240,200,120,.85), rgba(201,130,80,.42) 42%, transparent 78%); }
@@ -75,7 +75,7 @@
 <body>
   <app-root></app-root>
 
-  <div id="splash"><div class="sp-core"><div class="sp-logo"><svg viewBox="0 0 512 512"><g transform="translate(256 256) scale(.9) translate(-279.7 -256)"><path fill="#E8C779" d="M236 109A123.4 123.4 0 1 0 418.5 250.5A120.4 120.4 0 0 1 236 109Z"/><path fill="#F7F2E7" d="M256 191C204 191 162 233 162 285V368H350V285C350 233 308 191 256 191Z"/><path fill="none" stroke="#F7F2E7" stroke-width="15" d="M233 206V190A23 23 0 0 1 279 190V206"/><path fill="#E8C779" d="M158 365H354V378H158Z"/><path class="sp-star" fill="#F7F2E7" d="M385 124L392 144L412 151L392 158L385 178L378 158L358 151L378 144Z"/><path stroke="#B9B8AD" stroke-width="4" d="M184 329H240M273 329H329M184 349H240M273 349H329"/></g></svg></div></div></div>
+  <div id="splash"><div class="sp-core"><div class="sp-logo"><img src="assets/splash-logo.webp" alt="" width="288" height="288"></div></div></div>
   <script src="assets/splash.js"></script>
 </body>
 

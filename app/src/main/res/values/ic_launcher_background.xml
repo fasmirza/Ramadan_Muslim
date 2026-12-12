@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#102B3A</color>
+    <!-- Behind the launcher icon: the dark green at the logo's edge. -->
+    <color name="ic_launcher_tile">#164838</color>
 </resources>
