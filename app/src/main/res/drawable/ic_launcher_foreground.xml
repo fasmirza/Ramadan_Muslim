@@ -1,21 +1,289 @@
+
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brand mark, scaled and centred so it fits Android's 66dp safe circle on round launchers. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-    <group
-        android:pivotX="279.7"
-        android:pivotY="256"
-        android:scaleX="0.9"
-        android:scaleY="0.9"
-        android:translateX="-23.7">
-        <path android:fillColor="#E8C779" android:pathData="M236 109A123.4 123.4 0 1 0 418.5 250.5A120.4 120.4 0 0 1 236 109Z" />
-        <path android:fillColor="#F7F2E7" android:pathData="M256 191C204 191 162 233 162 285V368H350V285C350 233 308 191 256 191Z" />
-        <path android:strokeColor="#F7F2E7" android:strokeWidth="15" android:pathData="M233 206V190A23 23 0 0 1 279 190V206" />
-        <path android:fillColor="#E8C779" android:pathData="M158 365H354V378H158Z" />
-        <path android:fillColor="#F7F2E7" android:pathData="M385 124L392 144L412 151L392 158L385 178L378 158L358 151L378 144Z" />
-        <path android:strokeColor="#B9B8AD" android:strokeWidth="4" android:pathData="M184 329H240M273 329H329M184 349H240M273 349H329" />
-    </group>
+
+    <!-- Golden Crescent Moon -->
+    <path
+        android:fillColor="#E9B94F"
+        android:pathData="
+        M224,83
+        C135,101 91,175 99,258
+        C108,346 181,405 272,393
+        C218,381 168,346 145,292
+        C112,217 145,133 224,83 Z"/>
+
+    <path
+        android:fillColor="#FFD979"
+        android:pathData="
+        M211,94
+        C153,126 119,188 119,252
+        C119,315 160,366 220,385
+        C160,350 131,291 139,229
+        C146,171 175,124 211,94 Z"/>
+
+    <!-- Islamic Arch -->
+    <path
+        android:fillColor="#0B5043"
+        android:strokeColor="#E8BD58"
+        android:strokeWidth="7"
+        android:strokeLineJoin="round"
+        android:pathData="
+        M174,302
+        L174,194
+        C174,174 184,162 195,155
+        C185,119 222,112 256,82
+        C290,112 327,119 317,155
+        C328,162 338,174 338,194
+        L338,302 Z"/>
+
+    <!-- Arch Inner Decoration -->
+    <path
+        android:fillColor="#125A4B"
+        android:pathData="
+        M194,291
+        L194,194
+        C194,170 210,158 222,151
+        C219,130 244,118 256,109
+        C268,118 293,130 290,151
+        C302,158 318,170 318,194
+        L318,291 Z"/>
+
+    <!-- Clock Face -->
+    <path
+        android:fillColor="#123E36"
+        android:strokeColor="#D9AC4D"
+        android:strokeWidth="5"
+        android:pathData="M256,148
+        m-48,0
+        a48,48 0,1 0,96 0
+        a48,48 0,1 0,-96 0"/>
+
+    <path
+        android:fillColor="#F6D47C"
+        android:pathData="
+        M254,119 L257,119 L257,148 L254,148 Z
+        M256,146 L280,132 L282,135 L258,151 Z"/>
+
+    <path
+        android:fillColor="#EBC46A"
+        android:pathData="
+        M254,104 L258,104 L258,111 L254,111 Z
+        M254,185 L258,185 L258,192 L254,192 Z
+        M205,146 L212,146 L212,150 L205,150 Z
+        M300,146 L307,146 L307,150 L300,150 Z
+        M219,113 L222,111 L226,117 L223,119 Z
+        M286,177 L289,175 L293,181 L290,183 Z
+        M287,113 L290,115 L286,121 L283,119 Z
+        M219,177 L222,175 L226,181 L223,183 Z"/>
+
+    <path
+        android:fillColor="#F5D17A"
+        android:pathData="M256,145
+        m-4,0
+        a4,4 0,1 0,8 0
+        a4,4 0,1 0,-8 0"/>
+
+    <!-- Quran Pages -->
+    <path
+        android:fillColor="#F2E4C3"
+        android:strokeColor="#C99B43"
+        android:strokeWidth="4"
+        android:pathData="
+        M256,326
+        C227,301 194,291 158,287
+        L135,310
+        L158,354
+        C199,348 229,357 256,377
+        C283,357 313,348 354,354
+        L377,310
+        L354,287
+        C318,291 285,301 256,326 Z"/>
+
+    <path
+        android:fillColor="#FFF2D5"
+        android:pathData="
+        M153,301
+        C190,300 224,312 252,333
+        L252,366
+        C223,346 192,338 160,340
+        Z"/>
+
+    <path
+        android:fillColor="#FFF2D5"
+        android:pathData="
+        M359,301
+        C322,300 288,312 260,333
+        L260,366
+        C289,346 320,338 352,340
+        Z"/>
+
+    <!-- Quran Text - Decorative Arabic-style strokes -->
+    <path
+        android:fillColor="#654D35"
+        android:pathData="
+        M170,311 L190,311 L190,314 L170,314 Z
+        M173,320 L200,320 L200,323 L173,323 Z
+        M169,329 L195,329 L195,332 L169,332 Z
+        M180,338 L211,338 L211,341 L180,341 Z
+        M207,310 L220,310 L220,313 L207,313 Z
+        M211,320 L235,320 L235,323 L211,323 Z
+        M205,329 L229,329 L229,332 L205,332 Z
+        M270,311 L292,311 L292,314 L270,314 Z
+        M276,320 L307,320 L307,323 L276,323 Z
+        M268,329 L297,329 L297,332 L268,332 Z
+        M289,338 L320,338 L320,341 L289,341 Z
+        M316,310 L339,310 L339,313 L316,313 Z
+        M312,320 L338,320 L338,323 L312,323 Z
+        M310,329 L334,329 L334,332 L310,332 Z"/>
+
+    <!-- Quran Center Binding -->
+    <path
+        android:fillColor="#B78B3B"
+        android:pathData="
+        M252,326
+        Q256,320 260,326
+        L260,379
+        L256,373
+        L252,379 Z"/>
+
+    <!-- Quran Bookmark -->
+    <path
+        android:fillColor="#D9A944"
+        android:pathData="
+        M211,357 L224,362
+        L218,395
+        L211,386
+        L202,391 Z"/>
+
+    <!-- Lantern Top -->
+    <path
+        android:fillColor="#D5A444"
+        android:pathData="
+        M349,157
+        C349,145 354,140 358,140
+        C362,140 367,145 367,157
+        Z"/>
+
+    <path
+        android:fillColor="#D8AA4D"
+        android:strokeColor="#F6D47A"
+        android:strokeWidth="3"
+        android:pathData="
+        M329,185
+        Q329,167 358,158
+        Q387,167 387,185
+        L378,197
+        L338,197 Z"/>
+
+    <!-- Lantern Handle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D9B052"
+        android:strokeWidth="4"
+        android:pathData="
+        M349,143
+        C349,124 367,124 367,143"/>
+
+    <!-- Lantern Body -->
+    <path
+        android:fillColor="#A9782F"
+        android:strokeColor="#F0C96D"
+        android:strokeWidth="3"
+        android:pathData="
+        M338,194
+        L378,194
+        L391,218
+        L384,280
+        L331,280
+        L324,218 Z"/>
+
+    <!-- Lantern Glass -->
+    <path
+        android:fillColor="#F5D88D"
+        android:pathData="
+        M346,204
+        L358,198
+        L370,204
+        L370,263
+        L346,263 Z"/>
+
+    <path
+        android:fillColor="#FFE9A7"
+        android:pathData="
+        M350,210
+        L358,205
+        L358,258
+        L350,258 Z"/>
+
+    <!-- Lantern Base -->
+    <path
+        android:fillColor="#C49542"
+        android:pathData="
+        M329,280
+        L386,280
+        L378,292
+        L337,292 Z"/>
+
+    <!-- Lantern Decorative Lines -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5D17A"
+        android:strokeWidth="3"
+        android:pathData="
+        M338,201 L334,276
+        M378,201 L382,276"/>
+
+    <!-- Decorative Stars -->
+    <path
+        android:fillColor="#F1CA68"
+        android:pathData="
+        M335,99
+        L341,119
+        L349,125
+        L341,131
+        L335,151
+        L329,131
+        L321,125
+        L329,119 Z"/>
+
+    <path
+        android:fillColor="#F7D47A"
+        android:pathData="
+        M369,124
+        L373,136
+        L380,140
+        L373,144
+        L369,156
+        L365,144
+        L358,140
+        L365,136 Z"/>
+
+    <path
+        android:fillColor="#E9C365"
+        android:pathData="
+        M108,339
+        L113,351
+        L124,356
+        L113,361
+        L108,373
+        L103,361
+        L92,356
+        L103,351 Z"/>
+
+    <path
+        android:fillColor="#E9C365"
+        android:pathData="
+        M130,369
+        L136,384
+        L149,390
+        L136,396
+        L130,411
+        L124,396
+        L111,390
+        L124,384 Z"/>
+
 </vector>
