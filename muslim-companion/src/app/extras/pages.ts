@@ -405,6 +405,10 @@ export class LecturesPage {
       <div><b>{{ 'Nafl fasting reminders' | translate }}</b><p>{{ 'rem.fasting_note' | translate }}</p></div>
       <ion-toggle [checked]="s.fasting.enabled" (ionChange)="s.fasting.enabled = $any($event).detail.checked; save()"></ion-toggle>
     </div>
+    <div class="switch"><ion-icon name="shield-checkmark"></ion-icon>
+      <div><b>{{ 'Protection on moon nights' | translate }}</b><p>{{ 'rem.protect_note' | translate }}</p></div>
+      <ion-toggle [checked]="s.protection.enabled" (ionChange)="s.protection.enabled = $any($event).detail.checked; save()"></ion-toggle>
+    </div>
     <div class="switch"><ion-icon name="phone-portrait"></ion-icon>
       <div><b>{{ 'Vibrating notification' | translate }}</b><p>{{ 'rem.vibrate_note' | translate }}</p></div>
       <ion-toggle [checked]="s.vibrate" (ionChange)="s.vibrate = $any($event).detail.checked; save()"></ion-toggle>

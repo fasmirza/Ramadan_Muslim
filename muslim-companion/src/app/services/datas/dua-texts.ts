@@ -19,6 +19,11 @@ const SCRIPT: Record<string, PronScript | null> = {
   bn: 'bn', hi: 'hi', ru: 'ru', tr: 'tr', id: 'id', ms: 'id', ar: null, ur: null, fa: null,
 };
 
+/** The pronunciation script for an app language, or null when the reader reads the Arabic itself. */
+export function pronScript(lang: string): PronScript | null {
+  return lang in SCRIPT ? SCRIPT[lang] : 'latin';
+}
+
 export function duaPronunciation(text: DuaText | undefined, lang: string): string {
   if (!text) {
     return '';

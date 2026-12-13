@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-bar',
   template: `<ion-header class="ion-no-border"><ion-toolbar class="app-titlebar">
-    <ion-buttons slot="start"><ion-back-button [defaultHref]="back" text=""></ion-back-button></ion-buttons>
+    <ion-buttons slot="start"><app-back></app-back></ion-buttons>
     <ion-title>{{ heading | translate }}</ion-title>
   </ion-toolbar></ion-header>`,
 })

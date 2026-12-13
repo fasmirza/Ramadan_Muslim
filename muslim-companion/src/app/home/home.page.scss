@@ -3,10 +3,14 @@
   position: relative;
   overflow: hidden;
   color: #fff;
+  /* --sky-top / --sky-bottom follow the time of day (services/sky.ts); the theme colours until then. */
   background:
     radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
-    linear-gradient(180deg, var(--app-hero-from), var(--app-hero-to));
-  padding: calc(env(safe-area-inset-top) + 14px) 16px 46px;
+    linear-gradient(180deg, var(--sky-top, var(--app-hero-from)), var(--sky-bottom, var(--app-hero-to)));
+  transition: background 1s;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  padding: calc(var(--ion-safe-area-top, 0px) + 14px) 16px 46px;
+  --body-top: calc(var(--ion-safe-area-top, 0px) + 66px);
 }
 
 .sky-top {
@@ -36,15 +40,34 @@
   }
 }
 
-.moon {
+.stars {
   position: absolute;
-  right: 12%;
-  top: calc(env(safe-area-inset-top) + 74px);
-  width: 22px;
-  height: 22px;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 2s;
+  i { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3s ease-in-out infinite alternate; }
+}
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* Sun or moon: crosses the sky from left (rising) to right (setting); higher at midday / midnight. */
+.body {
+  position: absolute;
+  top: calc(var(--body-top) + var(--lift, 0px));
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, #dfe7ee 60%, #b9c6d2);
-  box-shadow: 0 0 18px 4px rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  transition: left 1s linear, top 1s linear;
+  &.sun {
+    width: 34px; height: 34px; margin-left: -17px;
+    background: radial-gradient(circle at 40% 40%, #fffbe6, #ffd54f 55%, #ffb300);
+    box-shadow: 0 0 22px 8px rgba(255, 213, 79, 0.55), 0 0 60px 20px rgba(255, 193, 7, 0.25);
+  }
+  &.moon {
+    background: radial-gradient(circle at 35% 35%, #fff, #dfe7ee 60%, #b9c6d2);
+    box-shadow: 0 0 18px 4px rgba(255, 255, 255, 0.25);
+  }
 }
 
 .gauge {
@@ -285,14 +308,16 @@
 }
 :host-context(body[color-theme="dark"]) .forbidden { color: #ff8a8a; }
 .sky.below { padding-top: 14px; }
-.sky.below .moon { top: 74px; }
+.sky.below { --body-top: 66px; }
 .sky.red .gauge .done { stroke: #ff5252; }
 
 /* "Classic" Home: no arc, plain colours */
 .sky.classic {
   background: var(--app-tint);
   color: var(--app-ink);
-  .moon, .gauge svg { display: none; }
+  background: var(--app-tint) !important;
+  text-shadow: none;
+  .body, .stars, .gauge svg { display: none; }
   .gauge .gauge-text { padding-top: 0; }
   .sky-top .round.ghost { background: var(--app-tint-strong); color: var(--app-ink); }
   .chip { background: var(--app-tint-strong); color: var(--app-ink); }

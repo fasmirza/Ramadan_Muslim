@@ -12,6 +12,11 @@ const config: CapacitorConfig = {
   },
 
   plugins: { 
+    // Content is drawn behind the status and navigation bars (edge to edge); Capacitor passes the
+    // bars' sizes to the page as --safe-area-inset-* so the page pads itself (src/global.scss).
+    SystemBars: {
+      insetsHandling: 'css',
+    },
     LocalNotifications: {
       sound: "azan2.mp3",
       smallIcon: "ic_notification",

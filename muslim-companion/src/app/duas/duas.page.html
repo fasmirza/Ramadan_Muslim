@@ -1,7 +1,8 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="app-titlebar">
-    <ion-buttons slot="start" *ngIf="selected || term">
-      <ion-button (click)="back()"><ion-icon slot="icon-only" name="arrow-back"></ion-icon></ion-button>
+    <ion-buttons slot="start">
+      <ion-button *ngIf="selected || term" (click)="back()"><ion-icon slot="icon-only" name="arrow-back"></ion-icon></ion-button>
+      <app-back *ngIf="!(selected || term)"></app-back>
     </ion-buttons>
     <ion-title>{{ (selected ? selected.label : 'Duas') | translate }}</ion-title>
   </ion-toolbar>
@@ -34,10 +35,28 @@
       <p class="arabic" dir="rtl">{{ d.dua }}</p>
       <ng-container *ngIf="open[d.name]">
         <p class="translit" *ngIf="pron(d)">{{ pron(d) }}</p>
+        <p class="translit latin" *ngIf="latinPron(d)" dir="ltr">{{ latinPron(d) }}</p>
         <p class="meaning" *ngIf="meaning(d)">{{ meaning(d) }}</p>
         <p class="ref">{{ reference(d) }}</p>
       </ng-container>
     </section>
-    <p class="empty" *ngIf="!shown.length">{{ 'No dua found' | translate }}</p>
+    <ng-container *ngFor="let c of chapters">
+      <h3 class="chapter">{{ chapterTitle(c) }}</h3>
+      <section class="app-card dua" *ngFor="let it of c.items; let i = index" (click)="open['h' + c.id + '-' + i] = !open['h' + c.id + '-' + i]">
+        <div class="dua-head">
+          <span class="repeat" *ngIf="it.n > 1">×{{ lang.num(it.n) }}</span>
+          <span class="spacer"></span>
+          <ion-icon [name]="open['h' + c.id + '-' + i] ? 'chevron-up' : 'chevron-down'"></ion-icon>
+        </div>
+        <p class="arabic" dir="rtl">{{ it.ar }}</p>
+        <ng-container *ngIf="open['h' + c.id + '-' + i]">
+          <p class="translit" *ngIf="hisnPron(it)">{{ hisnPron(it) }}</p>
+          <p class="translit latin" *ngIf="hisnLatin(it)" dir="ltr">{{ hisnLatin(it) }}</p>
+          <p class="meaning" *ngIf="it.en" dir="ltr">{{ it.en }}</p>
+        </ng-container>
+      </section>
+    </ng-container>
+    <p class="source" *ngIf="chapters.length">{{ 'hisn.source' | translate }}<span *ngIf="englishNote"> · {{ 'hisn.english' | translate }}</span></p>
+    <p class="empty" *ngIf="!shown.length && !chapters.length">{{ 'No dua found' | translate }}</p>
   </ng-container>
 </ion-content>

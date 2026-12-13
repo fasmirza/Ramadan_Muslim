@@ -1,6 +1,7 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { NavController, ToastController } from '@ionic/angular';
 import * as L from 'leaflet';
+import { Geolocation } from '@capacitor/geolocation';
 import { LangService } from '../services/lang.service';
 import { NotificationService } from '../services/notification.service';
 import { PrayerTimesService, SavedLocation } from '../services/prayer-times.service';
@@ -29,6 +30,8 @@ export class LocationPage {
   term = '';
   results: City[] = [];
   locating = false;
+  /** Location permission already given: the button then updates the location instead of asking. */
+  allowed = false;
 
   private map: L.Map;
   private marker: L.Marker;
@@ -43,6 +46,19 @@ export class LocationPage {
 
   get shown(): SavedLocation {
     return this.pick || this.prayer.location;
+  }
+
+  ionViewWillEnter() {
+    this.checkAllowed();
+  }
+
+  private async checkAllowed() {
+    try {
+      const p = await Geolocation.checkPermissions();
+      this.allowed = p.location === 'granted' || p.coarseLocation === 'granted';
+    } catch (e) {
+      this.allowed = false;
+    }
   }
 
   ionViewDidEnter() {
@@ -65,6 +81,7 @@ export class LocationPage {
     this.locating = true;
     const found = await this.prayer.refreshLocation(true, true);
     this.locating = false;
+    await this.checkAllowed();
     if (!found) {
       const t = await this.toast.create({ message: this.lang.t('perm.location_failed'), duration: 4000 });
       t.present();

@@ -62,3 +62,20 @@ p.app-muted { line-height: 1.5; }
 .reading { margin: 10px 0; font-size: 15.5px; line-height: calc(1.7 * var(--app-line-height, 1)); }
 .pron { margin: 4px 0 8px; font-size: 15px; font-style: italic; color: var(--app-text-muted); line-height: calc(1.6 * var(--app-line-height, 1)); }
 .arabic { margin: 10px 0; font-size: 23px; text-align: right; line-height: calc(2 * var(--app-line-height, 1)); }
+
+/* After-prayer deeds */
+.prayer-tabs {
+  display: flex; gap: 6px; margin: 12px 14px 0; overflow-x: auto;
+  button { flex: 1; min-width: 64px; padding: 10px 6px; border-radius: 14px; background: var(--app-card-bg); color: var(--app-ink); font-weight: 600; font-size: 14px; }
+  button.on { background: var(--ion-color-primary); color: #fff; }
+}
+.group { margin: 20px 18px -4px; font-size: 14px; font-weight: 700; color: var(--app-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.deed {
+  .times { font-style: normal; font-weight: 700; color: var(--ion-color-primary); padding: 2px 10px; border-radius: 10px; background: var(--app-tint); }
+  .note { font-size: 14px; color: var(--app-text-muted); }
+  &.done { opacity: .75; }
+}
+.deed-actions {
+  display: flex; gap: 8px; margin: 6px 0 8px;
+  button { display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 12px; background: var(--app-tint); color: var(--app-ink); font-weight: 600; font-size: 14px; }
+}

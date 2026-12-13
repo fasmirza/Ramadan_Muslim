@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar color="primary">
-    <ion-buttons slot="start"><ion-back-button defaultHref="/hadiths"></ion-back-button></ion-buttons>
-    <ion-title>{{ book?.name }}</ion-title>
+    <ion-buttons slot="start"><app-back></app-back></ion-buttons>
+    <ion-title>{{ bookName }}</ion-title>
   </ion-toolbar>
   <ion-toolbar color="primary">
     <ion-searchbar placeholder="{{ 'Search chapters' | translate }}" (ionInput)="search($event)"></ion-searchbar>
@@ -15,8 +15,8 @@
     <ion-button (click)="load()">{{ 'Retry' | translate }}</ion-button>
   </div>
   <div class="app-card section" *ngFor="let s of filtered" (click)="open(s)">
-    <span class="num">{{ s.number }}</span>
-    <span class="name">{{ s.name }}</span>
+    <span class="num">{{ lang.num(s.number) }}</span>
+    <span class="name">{{ title(s) }}<small class="en" *ngIf="title(s) !== s.name">{{ s.name }}</small></span>
     <ion-icon name="chevron-forward"></ion-icon>
   </div>
   <div style="height: 20px"></div>

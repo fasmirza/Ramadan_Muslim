@@ -1,13 +1,14 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="app-titlebar">
+    <ion-buttons slot="start"><app-back></app-back></ion-buttons>
     <ion-title>{{ 'Quran' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="app-page">
   <div class="actions">
-    <button (click)="go('/quran-audio')"><ion-icon name="headset"></ion-icon><span>{{ 'Recitation' | translate }}</span></button>
-    <button (click)="go('/quran-translation')"><ion-icon name="language"></ion-icon><span>{{ 'Translation' | translate }}</span></button>
+    <button (click)="go('/quran-audio')"><ion-icon name="headset"></ion-icon><span>{{ 'Quran Audio' | translate }}</span></button>
+    <button (click)="go('/quran-translation')"><ion-icon name="language"></ion-icon><span>{{ 'Quran Translation' | translate }}</span></button>
     <button [class.on]="searching" (click)="toggleSearch()"><ion-icon name="search"></ion-icon><span>{{ 'Search' | translate }}</span></button>
     <button (click)="go('/quran-options')"><ion-icon name="options"></ion-icon><span>{{ 'Settings' | translate }}</span></button>
   </div>

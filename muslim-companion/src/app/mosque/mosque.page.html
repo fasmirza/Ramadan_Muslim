@@ -1,45 +1,46 @@
-
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Mosque Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
-<ion-header>
-  <ion-toolbar color="primary"> 
-      <ion-buttons slot="start">
-          <ion-back-button></ion-back-button>
-      </ion-buttons>
-      <ion-title>{{ 'Mosques' | translate }}</ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-buttons slot="start"><app-back></app-back></ion-buttons>
+    <ion-title>{{ 'Mosques' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [disabled]="loading" (click)="search()"><ion-icon slot="icon-only" name="refresh"></ion-icon></ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<!-- Header Section End -->
 
-<!-- Content Section -->
-<ion-content fullscreen>
- <div #map id="map"></div>
- <ion-list style="padding-top: 20px;">
-  <ion-item *ngFor="let item of placesList" (click)="launchNav(item)">
-    <ion-thumbnail slot="start">
-      <img src="{{item.photo}}"/>
-    </ion-thumbnail>
-    <ion-label>
-      <h5 class="ion-text-wrap"><b>{{item.name}}</b></h5>
-      <p>{{ 'distance' | translate }}: {{item.distance}}m</p>
-      <p style="color: gray;">{{item.vicinity}}</p>
-    </ion-label>
-  </ion-item>
- </ion-list>
- <div class="ion-text-center" style="padding-top: 50px" *ngFor="let item of dummyData">
-  <img src="assets/mosque.png"/>
-  <h6><b>{{ 'Loading' | translate }}...</b></h6>
-  <p>{{ 'Make sure you enable your device geolocation' | translate }}</p>
- </div>
+<ion-content class="app-page">
+  <ion-refresher slot="fixed" (ionRefresh)="search($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  <div #map class="mosque-map"></div>
+  <p class="where app-muted">
+    <ion-icon [name]="fromGps ? 'locate' : 'location'"></ion-icon>
+    {{ (fromGps ? 'mosque.from_gps' : 'mosque.from_saved') | translate }}
+  </p>
+
+  <div class="state" *ngIf="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>{{ 'mosque.searching' | translate }}</p>
+  </div>
+  <div class="state" *ngIf="!loading && failed">
+    <ion-icon name="cloud-offline"></ion-icon>
+    <p>{{ 'mosque.failed' | translate }}</p>
+    <button class="pill" (click)="search()">{{ 'Try again' | translate }}</button>
+  </div>
+  <div class="state" *ngIf="!loading && !failed && !mosques.length">
+    <ion-icon name="business"></ion-icon>
+    <p>{{ 'mosque.none' | translate }}</p>
+  </div>
+
+  <section class="app-card list" *ngIf="!loading && mosques.length">
+    <div class="row" *ngFor="let m of mosques" [class.on]="selected === m.id" (click)="show(m)">
+      <span class="icon"><ion-icon name="moon"></ion-icon></span>
+      <div class="info">
+        <b>{{ label(m) }}</b>
+        <span class="app-muted">{{ dist(m) }}<ng-container *ngIf="m.address"> · {{ m.address }}</ng-container></span>
+      </div>
+      <button class="go" (click)="directions(m, $event)" [attr.aria-label]="'Directions' | translate">
+        <ion-icon name="navigate"></ion-icon>
+      </button>
+    </div>
+  </section>
+  <p class="credit app-muted" *ngIf="mosques.length">{{ 'mosque.credit' | translate }}</p>
 </ion-content>
-<!-- Content Section End -->

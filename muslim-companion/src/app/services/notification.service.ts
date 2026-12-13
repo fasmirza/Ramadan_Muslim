@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications, LocalNotificationSchema } from '@capacitor/local-notifications';
 import { DatesService } from './dates.service';
 import { DailyPost, eveningPost, morningPost } from './daily-posts';
+import { moonNights } from './moon-nights';
 import { LangService } from './lang.service';
 import { HADITH_BOOKS, HadithService } from './hadith.service';
 import { PRAYER_KEYS, PRAYER_NAMES, PrayerKey, PrayerTimesService } from './prayer-times.service';
@@ -35,6 +36,8 @@ export interface NotificationSettings {
   post: { enabled: boolean; time: string };
   /** The evening before a nafl fast (Monday, Thursday, white days, Arafah, Ashura). */
   fasting: { enabled: boolean };
+  /** After Maghrib on full-moon, new-moon and Kali Puja nights: recite the protection adhkar. */
+  protection: { enabled: boolean };
 }
 
 const SETTINGS_KEY = 'notificationSettings';
@@ -48,6 +51,9 @@ const RAMADAN_ID = 300000;
 const REMINDER_ID = 400000;
 const DHIKR_ID = 500000;
 const POST_ID = 600000;
+const PROTECT_ID = 700000;
+/** Minutes after Maghrib for the protection reminder. */
+const PROTECT_AFTER_MAGHRIB = 20;
 
 /** Fasting reminders come the evening before, after Isha in most places. */
 const FAST_REMINDER_HOUR = 21;
@@ -92,6 +98,7 @@ export class NotificationService {
       vibrate: false,
       post: { enabled: true, time: '10:00' },
       fasting: { enabled: true },
+      protection: { enabled: true },
     };
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
@@ -278,6 +285,9 @@ export class NotificationService {
     }
 
     list.push(...this.postNotifications(now, settings));
+    if (settings.protection.enabled) {
+      list.push(...this.protectionNotifications(now));
+    }
 
     if (settings.hadith.enabled) {
       list.push(...(await this.hadithNotifications(now, settings.hadith.time)));
@@ -351,6 +361,30 @@ export class NotificationService {
           eveningPost(date, this.dates.hijri(date), this.dates.hijri(tomorrow)), { weekday });
       }
     }
+    return list;
+  }
+
+  /** Full moon, new moon (amavasya) and Kali Puja nights: a reminder to recite the protection adhkar. */
+  private protectionNotifications(now: Date): LocalNotificationSchema[] {
+    const list: LocalNotificationSchema[] = [];
+    const nights = moonNights(now, this.prayer.addDays(now, DAYS_AHEAD - 1));
+    nights.forEach((night, i) => {
+      const times = this.prayer.timesFor(night.evening);
+      const at = new Date(times.maghrib.getTime() + PROTECT_AFTER_MAGHRIB * 60000);
+      if (at <= now) {
+        return;
+      }
+      const body = this.lang.t('notif.protect_body');
+      list.push({
+        id: PROTECT_ID + i,
+        title: this.lang.t(`notif.${night.kind}_title`),
+        body,
+        largeBody: body,
+        channelId: 'daily-post',
+        schedule: { at, allowWhileIdle: true },
+        extra: { route: '/ruqyah' },
+      });
+    });
     return list;
   }
 

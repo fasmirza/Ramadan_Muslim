@@ -1,68 +1,54 @@
-<!--
-  Authors : Craft Software System
-  Website : https://craftsofts.com/
-  App Name : Muslim Companion - ionic 6 Quran, Hadith and Prayer Application
-  Created : 20-April-2022
-  Page: Tashbah Page
-  This App Template Source code is licensed as per the
-  terms found in the Website https://craftsofts/license
-  Copyright © 2021-present Craft Software System.
--->
-
-<!-- Header Section -->
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-back-button></ion-back-button>
-   </ion-buttons>
-    <ion-title>
-      {{ 'Tasbih' | translate }}
-    </ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-titlebar">
+    <ion-buttons slot="start"><app-back></app-back></ion-buttons>
+    <ion-title>{{ 'Tasbih' | translate }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button fill="clear" (click)="clear()">{{ 'Clear' | translate }}</ion-button>
+      <ion-button (click)="newDhikr()" aria-label="New dhikr"><ion-icon slot="icon-only" name="add-circle-outline"></ion-icon></ion-button>
+      <ion-button (click)="options()" aria-label="Options"><ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon></ion-button>
     </ion-buttons>
-  </ion-toolbar> 
+  </ion-toolbar>
 </ion-header>
-<!-- Header Section End -->
 
-<!-- Content Section -->
-<ion-content>
-  <div class="ion-text-center">
-    <div class="ion-padding">
-    </div>
-    <ion-card style="border-radius: 12px;">
-      <div class="ion-text-center ion-padding">
-        <h1 style="font-size: 100px; font-weight: bold;"><b>{{display}}</b></h1>
-      </div>
-    </ion-card>
+<ion-content class="tasbih" [style.--dhikr]="d.color" (click)="count($event)">
+  <!-- Dhikr chips: built-ins first, then the user's own, then "+ New". -->
+  <div class="chips">
+    <button class="chip" *ngFor="let x of tasbih.list; trackBy: trackId" [class.on]="x === d" [style.--c]="x.color" (click)="tasbih.select(x)">
+      <span class="dot"></span>{{ title(x) }}
+    </button>
+    <button class="chip add" (click)="newDhikr()"><ion-icon name="add"></ion-icon>{{ 'New dhikr' | translate }}</button>
   </div>
 
-  <div class="custom_slider">
-    <div class="slide_box" *ngFor="let item of duaList; let i = index">
-      <ion-card (click)="selectDua(i)" [class.active]="duaSelect == i">
-        <ion-card-content>
-            <ion-text>{{item}}</ion-text>
-        </ion-card-content>
-      </ion-card>
+  <section class="card" [class.done]="roundDone">
+    <p class="arabic" dir="rtl" *ngIf="arabic(d)">{{ arabic(d) }}</p>
+    <p class="name" *ngIf="!d.preset">{{ d.name }}</p>
+    <p class="pron" *ngIf="pron(d)">{{ pron(d) }}</p>
+    <p class="meaning" *ngIf="meaning(d)">{{ meaning(d) }}</p>
+  </section>
+
+  <div class="dial">
+    <svg viewBox="0 0 220 220">
+      <circle class="track" cx="110" cy="110" r="92"></circle>
+      <circle class="progress" cx="110" cy="110" r="92" [attr.stroke-dasharray]="ringLength" [attr.stroke-dashoffset]="ringOffset"></circle>
+      <circle *ngFor="let b of beads" class="bead" [class.on]="b.on" [attr.cx]="b.x" [attr.cy]="b.y" r="4.2"></circle>
+    </svg>
+    <div class="num">
+      <b [class.pop-a]="pop" [class.pop-b]="!pop">{{ lang.num(d.count) }}</b>
+      <span>/ {{ lang.num(d.target) }}</span>
     </div>
   </div>
 
-  <!--<ion-grid class="select-amount ion-no-padding">
-    <ion-row>
-        <ion-col class="ion-text-center" size="4" *ngFor="let item of duaList; let i = index">
-            <ion-card (click)="selectDua(i)" [class.active]="duaSelect == i">
-                <ion-card-content>
-                    <ion-text>{{item}}</ion-text>
-                </ion-card-content>
-            </ion-card>
-        </ion-col>
-    </ion-row>
-  </ion-grid>-->
+  <p class="hint">{{ 'Tap anywhere to count' | translate }}</p>
+
+  <div class="stats">
+    <div><b>{{ lang.num(d.today) }}</b><span>{{ 'Today' | translate }}</span></div>
+    <div><b>{{ lang.num(tasbih.rounds(d)) }}</b><span>{{ 'Rounds' | translate }}</span></div>
+    <div><b>{{ lang.num(d.total) }}</b><span>{{ 'Total' | translate }}</span></div>
+  </div>
+
+  <div class="actions">
+    <button (click)="addPast()"><ion-icon name="add-circle"></ion-icon>{{ 'Add past count' | translate }}</button>
+    <button (click)="tasbih.resetRound(d)"><ion-icon name="refresh"></ion-icon>{{ 'Reset round' | translate }}</button>
+  </div>
+
+  <span class="ripple" *ngFor="let r of ripples" [style.left.px]="r.x" [style.top.px]="r.y"></span>
 </ion-content>
-<!-- Content Section End -->
-
-<ion-footer class="ion-no-border">
-  <div class="GoOffline animate__animated animate__zoomIn" (click)="countButton()">
-    <h2 class="ion-text-center" style="color: white;">{{ 'Count' | translate }}</h2>
-  </div>
-</ion-footer>

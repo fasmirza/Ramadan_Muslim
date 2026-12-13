@@ -9,7 +9,7 @@
     <div><b>{{ 'Prohibited times for salah' | translate }}</b><p>{{ 'prohibited.now_note' | translate }}</p></div>
     <button (click)="bannerClosed = prohibitedNow.key" [attr.aria-label]="'Close' | translate"><ion-icon name="close"></ion-icon></button>
   </div>
-  <section class="sky" [class.classic]="display.settings.homeDesign === 'classic'" [class.red]="prohibitedNow" [class.below]="prohibitedNow && !bannerClosed">
+  <section class="sky" [style.--sky-top]="sky?.top" [style.--sky-bottom]="sky?.bottom" [class.classic]="display.settings.homeDesign === 'classic'" [class.red]="prohibitedNow" [class.below]="prohibitedNow && !bannerClosed">
     <div class="sky-top">
       <ion-icon name="calendar-clear-outline" class="cal" (click)="go('/hijra')"></ion-icon>
       <div class="sky-dates" (click)="go('/hijra')">
@@ -20,7 +20,11 @@
       <button class="round ghost" (click)="go('/tabs/settings')"><ion-icon name="notifications"></ion-icon></button>
     </div>
 
-    <div class="moon"></div>
+    <div class="stars" *ngIf="sky" [style.opacity]="sky.stars" aria-hidden="true">
+      <i *ngFor="let s of stars" [style.left.%]="s.x" [style.top.%]="s.y" [style.width.px]="s.r" [style.height.px]="s.r" [style.animation-delay.s]="s.delay"></i>
+    </div>
+    <div class="body" *ngIf="sky" [class.sun]="sky.body === 'sun'" [class.moon]="sky.body === 'moon'"
+      [style.left.%]="4 + sky.x * 84" [style.--lift.px]="(1 - sky.alt) * 120" aria-hidden="true"></div>
 
     <div class="gauge">
       <svg viewBox="0 0 240 132" aria-hidden="true">

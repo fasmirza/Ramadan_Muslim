@@ -442,7 +442,7 @@ ion-tab-bar {
 .app-hero {
   background: linear-gradient(140deg, var(--app-hero-from), var(--app-hero-to));
   color: #fff;
-  padding: calc(env(safe-area-inset-top) + 16px) 18px 22px;
+  padding: calc(var(--ion-safe-area-top, 0px) + 16px) 18px 22px;
   border-radius: 0 0 26px 26px;
   position: relative;
   overflow: hidden;
@@ -568,3 +568,24 @@ ion-tab-bar {
     }
     .alert-button { text-transform: none; font-size: 1rem; }
 }
+
+/*
+ * Edge to edge: the app draws behind the status bar and the phone's navigation bar.
+ * Capacitor (SystemBars, insetsHandling 'css') sets --safe-area-inset-* to the bars' sizes; older
+ * WebViews don't fill env() reliably, so Ionic's safe-area values follow Capacitor's first.
+ */
+html:root {
+  --ion-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --ion-safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --ion-safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --ion-safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+}
+/* Pages outside the tabs have no tab bar under them: keep their last lines above the navigation bar. */
+ion-app > ion-router-outlet > .ion-page:not(:has(ion-footer)) > ion-content::part(scroll) {
+  padding-bottom: calc(var(--padding-bottom, 0px) + var(--ion-safe-area-bottom, 0px));
+}
+
+/* Back arrow inside a coloured hero (pages without a header). */
+.hero-back { display: inline-flex; vertical-align: middle; margin-inline-start: -12px; }
+.hero-back ion-button { --color: #fff; --padding-start: 8px; --padding-end: 8px; margin: 0; }
+.title-row .hero-back + h1 { flex: 1; }

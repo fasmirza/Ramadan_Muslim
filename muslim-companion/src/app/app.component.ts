@@ -16,6 +16,7 @@ import { TourService } from './services/tour.service';
 import { LanguageChoiceService } from './services/language-choice.service';
 import { DisplayService } from './services/display.service';
 import { PermissionsService } from './permissions/permissions.service';
+import { NavHistoryService } from './services/nav-history.service';
 
 @Component({
   selector: 'app-root',
@@ -43,7 +44,9 @@ export class AppComponent {
     private permissions: PermissionsService,
     private display: DisplayService,
     private languageChoice: LanguageChoiceService,
+    private history: NavHistoryService,
   ) {
+    this.history.start();
     this.initializeApp();
     this.isSeenOnboarding();
     this.languageService.getLanguageObservable().subscribe(value => {
@@ -110,6 +113,7 @@ export class AppComponent {
     await this.tour.startOnce();
     await this.permissions.askOnce();
     this.languageChoice.start();
+    this.tour.enablePageTours();
     await this.prayer.refreshLocation(false);
     await this.notifications.reschedule();
     // Re-schedule when the location changes (times move with it).

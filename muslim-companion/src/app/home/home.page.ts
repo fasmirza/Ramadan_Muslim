@@ -5,6 +5,7 @@ import { Share } from '@capacitor/share';
 import { AdMob } from '@capacitor-community/admob';
 import { Subscription } from 'rxjs';
 import { countdown } from '../services/countdown';
+import { Sky, skyAt } from '../services/sky';
 import { DatesService } from '../services/dates.service';
 import { Hadith, HADITH_LANGS, HadithLang, HadithService } from '../services/hadith.service';
 import { LangService } from '../services/lang.service';
@@ -65,6 +66,16 @@ export class HomePage implements OnDestroy {
   arcDone = 0;
   dotX = 20;
   dotY = 120;
+
+  /** The header's sky: colours, sun or moon position and stars follow the time of day. */
+  sky?: Sky;
+  /** Fixed star positions (percent of the header) and sizes. */
+  readonly stars = Array.from({ length: 26 }, (_, i) => ({
+    x: (i * 37 + 11) % 97,
+    y: (i * 53 + 7) % 62,
+    r: 1 + ((i * 7) % 3) * 0.6,
+    delay: (i % 5) * 0.7,
+  }));
 
   rows: PrayerRow[] = [];
   doneCount = 0;
@@ -186,6 +197,7 @@ export class HomePage implements OnDestroy {
       return;
     }
     const t = this.today;
+    this.sky = skyAt(now, this.prayer.timesFor(this.prayer.addDays(now, -1)), t, this.prayer.timesFor(this.prayer.addDays(now, 1)));
     const current = this.prayer.currentPrayer(now);
     const next = this.prayer.nextPrayer(now);
     const t_ = (key: string) => this.lang.t(key);

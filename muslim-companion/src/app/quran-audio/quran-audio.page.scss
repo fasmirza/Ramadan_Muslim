@@ -69,7 +69,7 @@ ion-footer { background: var(--app-page-bg); }
 
 .player {
   .name { color: var(--app-ink); }
-  padding: 14px 18px calc(env(safe-area-inset-bottom) + 12px);
+  padding: 14px 18px calc(var(--ion-safe-area-bottom, 0px) + 12px);
   background: var(--app-card-bg);
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -4px 20px rgba(16, 32, 44, 0.12);

@@ -11,7 +11,7 @@
       <div><b>{{ 'Use GPS location' | translate }}</b><p>{{ 'loc.gps_note' | translate }}</p></div>
       <button class="pill" [disabled]="locating" (click)="useGps()">
         <ion-spinner *ngIf="locating" name="dots"></ion-spinner>
-        <span *ngIf="!locating">{{ 'perm.allow' | translate }}</span>
+        <span *ngIf="!locating">{{ (allowed ? 'Update location' : 'perm.allow') | translate }}</span>
       </button>
     </div>
     <div class="or"><span>{{ 'Or' | translate }}</span></div>
