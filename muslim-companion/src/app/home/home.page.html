@@ -17,7 +17,7 @@
         <div class="l2">{{ bottomLine }}</div>
       </div>
       <button class="round" (click)="shareToday()"><ion-icon name="share-social"></ion-icon></button>
-      <button class="round ghost" (click)="go('/tabs/settings')"><ion-icon name="notifications"></ion-icon></button>
+      <button class="round ghost bell" (click)="go('/inbox')" [attr.aria-label]="'Notifications' | translate"><ion-icon name="notifications"></ion-icon><span class="badge" *ngIf="unread">{{ lang.num(unread > 9 ? 9 : unread) }}{{ unread > 9 ? '+' : '' }}</span></button>
     </div>
 
     <div class="stars" *ngIf="sky" [style.opacity]="sky.stars" aria-hidden="true">
@@ -72,8 +72,47 @@
   </section>
 
   <div class="cards">
+  <!-- Shortcuts: chosen and ordered in Customize Home -->
+  <section class="app-card shortcuts" *ngIf="shown('shortcuts')" [style.order]="order('shortcuts')">
+    <div class="app-card-title">
+      <ion-icon name="apps"></ion-icon> {{ 'Shortcuts' | translate }}
+      <span class="spacer"></span>
+      <button class="edit" (click)="go('/customize-home')"><ion-icon name="create-outline"></ion-icon> {{ 'Customize' | translate }}</button>
+    </div>
+    <div class="tiles">
+      <button *ngFor="let s of shortcuts" (click)="go(s.route)">
+        <span class="tile" [style.background]="s.color"><ion-icon [name]="s.icon" [src]="s.glyph ? 'assets/glyphs/' + s.glyph + '.svg' : undefined"></ion-icon></span>
+        <span class="label">{{ s.label | translate }}</span>
+      </button>
+      <button (click)="go('/customize-home')">
+        <span class="tile add"><ion-icon name="add"></ion-icon></span>
+        <span class="label">{{ 'Add' | translate }}</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Nafl prayers -->
+  <section class="app-card nafl" *ngIf="shown('nafl')" [style.order]="order('nafl')" (click)="go('/tabs/prayer')">
+    <div class="app-card-title"><ion-icon name="star-outline"></ion-icon> {{ 'Nafl prayers' | translate }}<span class="spacer"></span><ion-icon name="chevron-forward" class="chev"></ion-icon></div>
+    <div class="nafl-grid">
+      <div *ngFor="let n of nafl" [class.on]="n.active">
+        <b>{{ n.name }}</b>
+        <span>{{ n.range }}</span>
+        <small *ngIf="n.active">{{ 'Now' | translate }}</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Companion of the day -->
+  <section class="app-card sahaba" *ngIf="shown('sahaba') && companion" [style.order]="order('sahaba')" [style.--c]="companionColor" (click)="go('/sahaba/' + companion.companion.id)">
+    <div class="tag"><ion-icon name="people"></ion-icon> {{ 'Companion of the day' | translate }}</div>
+    <h3>{{ companion.companion.name }}</h3>
+    <p>“{{ companion.hook }}”</p>
+    <div class="foot"><span>{{ 'sahaba.read_count' | translate: { n: lang.num(sahabaRead), total: lang.num(sahabaTotal) } }}</span><b>{{ 'sahaba.read_story' | translate }} <ion-icon name="arrow-forward"></ion-icon></b></div>
+  </section>
+
   <!-- Today's deeds -->
-  <section class="app-card amal" [style.order]="order('amal')">
+  <section class="app-card amal" *ngIf="shown('amal')" [style.order]="order('amal')">
     <div class="amal-head">
       <ion-icon name="leaf-outline"></ion-icon>
       <span>{{ "Today's deeds" | translate }} · {{ lang.num(amal.countDone()) }}/{{ lang.num(amal.total) }}</span>
@@ -90,7 +129,7 @@
   </section>
 
   <!-- Prohibited times -->
-  <section class="app-card prohibited" [style.order]="order('prohibited')" [class.alert]="prohibitedNow">
+  <section class="app-card prohibited" *ngIf="shown('prohibited')" [style.order]="order('prohibited')" [class.alert]="prohibitedNow">
     <div class="app-card-title"><ion-icon name="ban-outline"></ion-icon> {{ 'Prohibited times for salah' | translate }}</div>
     <div class="alert-line" *ngIf="prohibitedNow">{{ 'Prohibited now — ends in' | translate }} <b>{{ prohibitedLeft }}</b></div>
     <div class="row" *ngFor="let p of prohibited" [class.active]="p.active">
@@ -98,23 +137,29 @@
     </div>
   </section>
 
-  <!-- Ramadan / fasting -->
-  <section class="app-card ramadan" [style.order]="order('ramadan')" (click)="go('/tabs/ramadan')">
-    <div class="app-card-title">
-      <ion-icon name="moon"></ion-icon>
-      <ng-container *ngIf="isRamadan">{{ 'Ramadan' | translate }} · {{ 'Day' | translate }} {{ ramadanDay }}</ng-container>
-      <ng-container *ngIf="!isRamadan">{{ 'Ramadan in' | translate }} {{ daysToRamadan }} {{ 'days' | translate }} <small>(~{{ ramadanStarts }})</small></ng-container>
-      <span class="spacer"></span><ion-icon name="chevron-forward" class="chev"></ion-icon>
+  <!-- Ramadan / fasting: lantern, a large countdown, then Sehri and Iftar -->
+  <section class="app-card ramadan" *ngIf="shown('ramadan')" [style.order]="order('ramadan')" (click)="go('/tabs/ramadan')">
+    <div class="ram-head">
+      <span class="ram-icon"><ion-icon src="assets/glyphs/lantern.svg"></ion-icon></span>
+      <div class="ram-title">
+        <b *ngIf="isRamadan">{{ 'Ramadan' | translate }} · {{ 'Day' | translate }} {{ ramadanDay }}</b>
+        <b *ngIf="!isRamadan">{{ 'Ramadan in' | translate }} {{ daysToRamadan }} {{ 'days' | translate }}</b>
+        <small *ngIf="!isRamadan && ramadanStarts">~{{ ramadanStarts }}</small>
+      </div>
+      <ion-icon name="chevron-forward" class="chev"></ion-icon>
     </div>
-    <div class="fast-grid">
-      <div><div class="label">{{ 'Sehri ends' | translate }}</div><div class="value">{{ sehriEnds }}</div></div>
-      <div class="center"><div class="label">{{ fastingLabel }}</div><div class="value big">{{ fastingCountdown }}</div></div>
-      <div><div class="label">{{ 'Iftar' | translate }}</div><div class="value">{{ iftarTime }}</div></div>
+    <div class="ram-count">
+      <div class="label">{{ fastingLabel }}</div>
+      <div class="big">{{ fastingCountdown }}</div>
+    </div>
+    <div class="ram-times">
+      <div><ion-icon name="moon-outline"></ion-icon><span>{{ 'Sehri ends' | translate }}</span><b>{{ sehriEnds }}</b></div>
+      <div><ion-icon name="sunny-outline"></ion-icon><span>{{ 'Iftar' | translate }}</span><b>{{ iftarTime }}</b></div>
     </div>
   </section>
 
   <!-- Hadith of the day -->
-  <section class="app-card hadith" [style.order]="order('hadith')">
+  <section class="app-card hadith" *ngIf="shown('hadith')" [style.order]="order('hadith')">
     <div class="app-card-title">
       <ion-icon name="book-outline"></ion-icon>
       {{ 'Hadith of the day' | translate }}
@@ -135,5 +180,6 @@
     </ng-container>
   </section>
   </div>
+  <button class="customize-link" (click)="go('/customize-home')"><ion-icon name="options-outline"></ion-icon> {{ 'Customize Home' | translate }}</button>
   <div style="height: 20px"></div>
 </ion-content>

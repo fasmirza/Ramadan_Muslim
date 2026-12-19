@@ -2,12 +2,17 @@ import { Injectable } from '@angular/core';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { BehaviorSubject } from 'rxjs';
 
-export type HomeCard = 'amal' | 'prohibited' | 'ramadan' | 'hadith';
-export const HOME_CARDS: { key: HomeCard; label: string }[] = [
-  { key: 'amal', label: "Today's deeds" },
-  { key: 'prohibited', label: 'Prohibited times for salah' },
-  { key: 'ramadan', label: 'Ramadan' },
-  { key: 'hadith', label: 'Hadith of the day' },
+import { DEFAULT_SHORTCUTS, SHORTCUTS } from './shortcuts';
+
+export type HomeCard = 'shortcuts' | 'amal' | 'nafl' | 'sahaba' | 'prohibited' | 'ramadan' | 'hadith';
+export const HOME_CARDS: { key: HomeCard; label: string; icon: string }[] = [
+  { key: 'shortcuts', label: 'Shortcuts', icon: 'apps' },
+  { key: 'amal', label: "Today's deeds", icon: 'leaf' },
+  { key: 'nafl', label: 'Nafl prayers', icon: 'star' },
+  { key: 'sahaba', label: 'Companion of the day', icon: 'people' },
+  { key: 'prohibited', label: 'Prohibited times for salah', icon: 'ban' },
+  { key: 'ramadan', label: 'Ramadan', icon: 'moon' },
+  { key: 'hadith', label: 'Hadith of the day', icon: 'book' },
 ];
 
 export interface DisplaySettings {
@@ -17,6 +22,10 @@ export interface DisplaySettings {
   lineHeight: number;
   homeDesign: 'modern' | 'classic';
   homeOrder: HomeCard[];
+  /** Cards the user took off the Home page. */
+  homeHidden: HomeCard[];
+  /** Shortcut tiles on the Home page, in order (services/shortcuts.ts). */
+  homeShortcuts: string[];
   keepScreenOn: boolean;
 }
 
@@ -74,10 +83,23 @@ export class DisplayService {
       lineHeight: 100,
       homeDesign: 'modern',
       homeOrder: HOME_CARDS.map(c => c.key),
+      homeHidden: [],
+      homeShortcuts: DEFAULT_SHORTCUTS,
       keepScreenOn: false,
     };
     try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+      const saved: DisplaySettings = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+      // Cards added in an update go where they are in HOME_CARDS; cards removed from the app are dropped.
+      const known = HOME_CARDS.map(c => c.key);
+      const order = saved.homeOrder.filter(k => known.includes(k));
+      known.forEach((k, i) => {
+        if (!order.includes(k)) {
+          order.splice(Math.min(i, order.length), 0, k);
+        }
+      });
+      saved.homeOrder = order;
+      saved.homeShortcuts = saved.homeShortcuts.filter(k => SHORTCUTS.some(s => s.key === k));
+      return saved;
     } catch (e) {
       return defaults;
     }

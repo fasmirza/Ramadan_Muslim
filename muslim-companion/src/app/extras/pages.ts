@@ -6,7 +6,6 @@ import { ActivatedRoute } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Browser } from '@capacitor/browser';
 import { AmalService, Deed, DEEDS } from '../services/amal.service';
-import { DisplayService, HOME_CARDS, HomeCard } from '../services/display.service';
 import { LangService } from '../services/lang.service';
 import { NotificationService } from '../services/notification.service';
 import { PRAYER_KEYS, PrayerTimesService } from '../services/prayer-times.service';
@@ -409,6 +408,15 @@ export class LecturesPage {
       <div><b>{{ 'Protection on moon nights' | translate }}</b><p>{{ 'rem.protect_note' | translate }}</p></div>
       <ion-toggle [checked]="s.protection.enabled" (ionChange)="s.protection.enabled = $any($event).detail.checked; save()"></ion-toggle>
     </div>
+    <div class="switch"><ion-icon name="people"></ion-icon>
+      <div><b>{{ 'Companion of the day' | translate }}</b><p>{{ 'rem.sahaba_note' | translate }}</p></div>
+      <ion-toggle [checked]="s.sahaba.enabled" (ionChange)="s.sahaba.enabled = $any($event).detail.checked; save()"></ion-toggle>
+    </div>
+    <label class="field" *ngIf="s.sahaba.enabled"><span>{{ 'Time' | translate }}</span><input type="time" [value]="s.sahaba.time" (change)="setSahabaTime($any($event.target).value)"></label>
+    <div class="switch" *ngFor="let n of naflKeys"><ion-icon name="star"></ion-icon>
+      <div><b>{{ n.label | translate }}</b><p>{{ n.note | translate }}</p></div>
+      <ion-toggle [checked]="s.nafl[n.key]" (ionChange)="s.nafl[n.key] = $any($event).detail.checked; save()"></ion-toggle>
+    </div>
     <div class="switch"><ion-icon name="phone-portrait"></ion-icon>
       <div><b>{{ 'Vibrating notification' | translate }}</b><p>{{ 'rem.vibrate_note' | translate }}</p></div>
       <ion-toggle [checked]="s.vibrate" (ionChange)="s.vibrate = $any($event).detail.checked; save()"></ion-toggle>
@@ -421,6 +429,11 @@ export class RemindersPage {
   readonly repeating: { key: 'durood' | 'istighfar'; label: string; icon: string }[] = [
     { key: 'durood', label: 'Durood reminder', icon: 'heart' },
     { key: 'istighfar', label: 'Istighfar reminder', icon: 'refresh-circle' },
+  ];
+  readonly naflKeys: { key: 'ishraq' | 'awwabin' | 'tahajjud'; label: string; note: string }[] = [
+    { key: 'ishraq', label: 'Ishraq', note: 'rem.ishraq_note' },
+    { key: 'awwabin', label: 'Awwabin', note: 'rem.awwabin_note' },
+    { key: 'tahajjud', label: 'Tahajjud', note: 'rem.tahajjud_note' },
   ];
   s = this.notifications.settings;
   allowed = true;
@@ -451,49 +464,16 @@ export class RemindersPage {
     }
   }
 
+  setSahabaTime(time: string) {
+    if (time) {
+      this.s.sahaba.time = time;
+      this.save();
+    }
+  }
+
   save() {
     // Only this page's part: Settings keeps a copy of the rest.
-    const { durood, istighfar, daily, vibrate, post, fasting } = this.s;
-    this.notifications.saveSettings({ ...this.notifications.settings, durood, istighfar, daily, vibrate, post, fasting });
-  }
-}
-
-// ---------- Order of Home cards ----------
-@Component({
-  selector: 'app-home-order',
-  styleUrls: ['./extras.scss'],
-  template: `
-<app-bar heading="Order of home cards" back="/tabs/settings"></app-bar>
-<ion-content class="app-page">
-  <ion-list lines="full">
-    <ion-reorder-group [disabled]="false" (ionItemReorder)="move($any($event))">
-      <ion-item *ngFor="let c of cards; trackBy: key"><ion-label>{{ c.label | translate }}</ion-label><ion-reorder slot="end"></ion-reorder></ion-item>
-    </ion-reorder-group>
-  </ion-list>
-  <button class="plain" (click)="automatic()">{{ 'Automatic' | translate }}</button>
-</ion-content>`,
-})
-export class HomeOrderPage {
-  cards = this.sorted();
-
-  constructor(private display: DisplayService) {}
-
-  key(_: number, c: { key: HomeCard }) {
-    return c.key;
-  }
-
-  move(ev: any) {
-    this.cards = ev.detail.complete([...this.cards]);
-    this.display.update({ homeOrder: this.cards.map(c => c.key) });
-  }
-
-  automatic() {
-    this.display.update({ homeOrder: HOME_CARDS.map(c => c.key) });
-    this.cards = this.sorted();
-  }
-
-  private sorted() {
-    const order = this.display.settings.homeOrder;
-    return [...HOME_CARDS].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+    const { durood, istighfar, daily, vibrate, post, fasting, protection, nafl, sahaba } = this.s;
+    this.notifications.saveSettings({ ...this.notifications.settings, durood, istighfar, daily, vibrate, post, fasting, protection, nafl, sahaba });
   }
 }

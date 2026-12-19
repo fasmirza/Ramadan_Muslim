@@ -19,6 +19,9 @@ import {
 import { AmalService, DEEDS } from '../services/amal.service';
 import { DisplayService, HomeCard } from '../services/display.service';
 import { TrackerService } from '../services/tracker.service';
+import { InboxService } from '../services/inbox.service';
+import { Companion, SahabaService } from '../services/sahaba.service';
+import { shortcut, Shortcut } from '../services/shortcuts';
 
 interface PrayerRow {
   key: PrayerKey;
@@ -78,6 +81,13 @@ export class HomePage implements OnDestroy {
   }));
 
   rows: PrayerRow[] = [];
+  shortcuts: Shortcut[] = [];
+  nafl: { name: string; range: string; active: boolean }[] = [];
+  companion: { companion: Companion; hook: string } | null = null;
+  companionColor = '';
+  sahabaRead = 0;
+  sahabaTotal = 0;
+  unread = 0;
   doneCount = 0;
 
   prohibited: { label: string; range: string; active: boolean }[] = [];
@@ -114,7 +124,13 @@ export class HomePage implements OnDestroy {
     public lang: LangService,
     public display: DisplayService,
     public amal: AmalService,
+    private inbox: InboxService,
+    private sahaba: SahabaService,
   ) {
+    this.subs.push(this.display.settings$.subscribe(s => {
+      this.shortcuts = s.homeShortcuts.map(shortcut).filter(Boolean);
+    }));
+    this.subs.push(this.inbox.unread$.subscribe(n => (this.unread = n)));
     this.hadithLang = this.hadithService.language;
     this.subs.push(this.prayer.location$.subscribe(loc => {
       this.locationName = loc.name.split(',')[0];
@@ -126,6 +142,7 @@ export class HomePage implements OnDestroy {
       this.refresh();
       this.hadithLang = this.hadithService.language;
       this.loadHadith();
+      this.loadCompanion();
     }));
     this.subs.push(this.tracker.changed$.subscribe(() => this.tick()));
     this.initAds();
@@ -134,6 +151,8 @@ export class HomePage implements OnDestroy {
   ionViewWillEnter() {
     this.refresh();
     this.loadHadith();
+    this.loadCompanion();
+    this.inbox.updateUnread();
     clearInterval(this.timer);
     this.timer = setInterval(() => this.tick(), 1000);
   }
@@ -156,6 +175,17 @@ export class HomePage implements OnDestroy {
 
   order(card: HomeCard): number {
     return this.display.settings.homeOrder.indexOf(card);
+  }
+
+  shown(card: HomeCard): boolean {
+    return !this.display.settings.homeHidden.includes(card);
+  }
+
+  async loadCompanion() {
+    this.companion = await this.sahaba.ofDay(this.lang.code);
+    this.companionColor = this.companion ? this.sahaba.meta(this.companion.companion.id)?.color : '';
+    this.sahabaTotal = (await this.sahaba.list(this.lang.code)).length;
+    this.sahabaRead = this.sahaba.countRead();
   }
 
   toggleDone(row: PrayerRow, ev: Event) {
@@ -244,6 +274,12 @@ export class HomePage implements OnDestroy {
       future: t[key] > now,
     }));
     this.doneCount = this.tracker.countDone(now);
+
+    this.nafl = this.prayer.naflTimes(now).map(w => ({
+      name: this.prayer.naflName(w.key),
+      range: this.timeRange(w.key === 'tahajjud' ? w.best : w.start, w.end),
+      active: now >= w.start && now < w.end,
+    }));
 
     this.prohibitedNow = this.prayer.activeProhibited(now);
     if (this.prohibitedNow) {

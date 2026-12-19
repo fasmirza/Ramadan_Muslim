@@ -5,7 +5,9 @@ import { AmalService } from '../services/amal.service';
 
 interface Tile {
   label: string;
-  icon: string;
+  icon?: string;
+  /** A picture of our own in assets/glyphs, for things Ionicons has no picture of. */
+  glyph?: string;
   route: string;
 }
 
@@ -19,10 +21,11 @@ export class FeaturesPage {
   total = this.amal.total;
 
   readonly knowledge: Tile[] = [
-    { label: 'Quran', icon: 'book', route: '/tabs/quran' },
+    { label: 'Quran', glyph: 'quran', route: '/tabs/quran' },
     { label: 'Names of Allah', icon: 'sparkles', route: '/allah' },
     { label: 'Hadiths', icon: 'library', route: '/hadiths' },
-    { label: 'Duas', icon: 'hand-left', route: '/tabs/duas' },
+    { label: 'Duas', glyph: 'dua', route: '/tabs/duas' },
+    { label: 'Lives of the Sahaba', glyph: 'companions', route: '/sahaba' },
     { label: 'Quran Translation', icon: 'language', route: '/quran-translation' },
     { label: 'Juzz', icon: 'albums', route: '/juz' },
     { label: 'Ruqyah', icon: 'medkit', route: '/ruqyah' },
@@ -32,15 +35,17 @@ export class FeaturesPage {
   readonly tools: Tile[] = [
     { label: 'Prayer Time', icon: 'time', route: '/tabs/prayer' },
     { label: 'Ramadan', icon: 'moon', route: '/tabs/ramadan' },
-    { label: 'Qibla', icon: 'compass', route: '/qibla' },
-    { label: 'Tasbih', icon: 'radio-button-on', route: '/tasbah' },
-    { label: 'Mosques', icon: 'business', route: '/mosque' },
+    { label: 'Qibla', glyph: 'kaaba', route: '/qibla' },
+    { label: 'Tasbih', glyph: 'tasbih', route: '/tasbah' },
+    { label: 'Mosques', glyph: 'mosque', route: '/mosque' },
     { label: 'Qaza tracker', icon: 'checkbox', route: '/qaza' },
     { label: 'Zakat', icon: 'wallet', route: '/zakat' },
     { label: 'Umrah guide', icon: 'cube', route: '/umrah' },
     { label: 'Islamic lectures', icon: 'play-circle', route: '/lectures' },
     { label: 'Hijrah', icon: 'calendar', route: '/hijra' },
     { label: 'Quran Audio', icon: 'headset', route: '/quran-audio' },
+    { label: 'Notifications', icon: 'notifications', route: '/inbox' },
+    { label: 'Customize Home', icon: 'apps', route: '/customize-home' },
     { label: 'Settings', icon: 'settings', route: '/tabs/settings' },
   ];
 

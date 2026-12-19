@@ -8,9 +8,10 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AppBarComponent } from './app-bar.component';
 import { AfterPrayerPage } from './after-prayer.page';
 import { LocationPage } from './location.page';
-import { AmalPage, ArticlesPage, HomeOrderPage, LecturesPage, QazaPage, RemindersPage, RuqyahPage, UmrahPage, ZakatPage } from './pages';
+import { CustomizeHomePage, InboxPage, MORE_PAGES, SahabaListPage, SahabiPage } from './more-pages';
+import { AmalPage, ArticlesPage, LecturesPage, QazaPage, RemindersPage, RuqyahPage, UmrahPage, ZakatPage } from './pages';
 
-const PAGES = [AfterPrayerPage, LocationPage, AmalPage, ArticlesPage, HomeOrderPage, LecturesPage, QazaPage, RemindersPage, RuqyahPage, UmrahPage, ZakatPage];
+const PAGES = [...MORE_PAGES, AfterPrayerPage, LocationPage, AmalPage, ArticlesPage, LecturesPage, QazaPage, RemindersPage, RuqyahPage, UmrahPage, ZakatPage];
 
 /** Small pages opened from Features, Home and Settings. */
 @NgModule({
@@ -28,7 +29,11 @@ const PAGES = [AfterPrayerPage, LocationPage, AmalPage, ArticlesPage, HomeOrderP
       { path: 'ruqyah', component: RuqyahPage },
       { path: 'lectures', component: LecturesPage },
       { path: 'reminders', component: RemindersPage },
-      { path: 'home-order', component: HomeOrderPage },
+      { path: 'home-order', component: CustomizeHomePage },
+      { path: 'customize-home', component: CustomizeHomePage },
+      { path: 'sahaba', component: SahabaListPage },
+      { path: 'sahaba/:id', component: SahabiPage },
+      { path: 'inbox', component: InboxPage },
     ]),
   ],
   declarations: [AppBarComponent, ...PAGES],

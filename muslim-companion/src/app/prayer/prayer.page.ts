@@ -8,6 +8,7 @@ import { LangService } from '../services/lang.service';
 import { NotificationService } from '../services/notification.service';
 import {
   CALCULATION_METHODS,
+  NAFL_NAMES,
   PRAYER_KEYS,
   PRAYER_NAMES,
   PrayerKey,
@@ -41,6 +42,7 @@ export class PrayerPage implements OnDestroy {
   methodLabel = '';
   rows: Row[] = [];
   prohibited: { label: string; range: string; active: boolean }[] = [];
+  nafl: { key: string; name: string; ar: string; range: string; best: string; note: string; active: boolean }[] = [];
   nextName = '';
   nextCountdown = '';
 
@@ -162,6 +164,16 @@ export class PrayerPage implements OnDestroy {
     this.prohibited = this.prayer.prohibitedTimes(d).map(w => ({
       label: this.prayer.prohibitedLabel(w.key),
       range: `\u2068${this.prayer.formatTime(w.start)}\u2069 – \u2068${this.prayer.formatTime(w.end)}\u2069`,
+      active: this.isToday && now >= w.start && now < w.end,
+    }));
+    const range = (a: Date, b: Date) => `\u2068${this.prayer.formatTime(a)}\u2069 – \u2068${this.prayer.formatTime(b)}\u2069`;
+    this.nafl = this.prayer.naflTimes(d).map(w => ({
+      key: w.key,
+      name: this.prayer.naflName(w.key),
+      ar: NAFL_NAMES[w.key].ar,
+      range: range(w.start, w.end),
+      best: w.best ? this.prayer.formatTime(w.best) : '',
+      note: `nafl.${w.key}_note`,
       active: this.isToday && now >= w.start && now < w.end,
     }));
     this.tickCountdown();

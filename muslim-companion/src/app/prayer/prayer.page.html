@@ -38,6 +38,14 @@
     </div>
   </section>
 
+  <section class="app-card nafl">
+    <div class="app-card-title"><ion-icon name="star-outline"></ion-icon> {{ 'Nafl prayers' | translate }}</div>
+    <div class="nrow" *ngFor="let n of nafl" [class.active]="n.active">
+      <div class="top"><b>{{ n.name }}</b> <span class="ar">{{ n.ar }}</span><span class="now" *ngIf="n.active">{{ 'Now' | translate }}</span><span class="range">{{ n.range }}</span></div>
+      <p>{{ n.note | translate }}<ng-container *ngIf="n.best"> {{ 'nafl.best_from' | translate: { time: n.best } }}</ng-container></p>
+    </div>
+  </section>
+
   <section class="app-card prohibited">
     <div class="app-card-title"><ion-icon name="ban-outline"></ion-icon> {{ 'Prohibited times (makruh)' | translate }}</div>
     <div class="row" *ngFor="let p of prohibited" [class.active]="p.active">

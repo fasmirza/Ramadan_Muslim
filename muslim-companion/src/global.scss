@@ -555,8 +555,9 @@ ion-tab-bar {
   .ion-page { position: relative; display: block; contain: content; max-height: 94vh; overflow-y: auto; }
 }
 
-/* Language question (services/language-choice.service.ts). */
-.language-choice .alert-wrapper {
+/* Alerts with free text or more than two buttons: the language question
+   (services/language-choice.service.ts) and the Listen voice choice. */
+.language-choice .alert-wrapper, .app-choice .alert-wrapper {
     .alert-head h2 { text-transform: none; }
     .alert-message { color: var(--ion-text-color, #000); line-height: 1.7; padding: 0 27px 20px; }
     .alert-button-group:not(.alert-button-group-vertical) .alert-button { flex: 1; }

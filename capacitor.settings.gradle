@@ -11,6 +11,9 @@ project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor
 include ':capacitor-community-admob'
 project(':capacitor-community-admob').projectDir = new File('muslim-companion/node_modules/@capacitor-community/admob/android')
 
+include ':capacitor-community-text-to-speech'
+project(':capacitor-community-text-to-speech').projectDir = new File('muslim-companion/node_modules/@capacitor-community/text-to-speech/android')
+
 include ':capacitor-app'
 project(':capacitor-app').projectDir = new File('muslim-companion/node_modules/@capacitor/app/android')
 

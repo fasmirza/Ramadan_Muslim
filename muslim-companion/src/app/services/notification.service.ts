@@ -6,7 +6,9 @@ import { DailyPost, eveningPost, morningPost } from './daily-posts';
 import { moonNights } from './moon-nights';
 import { LangService } from './lang.service';
 import { HADITH_BOOKS, HadithService } from './hadith.service';
-import { PRAYER_KEYS, PRAYER_NAMES, PrayerKey, PrayerTimesService } from './prayer-times.service';
+import { InboxItem, InboxService } from './inbox.service';
+import { NAFL_NAMES, NaflKey, PRAYER_KEYS, PRAYER_NAMES, PrayerKey, PrayerTimesService } from './prayer-times.service';
+import { SahabaService } from './sahaba.service';
 
 export type AzanSound = 'azan1' | 'azan2' | 'default' | 'silent';
 
@@ -38,7 +40,14 @@ export interface NotificationSettings {
   fasting: { enabled: boolean };
   /** After Maghrib on full-moon, new-moon and Kali Puja nights: recite the protection adhkar. */
   protection: { enabled: boolean };
+  /** When the time of a nafl prayer starts (Tahajjud: at the last third of the night). */
+  nafl: { ishraq: boolean; awwabin: boolean; tahajjud: boolean };
+  /** A companion of the Prophet ﷺ each day, with a fact to draw the reader in. */
+  sahaba: { enabled: boolean; time: string };
 }
+
+/** Notifications with something to read: kept in the app's inbox (the bell on Home). */
+const INBOX_KINDS = ['hadith', 'post', 'protect', 'sahaba'];
 
 const SETTINGS_KEY = 'notificationSettings';
 /** How many days ahead to schedule. Re-scheduled every time the app opens. */
@@ -52,6 +61,10 @@ const REMINDER_ID = 400000;
 const DHIKR_ID = 500000;
 const POST_ID = 600000;
 const PROTECT_ID = 700000;
+const NAFL_ID = 800000;
+const SAHABA_ID = 900000;
+/** Awwabin reminder: after Maghrib's fard and sunnah. */
+const AWWABIN_AFTER_MAGHRIB = 15;
 /** Minutes after Maghrib for the protection reminder. */
 const PROTECT_AFTER_MAGHRIB = 20;
 
@@ -77,6 +90,8 @@ export class NotificationService {
     private dates: DatesService,
     private hadith: HadithService,
     private lang: LangService,
+    private inbox: InboxService,
+    private sahaba: SahabaService,
   ) {}
 
   get settings(): NotificationSettings {
@@ -99,6 +114,8 @@ export class NotificationService {
       post: { enabled: true, time: '10:00' },
       fasting: { enabled: true },
       protection: { enabled: true },
+      nafl: { ishraq: true, awwabin: true, tahajjud: false },
+      sahaba: { enabled: true, time: '17:00' },
     };
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
@@ -107,6 +124,7 @@ export class NotificationService {
           ...defaults,
           ...saved,
           azan: { ...defaults.azan, ...(saved.azan || {}) },
+          nafl: { ...defaults.nafl, ...(saved.nafl || {}) },
         };
       }
     } catch (e) {}
@@ -192,27 +210,41 @@ export class NotificationService {
   }
 
   private async doSchedule() {
-    if (!Capacitor.isNativePlatform()) {
-      return;
-    }
-    const perm = await LocalNotifications.checkPermissions();
-    if (perm.display !== 'granted') {
+    await this.lang.ready();
+    const settings = this.settings;
+    const now = new Date();
+    const list = await this.build(now, settings);
+    // The inbox gets the same list even when notifications are off: it is the in-app copy.
+    this.inbox.record(list.filter(n => INBOX_KINDS.includes(n.extra?.kind)).map(n => ({
+      key: `${n.extra.kind}-${(n.schedule.at as Date).getTime()}`,
+      kind: n.extra.kind,
+      title: n.title,
+      body: n.largeBody || n.body,
+      at: (n.schedule.at as Date).getTime(),
+      route: n.extra.route,
+    } as InboxItem)));
+
+    if (!Capacitor.isNativePlatform() || (await LocalNotifications.checkPermissions()).display !== 'granted') {
       return;
     }
     await this.createChannels();
-    await this.lang.ready();
-
     const pending = await LocalNotifications.getPending();
     if (pending.notifications.length) {
       await LocalNotifications.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
     }
-
-    const settings = this.settings;
-    const now = new Date();
-    const list: LocalNotificationSchema[] = [];
     // Asking for an exact alarm without the permission makes the plugin open Android's
     // "Alarms & reminders" screen on every schedule; Settings offers that button instead.
     const exact = await this.exactAlarmsAllowed();
+    list.forEach(n => (n.isExactNotification = exact && n.channelId !== 'daily-hadith'));
+    if (list.length) {
+      await LocalNotifications.schedule({ notifications: list });
+    }
+    console.log(`Scheduled ${list.length} notifications`);
+  }
+
+  /** Every notification for the next {@link DAYS_AHEAD} days. */
+  private async build(now: Date, settings: NotificationSettings): Promise<LocalNotificationSchema[]> {
+    const list: LocalNotificationSchema[] = [];
 
     for (let day = 0; day < DAYS_AHEAD; day++) {
       const date = this.prayer.addDays(now, day);
@@ -294,12 +326,63 @@ export class NotificationService {
     }
 
     list.push(...this.dhikrNotifications(settings));
-
-    list.forEach(n => (n.isExactNotification = exact && n.channelId !== 'daily-hadith'));
-    if (list.length) {
-      await LocalNotifications.schedule({ notifications: list });
+    list.push(...this.naflNotifications(now, settings));
+    if (settings.sahaba.enabled) {
+      list.push(...(await this.sahabaNotifications(now, settings.sahaba.time)));
     }
-    console.log(`Scheduled ${list.length} notifications`);
+    return list;
+  }
+
+  /** When Ishraq and Awwabin start, and the last third of the night for Tahajjud. */
+  private naflNotifications(now: Date, settings: NotificationSettings): LocalNotificationSchema[] {
+    const list: LocalNotificationSchema[] = [];
+    for (let day = 0; day < DAYS_AHEAD; day++) {
+      const date = this.prayer.addDays(now, day);
+      this.prayer.naflTimes(date).forEach((w, i) => {
+        const key = w.key as NaflKey;
+        if (key === 'duha' || !settings.nafl[key]) {
+          return;
+        }
+        const at = key === 'tahajjud' ? w.best : key === 'awwabin' ? new Date(w.start.getTime() + AWWABIN_AFTER_MAGHRIB * 60000) : w.start;
+        if (at <= now) {
+          return;
+        }
+        const name = this.prayer.naflName(key);
+        list.push({
+          id: NAFL_ID + day * 10 + i,
+          title: this.lang.code === 'ar' ? name : `${name} · ${NAFL_NAMES[key].ar}`,
+          body: this.lang.t(`notif.${key}_body`, { time: this.prayer.formatTime(w.end) }),
+          channelId: 'prayer-reminder',
+          schedule: { at, allowWhileIdle: true },
+          extra: { route: '/tabs/prayer', kind: 'nafl' },
+        });
+      });
+    }
+    return list;
+  }
+
+  /** The companion of the day, with a fact as the hook. */
+  private async sahabaNotifications(now: Date, time: string): Promise<LocalNotificationSchema[]> {
+    const [h, m] = time.split(':').map(Number);
+    const list: LocalNotificationSchema[] = [];
+    for (let day = 0; day < DAYS_AHEAD; day++) {
+      const date = this.prayer.addDays(now, day);
+      const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m);
+      const today = at > now ? await this.sahaba.ofDay(this.lang.code, date) : null;
+      if (!today) {
+        continue;
+      }
+      list.push({
+        id: SAHABA_ID + day,
+        title: `${this.lang.t('Companion of the day')} · ${today.companion.name}`,
+        body: today.hook,
+        largeBody: `${today.hook}\n\n${this.lang.t('sahaba.tap_to_read')}`,
+        channelId: 'daily-post',
+        schedule: { at, allowWhileIdle: true },
+        extra: { route: `/sahaba/${today.companion.id}`, kind: 'sahaba' },
+      });
+    }
+    return list;
   }
 
   /** Durood, istighfar and daily reminders. These repeat by themselves, even if the app stays closed. */
@@ -345,7 +428,7 @@ export class NotificationService {
         largeBody: this.lang.t(`post.${item.key}.body`, params),
         channelId: 'daily-post',
         schedule: { at, allowWhileIdle: true },
-        extra: { route: item.route },
+        extra: { route: item.route, kind: 'post' },
       });
     };
     for (let day = 0; day < DAYS_AHEAD; day++) {
@@ -382,7 +465,7 @@ export class NotificationService {
         largeBody: body,
         channelId: 'daily-post',
         schedule: { at, allowWhileIdle: true },
-        extra: { route: '/ruqyah' },
+        extra: { route: '/ruqyah', kind: 'protect' },
       });
     });
     return list;
@@ -419,7 +502,7 @@ export class NotificationService {
           largeBody: text,
           channelId: 'daily-hadith',
           schedule: { at, allowWhileIdle: true },
-          extra: { route: '/tabs/home' },
+          extra: { route: '/inbox', kind: 'hadith' },
         });
       } catch (e) {
         console.warn('Could not download the hadith for', at.toDateString(), e);

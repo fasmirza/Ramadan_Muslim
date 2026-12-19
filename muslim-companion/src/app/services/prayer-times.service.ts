@@ -58,6 +58,22 @@ export interface TimeWindow {
   end: Date;
 }
 
+export type NaflKey = 'tahajjud' | 'ishraq' | 'duha' | 'awwabin';
+export const NAFL_NAMES: Record<NaflKey, { en: string; ar: string }> = {
+  tahajjud: { en: 'Tahajjud', ar: 'التهجد' },
+  ishraq: { en: 'Ishraq', ar: 'الإشراق' },
+  duha: { en: 'Duha (Chasht)', ar: 'الضحى' },
+  awwabin: { en: 'Awwabin', ar: 'الأوابين' },
+};
+
+/** A voluntary prayer's time. `best` is when its preferred part starts (Tahajjud: the last third of the night). */
+export interface NaflWindow {
+  key: NaflKey;
+  start: Date;
+  end: Date;
+  best?: Date;
+}
+
 export interface PrayerSettings {
   method: string;
   madhab: 'hanafi' | 'shafi';
@@ -309,6 +325,31 @@ export class PrayerTimesService {
       { key: 'zawal', label: 'Zawal (midday)', start: add(t.solarNoon, -ZAWAL_MINUTES), end: t.dhuhr },
       { key: 'sunset', label: 'Sunset', start: add(t.sunset, -SUN_WINDOW_MINUTES), end: t.sunset },
     ];
+  }
+
+  /**
+   * The day's voluntary prayers, in the order they come:
+   * - Tahajjud: the night before this day's Fajr, after Isha; best in the last third of the night.
+   * - Ishraq: once the sun is up (after the sunrise prohibited time).
+   * - Duha (Chasht): from a quarter of the day until the midday prohibited time.
+   * - Awwabin: after Maghrib, until Isha.
+   */
+  naflTimes(day: Date = new Date()): NaflWindow[] {
+    const t = this.timesFor(day);
+    const prev = this.timesFor(this.addDays(day, -1));
+    const add = (d: Date, min: number) => new Date(d.getTime() + min * 60000);
+    const night = t.fajr.getTime() - prev.maghrib.getTime();
+    const duha = new Date(t.sunrise.getTime() + (t.sunset.getTime() - t.sunrise.getTime()) / 4);
+    return [
+      { key: 'tahajjud', start: prev.isha, end: t.fajr, best: new Date(t.fajr.getTime() - night / 3) },
+      { key: 'ishraq', start: add(t.sunrise, SUN_WINDOW_MINUTES), end: duha },
+      { key: 'duha', start: duha, end: add(t.solarNoon, -ZAWAL_MINUTES) },
+      { key: 'awwabin', start: t.maghrib, end: t.isha },
+    ];
+  }
+
+  naflName(key: NaflKey): string {
+    return this.lang.t(NAFL_NAMES[key].en);
   }
 
   /** The prohibited window in effect now, if any. */

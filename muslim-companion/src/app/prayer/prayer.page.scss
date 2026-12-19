@@ -86,3 +86,17 @@
   padding: 12px 20px 24px;
   ion-icon { vertical-align: middle; }
 }
+
+.nafl {
+  .nrow {
+    padding: 9px 0;
+    border-top: 1px solid rgba(127, 127, 127, 0.12);
+    .top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    b { font-size: 15.5px; }
+    .ar { font-size: 14px; color: var(--app-text-muted); }
+    .range { margin-inline-start: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .now { font-size: 11px; font-weight: 700; color: #fff; background: var(--ion-color-primary); border-radius: 8px; padding: 1px 7px; }
+    p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--app-text-muted); }
+    &.active b, &.active .range { color: var(--ion-color-primary); }
+  }
+}

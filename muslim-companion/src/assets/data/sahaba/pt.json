@@ -1,0 +1,158 @@
+[
+  {
+    "id": "abubakr",
+    "name": "Abu Bakr as-Siddiq",
+    "title": "O Verídico, primeiro califa",
+    "hooks": [
+      "Quando Meca zombava da Viagem Noturna, um homem disse: \"Se ele disse, então é verdade.\"",
+      "Para a expedição de Tabuk trouxe tudo o que tinha. Perguntado o que deixou para a família, respondeu: \"Allah e o Seu Mensageiro.\"",
+      "Ele estava escondido com o Profeta ﷺ numa gruta enquanto o inimigo parava bem na entrada."
+    ],
+    "story": "Abu Bakr era um comerciante respeitado de Meca e amigo íntimo do Profeta ﷺ muito antes do islã. Foi o primeiro homem adulto a crer, sem hesitar, e muitos dos primeiros muçulmanos, entre eles Uthman, Talha e Zubair, abraçaram o islã por meio dele. Foi o único companheiro do Profeta ﷺ na Hégira para Medina. Após a morte do Profeta ﷺ, foi escolhido o primeiro califa e manteve os muçulmanos unidos na hora mais difícil. Morreu no ano 13 da Hégira e foi sepultado ao lado do Profeta ﷺ.",
+    "struggle": "Em Meca foi espancado até desmaiar por chamar ao islã. Gastou sua fortuna comprando e libertando escravos torturados como Bilal. Como califa enfrentou tribos que apostataram ou recusaram o zakat, e permaneceu firme quando outros vacilaram.",
+    "lesson": "Creia de todo o coração e dê por Allah sem contar."
+  },
+  {
+    "id": "umar",
+    "name": "Umar ibn al-Khattab",
+    "title": "Al-Faruq, segundo califa",
+    "hooks": [
+      "Saiu de casa com uma espada para matar o Profeta ﷺ e voltou muçulmano. Alguns versículos do Alcorão o mudaram.",
+      "O governante de um império entrou em Jerusalém a pé, enquanto o seu servo ia no camelo: era a vez do servo.",
+      "À noite percorria Medina e carregou ele próprio um saco de farinha nas costas para uma família faminta."
+    ],
+    "story": "Umar era um dos homens mais fortes de Quraish e um inimigo feroz do islã. A caminho de matar o Profeta ﷺ, soube que a própria irmã se tornara muçulmana. Na casa dela leu versículos da surata Ta-Ha, o seu coração amoleceu, foi ao Profeta ﷺ e declarou a sua fé. Desde então os muçulmanos rezaram abertamente junto à Caaba. Como segundo califa governou com justiça, iniciou o calendário da Hégira e as terras do islã se expandiram. Foi martirizado no ano 23 enquanto dirigia a oração da alvorada.",
+    "struggle": "Embora governasse da Pérsia ao Egito, usava roupas remendadas e temia ser questionado no Dia do Juízo por um único animal morto de fome em suas terras. No ano da fome recusou carne e manteiga até que o seu povo as tivesse.",
+    "lesson": "A verdadeira força é a justiça, e o poder é um depósito pelo qual se prestará contas."
+  },
+  {
+    "id": "uthman",
+    "name": "Uthman ibn Affan",
+    "title": "Dhun-Nurain, terceiro califa",
+    "hooks": [
+      "Em Medina as pessoas tinham de comprar água, até que um homem comprou o poço e o tornou gratuito para todos.",
+      "O exemplar do Alcorão nas suas mãos remonta a uma decisão dele.",
+      "Casou-se com duas filhas do Profeta ﷺ, por isso foi chamado \"o das duas luzes\"."
+    ],
+    "story": "Uthman era um comerciante rico e muito pudico, que abraçou o islã cedo por meio de Abu Bakr. Casou-se com Ruqayya, filha do Profeta ﷺ, e, após a morte dela, com a sua irmã Umm Kulthum. Quando os muçulmanos de Medina sofriam com a falta de água, comprou o poço de Ruma e o doou a todos. Equipou com o seu dinheiro grande parte do exército de Tabuk. Como terceiro califa reuniu o Alcorão numa cópia padrão e a enviou às cidades. Foi martirizado no ano 35 enquanto lia o Alcorão.",
+    "struggle": "O próprio tio o amarrou para fazê-lo abandonar o islã. Emigrou duas vezes, para a Abissínia e depois para Medina. No fim, rebeldes cercaram a sua casa; ele não deixou os companheiros lutarem por ele para que nenhum sangue muçulmano fosse derramado por sua causa.",
+    "lesson": "A riqueza é um meio de agradar a Allah, e o pudor faz parte da fé."
+  },
+  {
+    "id": "ali",
+    "name": "Ali ibn Abi Talib",
+    "title": "O Leão de Allah, quarto califa",
+    "hooks": [
+      "Na noite da Hégira deitou-se na cama do Profeta ﷺ sabendo que os assassinos esperavam lá fora.",
+      "Antes de Khaibar o Profeta ﷺ disse: \"Amanhã darei a bandeira a um homem que ama Allah e o Seu Mensageiro.\" De manhã chamou Ali.",
+      "Era um menino de cerca de dez anos quando abraçou o islã."
+    ],
+    "story": "Ali era primo do Profeta ﷺ e cresceu na sua casa. Foi dos primeiros a abraçar o islã, ainda criança. Na noite da Hégira dormiu na cama do Profeta ﷺ para enganar os inimigos e depois devolveu os depósitos que as pessoas lhe haviam confiado. Casou-se com Fátima, filha do Profeta ﷺ, e foi pai de Hasan e Husain. Era famoso pela coragem, pelo saber e pelo discernimento. Foi o quarto califa e foi martirizado em Kufa no ano 40.",
+    "struggle": "Lutou em quase todas as batalhas ao lado do Profeta ﷺ e foi ferido muitas vezes. Vivia com grande simplicidade, trabalhando com as próprias mãos, muitas vezes com fome. O seu califado veio num tempo de grande divisão, e ele o carregou com paciência até o martírio.",
+    "lesson": "Coragem e conhecimento andam juntos, e a lealdade à verdade vale qualquer risco."
+  },
+  {
+    "id": "khadijah",
+    "name": "Khadija bint Khuwailid",
+    "title": "Mãe dos crentes, a primeira a crer",
+    "hooks": [
+      "O anjo Jibril trouxe-lhe a saudação de paz do próprio Allah.",
+      "Quando o Profeta ﷺ voltou da gruta a tremer, foram as palavras dela que o acalmaram.",
+      "A mulher mais rica de Meca gastou tudo o que tinha pelo islã."
+    ],
+    "story": "Khadija era uma mulher nobre e comerciante bem-sucedida de Meca. Contratou Muhammad ﷺ para o seu comércio, viu a sua honestidade e propôs-lhe casamento. Quando veio a primeira revelação e ele voltou assustado, ela o cobriu e disse: \"Allah nunca te humilhará. Manténs os laços de família, carregas o fardo do fraco e honras os teus hóspedes.\" Foi a primeira pessoa a crer nele. Recebeu a boa-nova de uma casa no Paraíso, e o Profeta ﷺ nunca a esqueceu.",
+    "struggle": "Esteve ao lado do Profeta ﷺ em todas as zombarias e perigos dos primeiros anos. Durante os três anos de boicote no vale de Abu Talib, aquela mulher outrora tão rica passou fome com os muçulmanos. Morreu pouco depois, no chamado Ano da Tristeza.",
+    "lesson": "Apoiar a verdade quando é mais difícil é uma obra que Allah honra para sempre."
+  },
+  {
+    "id": "bilal",
+    "name": "Bilal ibn Rabah",
+    "title": "O primeiro muezim do islã",
+    "hooks": [
+      "Uma pedra no peito, areia escaldante nas costas e uma só palavra nos lábios: \"Ahad, Ahad\" (Um, Um).",
+      "O Profeta ﷺ ouviu os seus passos no Paraíso. O segredo: duas rak'as depois de cada ablução.",
+      "Após a morte do Profeta ﷺ não conseguiu terminar o adhan: desatou a chorar."
+    ],
+    "story": "Bilal era um escravo abissínio em Meca. Quando abraçou o islã, o seu senhor Umayya ibn Khalaf torturou-o para que renegasse, mas ele só repetia \"Ahad, Ahad\". Abu Bakr comprou-o e libertou-o. Em Medina, pela sua bela voz, o Profeta ﷺ escolheu-o para o primeiro adhan, e ele tornou-se o muezim do Profeta ﷺ. No dia da conquista de Meca subiu à Caaba e chamou para a oração. Morreu na Síria por volta do ano 20.",
+    "struggle": "Foi açoitado, deixado com fome e arrastado pelas ruas de Meca, sem outra defesa além da fé. Em Badr viu cair o seu torturador Umayya. A dor após a morte do Profeta ﷺ tornou Medina insuportável, e ele partiu para lutar na Síria.",
+    "lesson": "Ninguém é inferior perante Allah: a honra vem da fé e da piedade."
+  },
+  {
+    "id": "talha",
+    "name": "Talha ibn Ubaidullah",
+    "title": "O mártir vivo",
+    "hooks": [
+      "Em Uhud usou a própria mão como escudo do Profeta ﷺ. Ela nunca mais se mexeu direito.",
+      "O Profeta ﷺ disse: quem quiser ver um mártir andando sobre a terra, que olhe para Talha.",
+      "Não conseguiu dormir com uma fortuna em casa, então distribuiu tudo antes do amanhecer."
+    ],
+    "story": "Talha era um jovem comerciante que abraçou o islã cedo por meio de Abu Bakr, e é um dos dez a quem foi anunciado o Paraíso. Em Uhud, quando a maior parte do exército se dispersou, ficou ao lado do Profeta ﷺ recebendo flecha após flecha para protegê-lo; ficou coberto de feridas. O Profeta ﷺ disse que nesse dia o Paraíso se tornou garantido para ele. Pela sua generosidade era chamado \"Talha, o Bom\" e \"Talha, o Generoso\". Morreu no ano 36.",
+    "struggle": "A sua família amarrou-o a Abu Bakr com a mesma corda para castigar a fé de ambos. Em Uhud perdeu o movimento dos dedos protegendo o Profeta ﷺ e carregou a marca por toda a vida.",
+    "lesson": "Proteja a verdade com tudo o que tem e deixe a riqueza passar das suas mãos para os outros."
+  },
+  {
+    "id": "zubair",
+    "name": "Zubair ibn al-Awwam",
+    "title": "O discípulo do Profeta ﷺ",
+    "hooks": [
+      "Todo profeta tem um discípulo, e o Profeta ﷺ nomeou-o como o seu.",
+      "Adolescente, correu por Meca de espada em punho ao ouvir que o Profeta ﷺ estava em perigo.",
+      "O tio enrolava-o numa esteira e acendia fumaça por baixo para que deixasse o islã. Ele recusou."
+    ],
+    "story": "Zubair era filho de Safiyya, tia do Profeta ﷺ, e abraçou o islã jovem; é um dos dez a quem foi anunciado o Paraíso. Foi o primeiro a desembainhar uma espada pelo islã. Na batalha da Trincheira o Profeta ﷺ perguntou quem traria notícias do inimigo, e Zubair ofereceu-se várias vezes; então ele disse: \"Todo profeta tem um discípulo, e o meu discípulo é Zubair.\" Participou de todas as batalhas e o seu corpo estava cheio de cicatrizes. Morreu no ano 36.",
+    "struggle": "O tio torturou-o com fumaça para fazê-lo voltar atrás, mas ele disse que jamais voltaria à descrença. Emigrou para a Abissínia e depois para Medina deixando tudo, e passou a vida no campo de batalha pelo islã.",
+    "lesson": "Seja o primeiro a avançar quando a verdade precisa de ajuda."
+  },
+  {
+    "id": "abdurrahman",
+    "name": "Abd ar-Rahman ibn Awf",
+    "title": "O comerciante do Paraíso",
+    "hooks": [
+      "Quando o irmão lhe ofereceu metade dos bens, disse: \"Que Allah te abençoe. Mostra-me apenas o mercado.\"",
+      "Chegou a Medina uma caravana inteira de setecentos camelos. Ele deu-a toda por Allah.",
+      "Numa viagem, o próprio Profeta ﷺ rezou atrás dele."
+    ],
+    "story": "Abd ar-Rahman foi um dos oito primeiros muçulmanos e um dos dez a quem foi anunciado o Paraíso. Chegou a Medina sem nada. O seu irmão ansar Sa'd ibn ar-Rabi' ofereceu-lhe metade dos bens, mas ele só pediu o caminho do mercado. Com comércio honesto Allah deu-lhe grande fortuna, que ele gastou generosamente com o exército, as esposas do Profeta ﷺ e os pobres. Na viagem a Tabuk o Profeta ﷺ rezou atrás dele. Morreu no ano 32.",
+    "struggle": "Duas vezes deixou os bens em Meca para emigrar, para a Abissínia e para Medina. Em Uhud recebeu mais de vinte ferimentos e perdeu os dentes da frente. Mesmo tão rico, chorava com medo de que a sua recompensa já lhe tivesse sido dada neste mundo.",
+    "lesson": "Trabalhe com honestidade, confie em Allah e não nas pessoas, e guarde a riqueza na mão, não no coração."
+  },
+  {
+    "id": "saad",
+    "name": "Sa'd ibn Abi Waqqas",
+    "title": "O primeiro a lançar uma flecha por Allah",
+    "hooks": [
+      "A mãe deixou de comer para obrigá-lo a abandonar o islã. Allah revelou versículos do Alcorão sobre isso.",
+      "Em Uhud o Profeta ﷺ disse-lhe: \"Atira, que meu pai e minha mãe sejam o teu resgate!\" Ali disse nunca o ter ouvido dizer isso a outro.",
+      "O Profeta ﷺ pediu que as suas súplicas fossem atendidas, e as pessoas temiam fazer-lhe mal."
+    ],
+    "story": "Sa'd abraçou o islã por volta dos dezassete anos, entre os primeiros, e é um dos dez a quem foi anunciado o Paraíso. Foi o primeiro a lançar uma flecha na causa de Allah e um arqueiro famoso. O Profeta ﷺ dizia com orgulho: \"Este é o meu tio materno.\" Sob Umar comandou o exército em Qadisiya, que abriu a Pérsia ao islã, e fundou a cidade de Kufa. Foi o último dos emigrantes a morrer, em Medina por volta do ano 55.",
+    "struggle": "A mãe recusou comida e bebida para que ele renunciasse à fé. Ele disse: \"Mesmo que tivesses cem almas e saíssem uma a uma, eu não deixaria esta religião.\" Allah revelou: se os teus pais te pressionarem a associar algo a Mim, não lhes obedeças, mas trata-os bem neste mundo.",
+    "lesson": "Honre sempre os seus pais, mas nunca à custa da sua fé."
+  },
+  {
+    "id": "said",
+    "name": "Sa'id ibn Zayd",
+    "title": "O silencioso dos dez",
+    "hooks": [
+      "Umar entrou furioso na casa dele e saiu muçulmano.",
+      "O seu pai adorava só a Allah antes mesmo do islã, procurando a religião de Abraão.",
+      "Foi-lhe prometido o Paraíso, e mesmo assim viveu tão discretamente que pouca gente fala dele."
+    ],
+    "story": "Sa'id foi dos primeiros muçulmanos, junto com a esposa Fátima bint al-Khattab, irmã de Umar. Foi na casa deles que Umar, irritado, leu o Alcorão e abraçou o islã. O seu pai, Zayd ibn Amr, rejeitara os ídolos de Meca e procurava a religião de Abraão antes da missão do Profeta ﷺ. Sa'id é um dos dez a quem foi anunciado o Paraíso. Lutou nas batalhas após Badr e na conquista da Síria, e depois viveu com simplicidade perto de Medina até morrer por volta do ano 51.",
+    "struggle": "Umar bateu nele e na esposa ao encontrá-los lendo o Alcorão, mas eles se mantiveram firmes. Deixou o conforto de Quraish para emigrar e, mais tarde, preferiu ser um simples soldado a governar.",
+    "lesson": "Não é preciso fama para ser grande perante Allah: basta a sinceridade."
+  },
+  {
+    "id": "abuubaydah",
+    "name": "Abu Ubaida ibn al-Jarrah",
+    "title": "O homem de confiança desta comunidade",
+    "hooks": [
+      "O Profeta ﷺ disse: cada comunidade tem um homem de confiança, e o desta comunidade é Abu Ubaida.",
+      "Arrancou com os dentes dois anéis de ferro do rosto do Profeta ﷺ e perdeu assim os dentes da frente.",
+      "Quando Umar visitou a casa do governador da Síria, encontrou apenas uma espada, um escudo e uma sela."
+    ],
+    "story": "Abu Ubaida abraçou o islã nos primeiros dias por meio de Abu Bakr e é um dos dez a quem foi anunciado o Paraíso. Em Uhud, quando dois anéis do capacete do Profeta ﷺ se cravaram na sua face, ele os tirou com os dentes. O Profeta ﷺ chamou-o o homem de confiança desta comunidade. Sob Abu Bakr e Umar comandou os exércitos muçulmanos na Síria e tornou-se seu governador, vivendo tão simplesmente quanto os seus soldados. Morreu na peste de Amwas no ano 18.",
+    "struggle": "Em Badr teve de enfrentar o próprio pai. Durante a peste, Umar escreveu-lhe para vir a Medina, mas ele recusou abandonar os seus soldados, e a peste levou-o com eles.",
+    "lesson": "Seja confiável nas coisas pequenas e grandes, e fique com os seus nos tempos difíceis."
+  }
+]

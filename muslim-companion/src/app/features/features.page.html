@@ -20,7 +20,7 @@
     <h2 class="app-section-title">{{ 'Essential knowledge' | translate }}</h2>
     <div class="grid">
       <div class="app-icon-tile" *ngFor="let t of knowledge" (click)="go(t.route)">
-        <div class="circle"><ion-icon [name]="t.icon"></ion-icon></div>
+        <div class="circle"><ion-icon [name]="t.icon" [src]="t.glyph ? 'assets/glyphs/' + t.glyph + '.svg' : undefined"></ion-icon></div>
         <span class="label">{{ t.label | translate }}</span>
       </div>
     </div>
@@ -30,7 +30,7 @@
     <h2 class="app-section-title">{{ 'Tools' | translate }}</h2>
     <div class="grid four">
       <div class="app-icon-tile" *ngFor="let t of tools" (click)="go(t.route)">
-        <div class="circle small"><ion-icon [name]="t.icon"></ion-icon></div>
+        <div class="circle small"><ion-icon [name]="t.icon" [src]="t.glyph ? 'assets/glyphs/' + t.glyph + '.svg' : undefined"></ion-icon></div>
         <span class="label">{{ t.label | translate }}</span>
       </div>
     </div>
@@ -40,7 +40,7 @@
     <h2 class="app-section-title">{{ 'Reminders' | translate }}</h2>
     <div class="grid four">
       <div class="app-icon-tile" *ngFor="let t of reminders" (click)="go(t.route)">
-        <div class="circle small"><ion-icon [name]="t.icon"></ion-icon></div>
+        <div class="circle small"><ion-icon [name]="t.icon" [src]="t.glyph ? 'assets/glyphs/' + t.glyph + '.svg' : undefined"></ion-icon></div>
         <span class="label">{{ t.label | translate }}</span>
       </div>
     </div>
@@ -50,7 +50,7 @@
     <h2 class="app-section-title">{{ 'Blog posts' | translate }}</h2>
     <div class="grid four">
       <div class="app-icon-tile" *ngFor="let t of blog" (click)="go(t.route)">
-        <div class="circle small"><ion-icon [name]="t.icon"></ion-icon></div>
+        <div class="circle small"><ion-icon [name]="t.icon" [src]="t.glyph ? 'assets/glyphs/' + t.glyph + '.svg' : undefined"></ion-icon></div>
         <span class="label">{{ t.label | translate }}</span>
       </div>
     </div>

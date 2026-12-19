@@ -1,0 +1,7 @@
+
+/* Edge to edge: keep the Save button above the phone's navigation bar. */
+.lang-save {
+  padding: 8px 16px calc(8px + var(--ion-safe-area-bottom, 0px));
+  background: var(--ion-background-color, #fff);
+  ion-button { margin: 0; width: 100%; }
+}

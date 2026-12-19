@@ -88,9 +88,9 @@
           <ion-select-option *ngFor="let n of [90, 100, 115, 130, 150]" [value]="n">{{ lang.num(n) }}%</ion-select-option>
         </ion-select>
     </ion-item>
-    <ion-item lines="none" (click)="go('/home-order')" detail>
-        <ion-icon name="swap-vertical" slot="start"></ion-icon>
-        <ion-label class="ion-text-wrap">{{ 'Order of home cards' | translate }}</ion-label>
+    <ion-item lines="none" (click)="go('/customize-home')" detail>
+        <ion-icon name="apps" slot="start"></ion-icon>
+        <ion-label class="ion-text-wrap">{{ 'Customize Home' | translate }}</ion-label>
     </ion-item>
     <ion-item lines="none">
         <ion-icon name="home" slot="start"></ion-icon>
